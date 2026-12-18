@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mended icon options</title>
+    <meta
+      name="claude:search"
+      content="Six app icon options for a habit app, each a simple object mended with a gold seam: a bowl, a teacup, a plant pot with a sprout, a heart, a vase with a flower and a single tile. Each is shown large and at home-screen sizes on a cornflower blue ground, with a short note on what it says. Like an icon exploration sheet."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fbf8f3, #16182b);
+        --ink: light-dark(#22264a, #eeeef4);
+        --mute: light-dark(#5d6178, #a7aac0);
+        --card: light-dark(#fff, #1f2238);
+        --line: light-dark(#ebe4d8, #2d3150);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Figtree,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2 {
+        font:
+          400 clamp(34px, 4.6vw, 50px)/1.05 "Young Serif",
+          Georgia,
+          serif;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 26px;
+      }
+      p {
+        margin: 0 0 0.8em;
+        max-width: 66ch;
+      }
+      .band {
+        padding-block: clamp(28px, 4vw, 60px);
+        padding-left: max(5vw, 16px);
+        padding-right: max(5vw, 16px);
+      }
+      .in {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .dek {
+        font-size: 18px;
+        color: var(--mute);
+        margin-top: 14px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: center;
+      }
+      .hero .big {
+        display: grid;
+        place-items: center;
+        background: light-dark(#f3e4d3, #232742);
+        border-radius: 28px;
+        padding: clamp(24px, 5vw, 56px);
+      }
+      .hero .big svg {
+        width: min(100%, 300px);
+        height: auto;
+        filter: drop-shadow(0 18px 30px #0003);
+      }
+      .pick {
+        margin-top: 22px;
+        border-left: 3px solid #f2b63f;
+        padding: 4px 0 4px 16px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+        gap: 18px;
+      }
+      .opt {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 20px;
+      }
+      .opt.rec {
+        box-shadow: 0 0 0 2px #f2b63f;
+      }
+      .row {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .row svg {
+        display: block;
+        height: auto;
+      }
+      .row .l {
+        width: 120px;
+      }
+      .row .m {
+        width: 60px;
+      }
+      .row .s {
+        width: 29px;
+      }
+      .opt h2 {
+        margin-bottom: 6px;
+      }
+      .opt .tag {
+        font-size: 14px;
+        color: #a8823a;
+        font-weight: 600;
+      }
+      .opt p {
+        font-size: 15px;
+        margin: 6px 0 0;
+      }
+      .home {
+        background: linear-gradient(160deg, #9db7e8, #e9c7b8);
+        border-radius: 26px;
+        padding: 22px 18px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 60px));
+        gap: 18px 14px;
+        justify-content: center;
+        max-width: 360px;
+      }
+      .home div {
+        display: grid;
+        gap: 5px;
+        justify-items: center;
+        font-size: 11.5px;
+        color: #fff;
+        text-shadow: 0 1px 2px #0005;
+      }
+      .home svg {
+        width: 60px;
+        height: 60px;
+        display: block;
+      }
+      .home i {
+        display: block;
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+        background: #ffffffb0;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="band">
+      <div class="in hero">
+        <div>
+          <h1>A mended plant pot with a sprout: it broke, it was mended, and it's still growing</h1>
+          <p class="dek">
+            A bowl says "mended". A pot with a sprout says "mended, and still growing", which is
+            what a habit app is about. It stays simple: one object, one seam, one leaf pair. All six
+            options below use the mended-bowl colours.
+          </p>
+          <div class="pick">
+            <strong>Recommendation: the sprouting pot.</strong> The teacup is the close runner-up if
+            you'd rather the icon feel cosy than hopeful.
+          </div>
+        </div>
+        <div class="big" id="hero"></div>
+      </div>
+    </section>
+
+    <section class="band" style="padding-top: 0">
+      <div class="in">
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section class="band" style="padding-top: 0">
+      <div class="in">
+        <h2 style="margin-bottom: 14px">On a home screen</h2>
+        <div class="home" id="home"></div>
+        <p style="color: var(--mute); font-size: 14px; margin-top: 12px">
+          The white squares stand in for other apps. At 60px the seam needs to be at least 4 units
+          thick in a 120-unit drawing to survive.
+        </p>
+      </div>
+    </section>
+
+    <script>
+      {
+        const B = "#3d5bd9",
+          O = "#f7efe2",
+          O2 = "#e6dccb",
+          G = "#f2b63f",
+          C = "#e07a5f",
+          C2 = "#c4634b",
+          L = "#6fae7e",
+          L2 = "#4f8e60";
+        const frame = (inner) =>
+          `<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="${B}"/>${inner}</svg>`;
+        const seam = (d, w = 4.4) =>
+          `<path d="${d}" fill="none" stroke="${G}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        const shadow = (cx, cy, rx) =>
+          `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="4.5" fill="#00000026"/>`;
+
+        const I = {
+          pot: frame(`${shadow(60, 98, 26)}
+  <path d="M60 52c-1-10-7-17-17-19 0 10 7 17 17 19z" fill="${L}"/><path d="M60 52c1-12 8-20 20-22 0 12-8 20-20 22z" fill="${L}"/>
+  <path d="M60 52c1-12 8-20 20-22-9 5-15 12-20 22z" fill="${L2}"/>
+  <path d="M59 58v-8" stroke="${L2}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M36 62h48l-6 34H42z" fill="${C}"/><path d="M66 62h18l-6 34H62z" fill="${C2}"/>
+  <rect x="31" y="54" width="58" height="12" rx="4" fill="${C}"/><rect x="31" y="54" width="58" height="4" rx="2" fill="#ffffff33"/>
+  ${seam("M47 66l5 9-4 7 7 8-1 6")}`),
+          cup: frame(`${shadow(58, 95, 34)}
+  <ellipse cx="58" cy="90" rx="34" ry="7" fill="${O2}"/>
+  <path d="M84 60c10 0 13 6 13 11s-5 11-14 11" fill="none" stroke="${O}" stroke-width="7"/>
+  <path d="M30 54h56c0 20-11 33-28 33S30 74 30 54z" fill="${O}"/><path d="M62 54h24c0 20-11 33-28 33 14-6 19-18 4-33z" fill="${O2}"/>
+  <ellipse cx="58" cy="54" rx="28" ry="5.5" fill="#b78457"/>
+  <path d="M48 44c-5-6 5-9 0-16M62 44c-5-6 5-9 0-16" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  ${seam("M43 59l6 8-3 7 7 7")}`),
+          bowl: frame(`${shadow(60, 90, 30)}
+  <path d="M20 52h80c0 22-17 37-40 37S20 74 20 52z" fill="${O}"/><path d="M66 52h34c0 22-17 37-40 37 18-8 22-22 6-37z" fill="${O2}"/>
+  <ellipse cx="60" cy="52" rx="40" ry="8.5" fill="#fffaf2"/><ellipse cx="60" cy="52" rx="34" ry="5.5" fill="${O2}"/>
+  ${seam("M44 57l6 8-3 7 8 6-2 8")}`),
+          heart: frame(`${shadow(60, 96, 26)}
+  <path d="M60 92C34 76 22 62 22 47c0-11 8-19 18-19 9 0 15 5 20 12 5-7 11-12 20-12 10 0 18 8 18 19 0 15-12 29-38 45z" fill="${O}"/>
+  <path d="M60 92c26-16 38-30 38-45 0-11-8-19-18-19 6 4 9 10 9 18 0 14-10 28-29 46z" fill="${O2}"/>
+  ${seam("M59 40l-5 10 8 7-6 9 6 8-3 8")}`),
+          vase: frame(`${shadow(60, 99, 20)}
+  <path d="M60 46V22" stroke="${L2}" stroke-width="3.5" stroke-linecap="round"/><path d="M60 38c6-2 10-6 11-12-7 1-11 6-11 12z" fill="${L}"/>
+  ${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="60" cy="13" rx="5.5" ry="8" fill="${C}" transform="rotate(${a} 60 22)"/>`).join("")}<circle cx="60" cy="22" r="5" fill="${G}"/>
+  <path d="M52 46h16v6c10 6 15 16 15 26 0 12-10 20-23 20s-23-8-23-20c0-10 5-20 15-26z" fill="${O}"/>
+  <path d="M64 52c10 6 19 16 19 26 0 12-10 20-23 20 13-6 17-28 4-46z" fill="${O2}"/>
+  ${seam("M50 64l7 8-4 8 8 9")}`),
+          tile: frame(`${shadow(60, 96, 28)}
+  <g transform="rotate(-8 60 60)"><rect x="28" y="28" width="64" height="64" rx="14" fill="${O}"/><path d="M92 42v36c0 8-6 14-14 14H42c30-6 46-24 50-50z" fill="${O2}"/>
+  ${seam("M28 56l14 4 6 12 14 3 8 17", 4.8)}</g>`),
+        };
+
+        const D = [
+          [
+            "pot",
+            "Sprouting pot",
+            "Recommended",
+            "Mended and still growing. Terracotta and a green sprout bring warmth, and it's the only option that hints at progress.",
+          ],
+          [
+            "cup",
+            "Teacup",
+            "Runner-up",
+            'A daily ritual, a little cosy, with steam that says "today". Reads well at 29px, though cups are common app icons.',
+          ],
+          [
+            "bowl",
+            "Bowl",
+            "The original",
+            "The clearest kintsugi picture. Simple and honest, but it can read as a kitchen or food app.",
+          ],
+          [
+            "heart",
+            "Ceramic heart",
+            "Warmest",
+            "Openly caring and very readable. The risk: a cracked heart reads as heartbreak first and mended second.",
+          ],
+          [
+            "vase",
+            "Vase and flower",
+            "Most decorative",
+            "Pretty and full of growth, but the detail in the flower is lost at 29px.",
+          ],
+          [
+            "tile",
+            "Single tile",
+            "Closest to the mosaic",
+            "Ties directly to the tiles in the app, but it is the least wholesome: more craft than care.",
+          ],
+        ];
+
+        document.getElementById("hero").innerHTML = I.pot;
+        document.getElementById("grid").innerHTML = D.map(
+          ([k, t, tag, p]) => `<div class="opt${k === "pot" ? " rec" : ""}">
+ <div class="row"><span class="l">${I[k]}</span><span class="m">${I[k]}</span><span class="s">${I[k]}</span></div>
+ <span class="tag">${tag}</span><h2>${t}</h2><p>${p}</p></div>`,
+        ).join("");
+        const apps = ["pot", "x", "cup", "x", "x", "bowl", "x", "heart"];
+        document.getElementById("home").innerHTML = apps
+          .map((a) =>
+            a === "x"
+              ? "<div><i></i>App</div>"
+              : `<div>${I[a]}${D.find((d) => d[0] === a)[1].split(" ")[0]}</div>`,
+          )
+          .join("");
+      }
+    </script>
+  </body>
+</html>

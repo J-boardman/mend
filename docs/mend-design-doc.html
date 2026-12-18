@@ -1,0 +1,2097 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mend design doc</title>
+    <meta
+      name="claude:search"
+      content="Design doc for Mend, a habit tracker where each check-in lays tiles of a monthly mosaic and a missed day kept later is mended with a gold seam. It opens with a mosaic you can replay day by day, then covers status, product rules, decisions, the build, a five-week hackathon plan, the longer roadmap with goals, social, wallpapers, paid tiers and prints, and the brand: a mended bowl icon, cornflower and butter gold colours, type and voice. Like a product requirements document with brand guidelines."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fbf8f3, #15172a);
+        --panel: light-dark(#f4ece0, #1d2036);
+        --card: light-dark(#fffdf9, #22253f);
+        --line: light-dark(#e6dccb, #30345a);
+        --ink: light-dark(#22264a, #eeeef5);
+        --mute: light-dark(#5b5f78, #a9acc4);
+        --blue: light-dark(#3d5bd9, #8299f2);
+        --gold: #f2b63f;
+        --gold-ink: light-dark(#9a6a10, #f2b63f);
+        --clay: light-dark(#c4634b, #ee9b85);
+        --gap: light-dark(#c9c3b8, #4a4e68);
+        --f-d: "Young Serif", Georgia, serif;
+        --f-b: Figtree, "Helvetica Neue", system-ui, sans-serif;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16.5px/1.6 var(--f-b);
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+      }
+      img {
+        max-width: 100%;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--f-d);
+        font-weight: 400;
+        line-height: 1.06;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(36px, 5vw, 54px);
+      }
+      h2 {
+        font-size: clamp(30px, 3.4vw, 42px);
+      }
+      h3 {
+        font-size: 24px;
+        margin: 40px 0 10px;
+      }
+      h4 {
+        font-size: 17px;
+        margin: 0 0 4px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0 0 0.8em;
+        max-width: 68ch;
+      }
+      ul,
+      ol {
+        margin: 0;
+        padding-left: 1.2em;
+      }
+      li + li {
+        margin-top: 0.35em;
+      }
+      a {
+        color: inherit;
+        text-decoration-color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      strong {
+        font-weight: 600;
+      }
+      code {
+        font:
+          0.86em ui-monospace,
+          Menlo,
+          monospace;
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 0.05em 0.35em;
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        overflow-x: auto;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font:
+          13.5px/1.6 ui-monospace,
+          Menlo,
+          monospace;
+        margin: 0;
+      }
+      pre code {
+        border: 0;
+        padding: 0;
+        background: none;
+      }
+      .band {
+        padding-block: clamp(32px, 4.5vw, 68px);
+        padding-left: max(5vw, 16px);
+        padding-right: max(5vw, 16px);
+      }
+      .alt {
+        background: var(--panel);
+      }
+      .in {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .muted {
+        color: var(--mute);
+      }
+      .small {
+        font-size: 14px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+
+      /* hero */
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: center;
+      }
+      .meta {
+        font-size: 15px;
+        color: var(--mute);
+        margin-bottom: 18px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .meta svg {
+        width: 44px;
+        height: 44px;
+      }
+      .dek {
+        font-size: 18px;
+        margin-top: 18px;
+        color: var(--mute);
+      }
+      .decide {
+        margin-top: 22px;
+        border-left: 3px solid var(--gold);
+        padding: 4px 0 4px 16px;
+      }
+      .decide strong {
+        display: block;
+      }
+      .art {
+        background: #22264a;
+        border-radius: 22px;
+        padding: clamp(10px, 1.6vw, 18px);
+        margin: 0;
+        box-shadow: 0 20px 50px #22264a33;
+      }
+      .art svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+      }
+      .ctl {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 12px;
+        color: #eeeef5;
+        font-size: 14px;
+        flex-wrap: wrap;
+      }
+      .ctl input {
+        flex: 1;
+        min-width: 140px;
+        accent-color: #f2b63f;
+        height: 44px;
+      }
+      .ctl button {
+        height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 0;
+        background: #f2b63f;
+        color: #22264a;
+        font: 600 14px var(--f-b);
+        cursor: pointer;
+      }
+      .read {
+        font-variant-numeric: tabular-nums;
+        color: #f2b63f;
+        min-width: 11ch;
+      }
+      .key {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+        font-size: 13px;
+        color: #c9cbe0;
+      }
+      .key i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+
+      /* section links */
+      .links {
+        position: relative;
+        z-index: 5;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(10px);
+        border-block: 1px solid var(--line);
+      }
+      @media (min-width: 900px) {
+        .links {
+          position: sticky;
+          top: 0;
+        }
+      }
+      .links .in {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 8px 0;
+        scrollbar-width: none;
+      }
+      .links a {
+        flex: none;
+        text-decoration: none;
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-size: 15px;
+        color: var(--mute);
+      }
+      .links a:hover {
+        color: var(--ink);
+        background: var(--panel);
+      }
+
+      .head {
+        margin-bottom: 24px;
+      }
+      .head p {
+        margin-top: 10px;
+        font-size: 18px;
+        color: var(--mute);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+        gap: 16px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+        gap: 16px 40px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px 20px;
+      }
+      .card .k {
+        font-size: 14px;
+        color: var(--mute);
+        display: block;
+        margin-bottom: 4px;
+      }
+      .card .big {
+        font-family: var(--f-d);
+        font-size: 28px;
+        line-height: 1.1;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .card.now {
+        box-shadow: inset 0 0 0 2px var(--gold);
+        border-color: transparent;
+      }
+      .card p:last-child,
+      .card ul:last-child {
+        margin-bottom: 0;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+        gap: 18px;
+      }
+      .steps div {
+        border-top: 2px solid var(--ink);
+        padding-top: 12px;
+      }
+      .steps b {
+        font-family: var(--f-d);
+        font-weight: 400;
+        font-size: 22px;
+        display: block;
+        line-height: 1.15;
+        margin-bottom: 6px;
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: 0 36px;
+      }
+      .rules p {
+        margin: 0;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 11px 14px 11px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-weight: 500;
+        color: var(--mute);
+        font-size: 14px;
+      }
+      td:first-child {
+        font-weight: 600;
+      }
+      .bars {
+        display: grid;
+        gap: 10px;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 11em minmax(0, 1fr) 7em;
+        gap: 12px;
+        align-items: center;
+        font-size: 15px;
+      }
+      .bar .t {
+        height: 14px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .bar .t i {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+        border-radius: 4px;
+      }
+      .bar .t i.g {
+        background: var(--gold);
+      }
+      .bar span:last-child {
+        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+        text-align: right;
+      }
+      .wk {
+        display: grid;
+        grid-template-columns: 9em minmax(0, 1fr);
+        gap: 20px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .wk .d {
+        font-size: 14px;
+        color: var(--mute);
+        padding-top: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      .wk h3 {
+        margin: 0 0 4px;
+      }
+      .wk.now h3::after {
+        content: " · this week";
+        font-family: var(--f-b);
+        font-size: 14px;
+        color: var(--gold-ink);
+        font-weight: 600;
+      }
+      .road {
+        display: grid;
+        gap: 8px;
+      }
+      .road div {
+        display: grid;
+        grid-template-columns: 2.2em minmax(0, 1fr);
+        gap: 12px;
+        align-items: baseline;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .road b {
+        font-family: var(--f-d);
+        font-weight: 400;
+        font-size: 24px;
+        color: var(--blue);
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        min-height: 28px;
+      }
+      details > div {
+        padding-top: 8px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--gold) 28%, transparent);
+        color: var(--ink);
+      }
+      .tag.b {
+        background: color-mix(in srgb, var(--blue) 18%, transparent);
+      }
+      .tag.c {
+        background: color-mix(in srgb, var(--clay) 20%, transparent);
+      }
+
+      /* brand */
+      .brandhero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: center;
+      }
+      .iconbig {
+        background: #f3e4d3;
+        border-radius: 28px;
+        display: grid;
+        place-items: center;
+        padding: clamp(24px, 4vw, 48px);
+      }
+      .iconbig svg {
+        width: min(100%, 260px);
+        height: auto;
+        filter: drop-shadow(0 18px 30px #22264a30);
+      }
+      .word {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 4px 0 14px;
+      }
+      .word svg {
+        width: 68px;
+        height: 68px;
+        flex: none;
+      }
+      .word b {
+        font-family: var(--f-d);
+        font-weight: 400;
+        font-size: clamp(52px, 7vw, 76px);
+        line-height: 1;
+      }
+      .sizes {
+        display: flex;
+        align-items: flex-end;
+        gap: 16px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .sizes svg {
+        display: block;
+      }
+      .sw {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+        gap: 12px;
+      }
+      .sw div {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        font-size: 14px;
+        background: var(--card);
+      }
+      .sw b {
+        display: block;
+        height: 80px;
+      }
+      .sw span {
+        display: block;
+        padding: 8px 10px;
+        line-height: 1.35;
+      }
+      .sw small {
+        color: var(--mute);
+      }
+      .say {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        margin-top: 8px;
+      }
+      .say.no {
+        text-decoration: line-through;
+        text-decoration-color: var(--mute);
+        color: var(--mute);
+        background: transparent;
+      }
+      .phone {
+        background: #fbf8f3;
+        color: #22264a;
+        border-radius: 32px;
+        padding: 20px 16px 18px;
+        max-width: 330px;
+        width: 100%;
+        margin: 0 auto;
+        box-shadow:
+          0 0 0 7px #22264a,
+          0 22px 40px #22264a40;
+        font-family: var(--f-b);
+      }
+      .phone .d {
+        font-size: 13px;
+        color: #5b5f78;
+      }
+      .phone h4 {
+        font-family: var(--f-d);
+        font-weight: 400;
+        font-size: 30px;
+        margin: 2px 0 12px;
+      }
+      .phone svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 14px;
+      }
+      .phone .m {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        margin: 8px 2px 4px;
+        color: #5b5f78;
+      }
+      .hb {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: #fff;
+        margin-top: 8px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .hb em {
+        display: block;
+        font-style: normal;
+        font-weight: 400;
+        font-size: 12.5px;
+        color: #5b5f78;
+      }
+      .hb button {
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 0;
+        background: #3d5bd9;
+        color: #fff;
+        font: 600 13px var(--f-b);
+        flex: none;
+      }
+      .hb.done button {
+        background: #f2b63f;
+        color: #22264a;
+      }
+      .share {
+        background: #3d5bd9;
+        border-radius: 22px;
+        padding: 16px;
+        max-width: 330px;
+        width: 100%;
+        margin: 0 auto;
+        color: #fff;
+      }
+      .share svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        margin-bottom: 12px;
+      }
+      .share b {
+        font-family: var(--f-d);
+        font-weight: 400;
+        font-size: 28px;
+        display: block;
+        line-height: 1.1;
+      }
+      .share .r {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 6px;
+        font-size: 14px;
+      }
+      .share .r span:last-child {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--f-d);
+        font-size: 18px;
+      }
+      .share .r svg {
+        width: 24px;
+        height: 24px;
+        margin: 0;
+        border-radius: 6px;
+      }
+
+      footer {
+        font-size: 14px;
+        color: var(--mute);
+      }
+      @media (max-width: 860px) {
+        .hero,
+        .brandhero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .hero .art {
+          order: -1;
+        }
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 13.5px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack tr {
+          display: grid;
+          padding-block: 10px;
+          border-bottom: 1px solid var(--line);
+        }
+        .stack td {
+          display: flow-root;
+          border: 0;
+          padding: 3px 0;
+          padding-inline-start: 8em;
+          text-align: start;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          float: inline-start;
+          width: 7.5em;
+          margin-inline-start: -8em;
+          white-space: normal;
+          color: var(--mute);
+          font-weight: 400;
+        }
+        .stack td:empty {
+          display: none;
+        }
+        .bar {
+          grid-template-columns: 7em minmax(0, 1fr) 5.5em;
+        }
+        .wk {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 4px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+    <script>
+      new MutationObserver(() => {
+        for (const c of document.querySelectorAll(".stack td:not([data-l])")) {
+          let i = 0,
+            p = c;
+          while ((p = p.previousElementSibling)) i += p.colSpan;
+          c.dataset.l = c.closest("table").rows[0].cells[i]?.textContent || "";
+        }
+      }).observe(document, { childList: true, subtree: true });
+    </script>
+  </head>
+  <body>
+    <!-- ===== Start ===== -->
+    <section class="band" id="start">
+      <div class="in hero">
+        <div>
+          <div class="meta">
+            <span class="icon" data-s="44"></span>Mend · design doc v2 · 19 Dec 2026
+          </div>
+          <h1>Mend turns a month of habits into a mosaic, and every comeback is mended in gold.</h1>
+          <p class="dek">
+            Each check-in lays a run of tiles in the month's picture. A miss leaves a gap. Keep that
+            habit the next time it's due and the gap fills, set in a seam of gold. By the 31st the
+            piece is an honest record of the month.
+          </p>
+          <div class="decide">
+            <strong>Decision: build Mend for Build Break, under the name Mend.</strong>
+            <span class="muted"
+              >Next action: create the public repo and scaffold it (Vite+, React, Convex, WorkOS),
+              then get habits and check-ins live before week 1 closes on Monday 21 Dec, 6:59 pm
+              Sydney time.</span
+            >
+          </div>
+        </div>
+        <figure class="art">
+          <svg
+            id="mosaic"
+            viewBox="0 0 720 480"
+            role="img"
+            aria-label="A December night scene in mosaic: a moon over snowy hills with a tree, part laid, with grey gaps and gold-seamed mended tiles"
+          ></svg>
+          <div class="ctl">
+            <button id="play" type="button">Replay month</button>
+            <input id="day" type="range" min="0" max="31" value="19" aria-label="Day of December" />
+            <span class="read" id="read">19 Dec</span>
+          </div>
+          <div class="key">
+            <span><i style="background: #5a73b8"></i>Laid</span
+            ><span><i style="background: #b9b2a6"></i>Gap</span
+            ><span
+              ><i style="background: #5a73b8; box-shadow: inset 0 0 0 2px #f2b63f"></i>Mended</span
+            ><span><i style="background: #e8e0d2; opacity: 0.55"></i>Still to lay</span>
+          </div>
+          <figcaption class="key" style="margin-top: 4px">
+            A modelled month: five daily habits, each kept about 80% of the time.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <nav class="links" aria-label="Sections">
+      <div class="in">
+        <a href="#status">Status</a><a href="#product">Product</a><a href="#app">The app</a
+        ><a href="#decisions">Decisions</a><a href="#build">Build</a
+        ><a href="#plan">Build Break plan</a><a href="#roadmap">Roadmap</a
+        ><a href="#business">Business</a><a href="#brand">Brand</a><a href="#open">Open questions</a
+        ><a href="#log">Log</a>
+      </div>
+    </nav>
+
+    <!-- ===== Status ===== -->
+    <section class="band" id="status">
+      <div class="in">
+        <div class="head">
+          <h2>Nothing is built yet, and the next step is a live scaffold</h2>
+          <p>Update these three cards and the log at the end of every session.</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <span class="k">Where we are</span><span class="big">Day 0 of the build</span>
+            <p>Product rules, this doc and the brand are settled. No repo yet.</p>
+          </div>
+          <div class="card now">
+            <span class="k">Next action</span><span class="big">Scaffold and go live</span>
+            <p>
+              Public repo, Vite+ with pnpm, Convex, WorkOS AuthKit, deployed on Vercel. Then habits,
+              check-ins and the Today screen.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">Decide soon</span><span class="big">Licence and January's scene</span>
+            <p>
+              The licence goes in the first commit. January's scene must be ready before 1 Jan (see
+              <a href="#open">Open questions</a>).
+            </p>
+          </div>
+        </div>
+        <div class="bars" style="margin-top: 26px">
+          <div class="bar">
+            <span>Build Break</span><span class="t"><i class="g" style="width: 18%"></i></span
+            ><span>day 6 of 33</span>
+          </div>
+          <div class="bar">
+            <span>Weekly slices</span><span class="t"><i style="width: 0%"></i></span
+            ><span>0 of 5</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Product ===== -->
+    <section class="band alt" id="product">
+      <div class="in">
+        <div class="head">
+          <h2>Every check-in is worth the same, and honesty is the point</h2>
+          <p>
+            One shared picture a month. Your habits decide how much of it you lay, never which part.
+          </p>
+        </div>
+        <div class="steps">
+          <div>
+            <b>You check in</b>Tap a habit that's due today. It lays the next run of about 60 tiles
+            in the month's piece.
+          </div>
+          <div>
+            <b>Miss, and it stays open</b>A missed check-in leaves its run as grey plaster. Rest
+            days never leave gaps, because only due days count.
+          </div>
+          <div>
+            <b>Come back, and it mends</b>Keep that habit the next time it's due and the gap fills.
+            The tiles keep their colour, set in a thin seam of gold.
+          </div>
+          <div>
+            <b>The month becomes a piece</b>On the 31st the mosaic is finished, gaps and gold
+            included. A new piece starts on the 1st.
+          </div>
+        </div>
+
+        <h3>Design objectives</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>The piece comes first</h4>
+            <p>
+              Effects stay quiet so the picture reads. Glow, gold and shimmer are subtle; the light
+              is fixed and drifts slowly.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Many ways to see the data</h4>
+            <p>
+              The mosaic is one view of your habits. Insights adds a calendar, tiles over the month,
+              a habit-by-day grid, weekday rhythm and more.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Honest, with no perverse incentives</h4>
+            <p>
+              Gaps stay open, comebacks show in gold, mends are never sold, and nothing rewards
+              adding easy habits.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Never looks broken</h4>
+            <p>
+              Unfinished and locked states must look intentional. Think about what someone sees on
+              day 31 after a hard month.
+            </p>
+          </div>
+        </div>
+
+        <h3>The rules</h3>
+        <div class="rules">
+          <p>
+            <strong>No habit owns a part of the picture.</strong> Every check-in takes the next
+            equal run in one laying order, so nobody keeps a habit just to finish the tree.
+          </p>
+          <p>
+            <strong>Outlines go down first,</strong> then each area fills inward. A half-laid piece
+            looks like a drawing coming to life, not a broken image.
+          </p>
+          <p>
+            <strong>Unlaid areas show the sketch:</strong> pencil lines with a faint wash of the
+            colour to come, so you can see what you're working toward.
+          </p>
+          <p>
+            <strong>Good days lay the frame.</strong> A good day is at least 80% of what was due. A
+            day with nothing due counts as good.
+          </p>
+          <p>
+            <strong>Mends are thin gold seams.</strong> The tile keeps its own colour. Solid gold
+            tiles swamped the picture, because most misses get made up.
+          </p>
+          <p>
+            <strong>Mends are never sold.</strong> Paying to fill a gap would break the honesty that
+            makes the piece mean something.
+          </p>
+          <p>
+            <strong>A habit added mid-month joins next month's piece.</strong> Re-cutting a
+            half-laid piece would move tiles people already earned.
+          </p>
+          <p>
+            <strong>Small pieces come with their setting.</strong> Background that isn't earned,
+            such as a velvet wall behind ornaments, starts laid.
+          </p>
+        </div>
+
+        <h3>How finely the piece is cut</h3>
+        <p class="muted">
+          Everyone gets the same picture; only the tile size differs. About check-ins × 60 tiles,
+          with a floor of 3,000 so a small month still reads and a cap of 7,500 so piling on easy
+          habits doesn't buy detail. The cap sits at about four daily habits on purpose.
+        </p>
+        <div class="bars" style="margin-top: 14px">
+          <div class="bar">
+            <span>2 habits · 45 check-ins</span><span class="t"><i style="width: 40%"></i></span
+            ><span>3,000 · 68 each</span>
+          </div>
+          <div class="bar">
+            <span>3 habits · 75 check-ins</span><span class="t"><i style="width: 60%"></i></span
+            ><span>4,500 · 60 each</span>
+          </div>
+          <div class="bar">
+            <span>5 daily · 155 check-ins</span
+            ><span class="t"><i class="g" style="width: 100%"></i></span
+            ><span>7,500 · 48 each</span>
+          </div>
+          <div class="bar">
+            <span>9 habits · 220 check-ins</span
+            ><span class="t"><i class="g" style="width: 100%"></i></span
+            ><span>7,500 · 34 each</span>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top: 10px">
+          Picture tiles out of the 7,500 cap, and tiles per check-in. Limits are on check-ins, not
+          habits: seven twice-weekly habits are fewer check-ins than three daily ones. With few
+          check-ins one miss is a bigger share of the month; bold tiles soften how it looks.
+        </p>
+
+        <h3>Hidden extras</h3>
+        <p class="muted">
+          Each month's scene hides a few extras, earned by consistency rather than habit count.
+          Until found, their tiles show the plain scene. December's set:
+        </p>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>Extra</th>
+                <th>Earned by</th>
+                <th>Rarity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Shooting star</td>
+                <td>Your first perfect day</td>
+                <td><span class="tag b">Easy</span></td>
+              </tr>
+              <tr>
+                <td>More presents</td>
+                <td>Ten good days</td>
+                <td><span class="tag b">Common</span></td>
+              </tr>
+              <tr>
+                <td>Snowman</td>
+                <td>Five comebacks</td>
+                <td><span class="tag">Common</span></td>
+              </tr>
+              <tr>
+                <td>Northern lights</td>
+                <td>Seven good days in a row</td>
+                <td><span class="tag c">Hard</span></td>
+              </tr>
+              <tr>
+                <td>The moon's halo</td>
+                <td>Twenty good days</td>
+                <td><span class="tag c">Rare</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top: 10px">
+          <strong>Extras never overlap each other.</strong> A hidden one must never cut into a found
+          one, such as northern lights stopping dead at the edge of an unearned halo. The scene
+          builder checks every pair for overlap, and any new extra must pass.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== App ===== -->
+    <section class="band" id="app">
+      <div class="in">
+        <div class="head">
+          <h2>Four screens, built for a phone and a desktop</h2>
+          <p>A tab bar on phones, a sidebar on wide screens. Light and dark themes.</p>
+        </div>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>Screen</th>
+                <th>What's on it</th>
+                <th>Hackathon</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Today</td>
+                <td>
+                  Greeting; the piece; one tap to log each habit due, with the tiles waiting; this
+                  week; a hint of progress toward hidden extras
+                </td>
+                <td><span class="tag b">Week 1</span></td>
+              </tr>
+              <tr>
+                <td>Piece</td>
+                <td>
+                  The full piece; replay the month; so far or full month; a strip of days to look
+                  back; the meter; hidden extras; hold to preview the finished piece; save image
+                </td>
+                <td><span class="tag b">Week 2</span></td>
+              </tr>
+              <tr>
+                <td>Insights</td>
+                <td>
+                  Headline figures (kept, good days, longest run, comebacks); calendar; tiles over
+                  the month; habit by habit; which days work; where the tiles went; your year
+                </td>
+                <td><span class="tag b">Week 3</span></td>
+              </tr>
+              <tr>
+                <td>Habits and settings</td>
+                <td>
+                  Habits with schedules; how your piece is cut (bold, even or capped); appearance,
+                  motion and reminders; wallpaper and share card; the Plus plan
+                </td>
+                <td><span class="tag b">Weeks 1–4</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Decisions ===== -->
+    <section class="band alt" id="decisions">
+      <div class="in">
+        <div class="head"><h2>What's decided, what was rejected, and what would change it</h2></div>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>Decision</th>
+                <th>Why</th>
+                <th>Rejected</th>
+                <th>Revisit if</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Build Mend for Build Break</td>
+                <td>
+                  It demos in 30 seconds and suits Convex: live check-ins, crons, file storage.
+                </td>
+                <td></td>
+                <td>Scope slips so far that January's piece is at risk.</td>
+              </tr>
+              <tr>
+                <td>Name: Mend, for the hackathon</td>
+                <td>It names what only this app does. Fine for a repo and a live URL.</td>
+                <td>Tessera, Smalti, Gilt, Inlay</td>
+                <td>Before any public launch: the name clashes in app stores and trademarks.</td>
+              </tr>
+              <tr>
+                <td>Every check-in lays an equal run</td>
+                <td>Nobody keeps a habit just to finish a part, and contribution is fair.</td>
+                <td>Habits owning regions ("study lays the sky")</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Same piece for everyone each month</td>
+                <td>Simple, and it makes sharing and joint pieces natural.</td>
+                <td>Tiers by habit count (ornaments, scene, triptych)</td>
+                <td>People ask for choice: offer monthly themes, never tiers.</td>
+              </tr>
+              <tr>
+                <td>Tile size follows check-ins</td>
+                <td>
+                  Every check-in feels the same; the floor keeps small months readable; the cap
+                  blocks gaming.
+                </td>
+                <td>Limits by habit count; a cap of seven habits</td>
+                <td>Real usage shows the cap is too low.</td>
+              </tr>
+              <tr>
+                <td>Mends as thin gold seams</td>
+                <td>Gold that swamps the picture stops meaning anything.</td>
+                <td>Solid gold tiles</td>
+                <td>Mended tiles turn out rare in real use.</td>
+              </tr>
+              <tr>
+                <td>Unlaid areas show the sketch</td>
+                <td>You can always see what you're working toward.</td>
+                <td>Blank plaster, which looked empty</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Fixed, slowly drifting light</td>
+                <td>A light that follows the cursor felt like a tech demo.</td>
+                <td>Light following the pointer; strong bloom</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td>Vite+, React, Convex, WorkOS, Vercel</td>
+                <td>
+                  A static app with all server logic in Convex, so hosting can move later. WorkOS
+                  covers the partner rule.
+                </td>
+                <td></td>
+                <td>A hard limit we can't design around.</td>
+              </tr>
+              <tr>
+                <td>Cut tiles ahead of time</td>
+                <td>
+                  Cutting takes 1–4 s. Tile sizes round to steps of 0.05, so a month needs a handful
+                  of cuts.
+                </td>
+                <td>Cutting per user on their device</td>
+                <td>Photo pieces, which need a cut per upload.</td>
+              </tr>
+              <tr>
+                <td>Tile states are derived, never stored</td>
+                <td>
+                  The laying order is fixed, so check-ins alone say which tile is laid, open or
+                  mended.
+                </td>
+                <td></td>
+                <td>Deriving on each render is too slow on phones.</td>
+              </tr>
+              <tr>
+                <td>Web first, phone-shaped</td>
+                <td>A live URL for judges and fast iteration.</td>
+                <td></td>
+                <td>After Build Break: native apps for widgets and wallpapers.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Build ===== -->
+    <section class="band" id="build">
+      <div class="in">
+        <div class="head">
+          <h2>Convex holds the habits; the browser draws the glass</h2>
+          <p>A static app on Vercel, all server logic in Convex, one WebGL pass for the piece.</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <span class="k">Toolchain</span><span class="big">Vite+ and pnpm</span>
+            <p><code>vp dev</code>, <code>vp check</code>, <code>vp test</code>. Never npm.</p>
+          </div>
+          <div class="card">
+            <span class="k">Backend</span><span class="big">Convex</span>
+            <p>
+              Schema, reactive queries, mutations, crons for the month rollover and reminders, file
+              storage for tile cuts.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">Partner</span><span class="big">WorkOS AuthKit</span>
+            <p>
+              Sign-in through <code>@convex-dev/workos</code>. Covers the partner rule from day one.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">Renderer</span><span class="big">WebGL2</span>
+            <p>
+              One shader: bevelled glass, grout, gold seams, sketch on plaster, glow. Tile states
+              live in a texture.
+            </p>
+          </div>
+        </div>
+
+        <h3>Data model</h3>
+        <p class="muted">
+          Flat records with parent pointers. A piece is shared by everyone; a person's progress is
+          derived from their entries.
+        </p>
+        <pre><code>users     { workosId, name, timezone }
+habits    { userId, name, schedule: { days: [0..6] }, joinsMonth: "2027-01", archivedAt? }
+entries   { userId, habitId, date: "2027-01-04", kept: true }        // one per due day; index by user + month
+pieces    { month: "2027-01", theme, extras, cuts: [{ scale, fileId, tiles }] }
+monthly   { userId, month, checkinsDue, scale }                      // fixed on the 1st; picks the cut</code></pre>
+
+        <h3>From a scene to the screen</h3>
+        <div class="steps">
+          <div>
+            <b>1. Paint the scene</b>A labelled map of regions, each with a colour, a laying style
+            and an optional extra. A second map without the extras gives locked tiles their plain
+            colour.
+          </div>
+          <div>
+            <b>2. Cut the tiles</b>Two rows of tiles follow every outline, then relaxed Voronoi
+            tiles fill each region. Done once per month and scale by a script, then uploaded.
+          </div>
+          <div>
+            <b>3. Fix the scale</b>On the 1st a cron counts each person's due check-ins and picks
+            their cut.
+          </div>
+          <div>
+            <b>4. Derive the states</b>The client walks the laying order against the month's
+            entries: laid, gap or mended. Good days lay the frame.
+          </div>
+          <div>
+            <b>5. Draw</b>The shader reads states from a texture. A new check-in lands live with a
+            short shimmer.
+          </div>
+        </div>
+        <div class="grid2" style="margin-top: 22px">
+          <p class="small muted">
+            <strong>Limits to remember.</strong> Tile ids are 16-bit, so a piece holds at most
+            65,535 tiles. Tile counts per scene must be measured again whenever a scene changes, or
+            sizing drifts.
+          </p>
+          <p class="small muted">
+            <strong>Pitfall.</strong> A geometry build that waits on animation frames never finishes
+            in a background tab. Cut in a script or a worker, not on the page.
+          </p>
+        </div>
+
+        <h3>Build Break checklist</h3>
+        <div class="rules">
+          <p>
+            <strong>Convex</strong> used for real: schema, reactive queries, crons, file storage.
+          </p>
+          <p>
+            <strong>A partner in code:</strong> WorkOS AuthKit. A second (email reminders,
+            analytics) if it's on the partner list.
+          </p>
+          <p>
+            <strong>Public repo</strong> on GitHub with AGENTS.md, no secrets, and
+            <code>docs/internal/</code> git-ignored.
+          </p>
+          <p><strong>Live URL</strong> on Vercel, static files only.</p>
+          <p>
+            <strong><code>hackathon.md</code></strong> kept by the Build Break skill, not by hand.
+          </p>
+          <p>
+            <strong>Weekly entry:</strong> run the skill's check, push, submit on buildbreak.sh.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Plan ===== -->
+    <section class="band alt" id="plan">
+      <div class="in">
+        <div class="head">
+          <h2>One slice a week, and January's piece is the deadline that matters</h2>
+          <p>Check-ins on 1 Jan must lay a new picture. Everything else can slip; that can't.</p>
+        </div>
+        <div class="wk now">
+          <span class="d">to Mon 21 Dec</span>
+          <div>
+            <h3>Real habits, live</h3>
+            <ul>
+              <li>Repo, scaffold, WorkOS sign-in, Vercel</li>
+              <li>Habits with schedules, check-ins, the Today screen</li>
+              <li>A simple December piece showing your laid tiles (squares are fine)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="wk">
+          <span class="d">to Mon 28 Dec</span>
+          <div>
+            <h3>The real mosaic</h3>
+            <ul>
+              <li>Scene painter and tile cutter as a script; December's cuts uploaded</li>
+              <li>WebGL renderer: laid, gap, gold mend, sketch, frame</li>
+              <li>Piece screen with the day strip and replay</li>
+            </ul>
+          </div>
+        </div>
+        <div class="wk">
+          <span class="d">to Mon 4 Jan</span>
+          <div>
+            <h3>A new month</h3>
+            <ul>
+              <li>January's scene and cuts, ready before the 1st</li>
+              <li>Month rollover cron; mid-month habits join next month</li>
+              <li>Insights: headline figures, calendar, habit-by-day grid, tiles over the month</li>
+            </ul>
+          </div>
+        </div>
+        <div class="wk">
+          <span class="d">to Mon 11 Jan</span>
+          <div>
+            <h3>Worth sharing</h3>
+            <ul>
+              <li>Share card, with habit names private by default</li>
+              <li>Month time-lapse in about 8 seconds</li>
+              <li>Stretch: two hidden extras, or a joint piece that fills live</li>
+            </ul>
+          </div>
+        </div>
+        <div class="wk">
+          <span class="d">to Fri 15 Jan</span>
+          <div>
+            <h3>Polish and demo</h3>
+            <ul>
+              <li>Phone and dark-mode pass, empty states, first run</li>
+              <li>Demo video: a month in 30 seconds</li>
+              <li>Final submission</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Roadmap ===== -->
+    <section class="band" id="roadmap">
+      <div class="in">
+        <div class="head">
+          <h2>
+            After the hackathon: growth first, then revenue, then reasons to open the app daily
+          </h2>
+        </div>
+        <div class="road">
+          <div>
+            <b>1</b
+            ><span
+              ><strong>Share card and time-lapse.</strong> Growth. The piece plus "December · 89% ·
+              41 mended", and the month filling in about 8 seconds for Reels and TikTok.</span
+            >
+          </div>
+          <div>
+            <b>2</b
+            ><span
+              ><strong>Print on demand.</strong> Revenue with little effort: framed prints,
+              canvases, calendars, Christmas cards from your December piece.</span
+            >
+          </div>
+          <div>
+            <b>3</b
+            ><span
+              ><strong>Wallpapers and widgets.</strong> A daily reminder where you already look,
+              which helps retention.</span
+            >
+          </div>
+          <div>
+            <b>4</b
+            ><span
+              ><strong>Joint pieces.</strong> Couples, families, friends or teams share one
+              piece.</span
+            >
+          </div>
+          <div>
+            <b>5</b
+            ><span
+              ><strong>The AI-crafted tier.</strong> Your photo, redrawn and planned like an artist
+              would.</span
+            >
+          </div>
+          <div>
+            <b>6</b><span><strong>Kits and real mosaics,</strong> once there's demand.</span>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top: 10px">
+          Not yet placed: Goals mode, below. Habit goals with an end date come first.
+        </p>
+
+        <h3>Goals mode: a journey alongside the monthly rhythm</h3>
+        <p>
+          The monthly piece resets, so every month is a fresh start. A goal piece is one picture of
+          what you're working toward, such as saving for a holiday over six months, finished when
+          you get there. It's the same engine with more check-ins over a longer time.
+        </p>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Monthly piece</th>
+                <th>Goal piece</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Length</td>
+                <td>A calendar month</td>
+                <td>Your own dates, such as Jan to Jun</td>
+              </tr>
+              <tr>
+                <td>Picture</td>
+                <td>Everyone gets the same theme</td>
+                <td>Your own, such as a photo of where you're going</td>
+              </tr>
+              <tr>
+                <td>Check-ins</td>
+                <td>About 50–200</td>
+                <td>About 200–1,000</td>
+              </tr>
+              <tr>
+                <td>Ends</td>
+                <td>On the last day, then a new piece</td>
+                <td>When the goal or end date is reached</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid2" style="margin-top: 18px">
+          <div>
+            <h4>Two kinds of goal</h4>
+            <ul>
+              <li>
+                <strong>Habit goals with an end date</strong> (first): "save £10 a day and skip
+                takeaways until the holiday". Usual rules: gaps, gold, good days.
+              </li>
+              <li>
+                <strong>Amount goals</strong> (later): "save £2,000". Each pound lays tiles; there's
+                no missed day, so no gaps, just progress.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Design notes</h4>
+            <ul>
+              <li>
+                <strong>Chapters:</strong> one panel per month, each with its own finish, so six
+                months isn't one long wait.
+              </li>
+              <li>
+                <strong>One check-in, two pieces:</strong> a goal's habits also count toward the
+                monthly piece.
+              </li>
+              <li>
+                <strong>Gentler mends:</strong> a gap might mend if you're back on track within a
+                week.
+              </li>
+              <li>
+                <strong>Ending well:</strong> the last tiles go in with a celebration, the natural
+                moment to offer a print.
+              </li>
+              <li><strong>Limits:</strong> monthly plus one goal on Free, more on Plus.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Social</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>Share card</h4>
+            <p>The piece and its figures. Habit names stay private by default.</p>
+          </div>
+          <div class="card">
+            <h4>Time-lapse</h4>
+            <p>The month filling day by day in about 8 seconds.</p>
+          </div>
+          <div class="card">
+            <h4>Year in tiles</h4>
+            <p>Twelve pieces as a gallery, shared at the end of the year.</p>
+          </div>
+          <div class="card">
+            <h4>Joint pieces</h4>
+            <p>
+              Each person owns a panel or layer; tiles appear live as each logs. Cooperative, never
+              guilt-driven: a friend's kept day can mend your gap. Groups that finish together
+              unlock bigger canvases.
+            </p>
+          </div>
+        </div>
+
+        <h3>Wallpapers and lock screens</h3>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>How</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Android (first)</td>
+                <td>
+                  Set home and lock screen wallpapers directly. Better: a live wallpaper that draws
+                  the mosaic with the same GPU code, laying today's tiles as you log.
+                </td>
+              </tr>
+              <tr>
+                <td>iOS</td>
+                <td>
+                  Apps can't set the wallpaper. Lock and home screen widgets (a tile of the piece
+                  plus today's progress) are the best answer; a Shortcuts automation is the
+                  alternative.
+                </td>
+              </tr>
+              <tr>
+                <td>Mac and Windows</td>
+                <td>A small tray app that refreshes the wallpaper daily or when you log.</td>
+              </tr>
+              <tr>
+                <td>Watch</td>
+                <td>A complication with today's ring and the piece's percentage.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Business ===== -->
+    <section class="band alt" id="business">
+      <div class="in">
+        <div class="head">
+          <h2>Charge for making the piece yours, never for mending it</h2>
+          <p>
+            Every tile's colour and position is known, so the piece can also become something
+            physical.
+          </p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <span class="k">Free</span><span class="big">The monthly piece</span>
+            <p>The shared seasonal scene, all the rules, Insights and the share card.</p>
+          </div>
+          <div class="card now">
+            <span class="k">Plus</span><span class="big">Your photo, your screens</span>
+            <p>Your own photo as the piece, wallpapers and widgets, the time-lapse, more goals.</p>
+          </div>
+          <div class="card">
+            <span class="k">Studio</span><span class="big">AI-crafted pieces</span>
+            <p>Your photo redrawn by AI, exclusive and artist scenes, print credits.</p>
+          </div>
+        </div>
+
+        <h3>How the AI-crafted tier works</h3>
+        <div class="grid2">
+          <ol>
+            <li>
+              An image model redraws the photo as a clean, mosaic-friendly drawing: simple shapes,
+              strong outlines, good composition.
+            </li>
+            <li>
+              A model that reads images plans it like an artist: the subject, where to use smaller
+              tiles (faces), the laying order, a themed border, names for regions ("Biscuit's
+              ears").
+            </li>
+            <li>The tiling engine does the rest. Cost is cents per piece.</li>
+          </ol>
+          <div>
+            <h4>Risks</h4>
+            <ul>
+              <li>Faces must look right, so they need finer tiles and a quality bar.</li>
+              <li>Uploads need moderation.</li>
+              <li>Copyrighted images need clear rules.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Physical products</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>Print on demand</h4>
+            <p>
+              The first real revenue. Framed prints, canvases, a 12-month calendar, cards. Printful,
+              Prodigi and Gelato print and ship through an API.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Puzzles and kits</h4>
+            <p>
+              Jigsaws; diamond painting (already a huge hobby, and literally a mosaic); tile kits
+              with the sketch printed on mesh; brick-built versions.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Real mosaics</h4>
+            <p>
+              "Your year, set in glass", made by artisan studios. Few will buy it, but it makes
+              everything else feel more valuable.
+            </p>
+          </div>
+          <div class="card">
+            <h4>Artists, gifts, workplaces</h4>
+            <p>
+              Monthly scenes by illustrators with revenue share; gift subscriptions and pieces;
+              office murals for wellbeing programmes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Brand ===== -->
+    <section class="band" id="brand">
+      <div class="in">
+        <div class="head">
+          <h2>A mended bowl, cornflower and butter gold: warm, honest, never guilt</h2>
+          <p>Gold appears in every part of the brand, and it always means a comeback.</p>
+        </div>
+        <div class="brandhero">
+          <div class="iconbig"><span class="icon" data-s="260"></span></div>
+          <div>
+            <div class="word"><span class="icon" data-s="68"></span><b>mend</b></div>
+            <p>
+              <strong>The mark is a bowl mended with gold.</strong> It's the plainest picture of the
+              idea: something broke, was mended, and is better for it. The seam is thick and
+              branches once so it reads as kintsugi rather than crockery; the slight tilt and
+              speckled glaze make it feel hand-made.
+            </p>
+            <p class="muted">
+              Wordmark: "mend" in Young Serif, lower case, with the bowl to its left. Leave clear
+              space of at least half the bowl's width around it.
+            </p>
+            <div class="sizes">
+              <span class="icon" data-s="120"></span><span class="icon" data-s="60"></span
+              ><span class="icon" data-s="40"></span><span class="icon" data-s="29"></span
+              ><span class="small muted">120 · 60 · 40 · 29 px</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>Colour</h3>
+        <div class="sw">
+          <div>
+            <b style="background: #3d5bd9"></b
+            ><span
+              ><strong>Cornflower</strong><br /><small>#3d5bd9 · brand, buttons, links</small></span
+            >
+          </div>
+          <div>
+            <b style="background: #f2b63f"></b
+            ><span><strong>Butter gold</strong><br /><small>#f2b63f · comebacks only</small></span>
+          </div>
+          <div>
+            <b style="background: #e07a5f"></b
+            ><span><strong>Clay</strong><br /><small>#e07a5f · warmth, sparingly</small></span>
+          </div>
+          <div>
+            <b style="background: #f7efe2"></b
+            ><span><strong>Oat</strong><br /><small>#f7efe2 · the bowl, cards</small></span>
+          </div>
+          <div>
+            <b style="background: #22264a"></b
+            ><span><strong>Ink</strong><br /><small>#22264a · text, night</small></span>
+          </div>
+          <div>
+            <b style="background: #c9c3b8"></b
+            ><span><strong>Gap grey</strong><br /><small>#c9c3b8 · open gaps</small></span>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top: 10px">
+          The app's chrome uses these six; the ground is a warm white (#fbf8f3), and dark mode moves
+          to ink (#15172a) with a lighter cornflower (#8299f2). Inside the piece, colour belongs to
+          the month's scene. Gold is never used for buttons that sell, badges or streaks.
+        </p>
+
+        <h3>Type</h3>
+        <div class="grid">
+          <div class="card">
+            <span class="k">Headings · Young Serif</span
+            ><span
+              style="font-family: var(--f-d); font-size: 38px; line-height: 1.08; display: block"
+              >A month, well kept</span
+            >
+            <p class="small muted" style="margin-top: 8px">
+              Headings, piece titles, big moments. One weight, never bold or italic.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">Interface · Figtree</span
+            ><span style="font-size: 22px; font-weight: 600; display: block"
+              >Walk · 2 of 3 today</span
+            >
+            <p class="small muted" style="margin-top: 8px">
+              Everything you tap or scan. 400 for text, 600 for labels and buttons. Sentence case.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">Figures · Figtree, tabular</span
+            ><span style="font-size: 26px; font-variant-numeric: tabular-nums; display: block"
+              >4,812 laid · 96 mended</span
+            >
+            <p class="small muted" style="margin-top: 8px">
+              Counts and dates use tabular figures so they don't jump as they change.
+            </p>
+          </div>
+        </div>
+
+        <h3>Voice</h3>
+        <p class="muted">
+          Plain, warm and specific. British spelling, sentence case, no exclamation marks. Name the
+          fact, then what you can do about it. Never guilt, never streak panic.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <span class="k">After a miss</span>
+            <div class="say">
+              Tuesday's walk is still open. Walk on Thursday and it mends in gold.
+            </div>
+            <div class="say no">You broke your streak! Don't give up now!</div>
+          </div>
+          <div class="card">
+            <span class="k">Reminder</span>
+            <div class="say">Two habits due today, 124 tiles waiting.</div>
+            <div class="say no">Your mosaic misses you</div>
+          </div>
+          <div class="card">
+            <span class="k">End of month</span>
+            <div class="say">December is finished: 89% kept, 41 tiles mended in gold.</div>
+            <div class="say no">Amazing job, you crushed it this month!</div>
+          </div>
+        </div>
+        <p style="margin-top: 18px">
+          Tagline:
+          <span style="font-family: var(--f-d); font-size: 24px"
+            >One tile a day. Every comeback in gold.</span
+          >
+        </p>
+
+        <h3>In use</h3>
+        <div class="grid" style="align-items: start">
+          <div class="phone" aria-label="Today screen mock-up">
+            <span class="d">Saturday 19 December</span>
+            <h4>Good evening</h4>
+            <svg id="mini1" viewBox="0 0 720 480" aria-hidden="true"></svg>
+            <div class="m"><span>Silent Night · 61% laid</span><span>12 mended</span></div>
+            <div class="hb done">
+              <span>Read<em>Kept · 62 tiles laid</em></span
+              ><button type="button">Done</button>
+            </div>
+            <div class="hb">
+              <span>Walk<em>Mends Thursday's gap</em></span
+              ><button type="button">Log</button>
+            </div>
+            <div class="hb">
+              <span>Stretch<em>62 tiles waiting</em></span
+              ><button type="button">Log</button>
+            </div>
+          </div>
+          <div class="share" aria-label="Share card mock-up">
+            <svg id="mini2" viewBox="0 0 720 480" aria-hidden="true"></svg>
+            <b>December, kept</b>
+            <div class="r">
+              <span>89% · 41 mended</span><span><span class="icon" data-s="24"></span>mend</span>
+            </div>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top: 12px">
+          Habit names and figures in the mock-ups are examples.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== Open ===== -->
+    <section class="band alt" id="open">
+      <div class="in">
+        <div class="head"><h2>Open questions, most urgent first</h2></div>
+        <details open>
+          <summary>What is January's scene?</summary>
+          <div>
+            <p>
+              Needed by 1 Jan. Something with clear outlines, a few big areas and room for four or
+              five extras that never overlap: a winter lake at dawn, or a harbour at first light.
+              Pick by 27 Dec.
+            </p>
+          </div>
+        </details>
+        <details open>
+          <summary>Licence</summary>
+          <div>
+            <p>
+              AGPL-3.0 stops a closed hosted copy; MIT is simpler. Either works for Build Break. It
+              goes in the first commit.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>The name after the hackathon</summary>
+          <div>
+            <p>
+              Checked 19 Dec. Several apps are called Mend, including a wellbeing app with goals in
+              Health &amp; Fitness. MEND is a registered trademark in software classes, and every
+              obvious domain is taken. Fine for the hackathon; before launch, either add a qualifier
+              ("Mend: Habit Mosaic") or rename. Goldseam had no app clashes. Check USPTO and IP
+              Australia before deciding.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Good days for people with few habits</summary>
+          <div>
+            <p>
+              80% of what's due means every habit when you track two or three, so a three-habit
+              month may get only 13 good days and a slow frame. Consider "all but one" for small
+              counts.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>How rare should gold be?</summary>
+          <div>
+            <p>
+              In modelled months, mended tiles outnumber gaps two or three to one. Fine with thin
+              seams, but watch it with real data.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Should hidden extras be hinted?</summary>
+          <div>
+            <p>
+              Hints ("something in the sky") help discovery. The tile layout also faintly follows an
+              extra's outline before it's found, such as rings around the moon. Keep that as a hint,
+              or cut the tiles twice to hide it.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Goals mode details</summary>
+          <div>
+            <p>
+              If a goal is reached early, does the piece finish in gold? If the end date passes,
+              does it end as it stands or extend? Can a couple share one goal?
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== Log ===== -->
+    <section class="band" id="log">
+      <div class="in">
+        <div class="head"><h2>Log</h2></div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>19 Dec 2026</td>
+                <td>
+                  v2. New brand: the mended bowl, cornflower and butter gold, Young Serif and
+                  Figtree. Full roadmap, goals, social, wallpapers and business plans added. Mend
+                  kept as the name for Build Break after a name check.
+                </td>
+              </tr>
+              <tr>
+                <td>19 Dec 2026</td>
+                <td>v1. Chose Mend for Build Break and named it. First draft of this doc.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      {
+        /* ===== the bowl ===== */
+        const bowl = (
+          bg,
+        ) => `<svg viewBox="0 0 120 120" role="img" aria-label="Mend icon: a bowl mended with gold">${bg ? `<rect width="120" height="120" rx="27" fill="#3d5bd9"/>` : ""}
+<ellipse cx="61" cy="92" rx="31" ry="5" fill="#00000026"/>
+<g transform="rotate(-7 60 62)">
+<clipPath id="bowl-body"><path d="M19 50h82c0 23-18 38-41 38S19 73 19 50z"/></clipPath>
+<path d="M19 50h82c0 23-18 38-41 38S19 73 19 50z" fill="#f7efe2"/>
+<path d="M67 50h34c0 23-18 38-41 38 19-8 23-23 7-38z" fill="#e6dccb"/>
+<g fill="#c9b9a0" opacity=".7"><circle cx="31" cy="62" r="1.3"/><circle cx="40" cy="74" r="1.1"/><circle cx="58" cy="80" r="1.3"/><circle cx="76" cy="70" r="1.1"/><circle cx="86" cy="60" r="1.2"/><circle cx="66" cy="64" r="1"/></g>
+<ellipse cx="60" cy="50" rx="41" ry="8.5" fill="#fffaf2"/><ellipse cx="60" cy="50" rx="35" ry="5.5" fill="#e6dccb"/>
+<path d="M45 59l6 8-3 7 7 5-1 3M51 67l7-1" clip-path="url(#bowl-body)" fill="none" stroke="#f2b63f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>`;
+        document.querySelectorAll(".icon").forEach((e) => {
+          const s = +e.dataset.s;
+          e.innerHTML = bowl(true);
+          const v = e.firstChild;
+          v.setAttribute("width", s);
+          v.setAttribute("height", s);
+          v.style.display = "block";
+        });
+
+        /* ===== scene ===== */
+        let seed = 7;
+        const rnd = () => {
+          seed |= 0;
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const W = 720,
+          H = 480,
+          C = 40,
+          R = 27,
+          tw = W / C,
+          th = H / R;
+        const hill1 = (x) => 0.66 + 0.06 * Math.sin(x * 5.2 + 1) + 0.02 * Math.sin(x * 13),
+          hill2 = (x) => 0.8 + 0.04 * Math.sin(x * 3.1 + 2.4);
+        const region = (u, v) => {
+          const dx = u - 0.74,
+            dy = v - 0.24;
+          if (dx * dx + dy * dy < 0.0085) return "moon";
+          if (v > hill2(u)) return "snow";
+          if (v > 0.42 && Math.abs(u - 0.26) < (v - 0.42) * 0.42) return "tree";
+          if (v > hill1(u)) return "hill";
+          return "sky";
+        };
+        const col = (r, v) => {
+          const j = (rnd() - 0.5) * 14,
+            c = (a, b, d) => `rgb(${(a + j) | 0},${(b + j) | 0},${(d + j) | 0})`;
+          if (r === "moon") return c(246, 226, 170);
+          if (r === "snow") return c(232, 234, 242);
+          if (r === "tree") return c(62, 120, 96);
+          if (r === "hill") return c(96, 124, 196);
+          if (rnd() < 0.035) return c(246, 226, 170);
+          return c((34 + v * 60) | 0, (44 + v * 72) | 0, (110 + v * 90) | 0);
+        };
+        const tiles = [];
+        for (let y = 0; y < R; y++)
+          for (let x = 0; x < C; x++) {
+            const u = (x + 0.5) / C,
+              v = (y + 0.5) / R,
+              r = region(u, v);
+            tiles.push({
+              x,
+              y,
+              r,
+              fill: col(r, v),
+              jx: (rnd() - 0.5) * 1.4,
+              jy: (rnd() - 0.5) * 1.4,
+            });
+          }
+        const at = (x, y) => (x >= 0 && x < C && y >= 0 && y < R ? tiles[y * C + x] : null);
+        /* outlines first, then inward: distance from each region's edge, swept left to right within a ring */
+        const NB = [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ];
+        let q = tiles.filter((t) =>
+          NB.some(([a, b]) => {
+            const n = at(t.x + a, t.y + b);
+            return !n || n.r !== t.r;
+          }),
+        );
+        q.forEach((t) => (t.dist = 0));
+        while (q.length) {
+          const nx = [];
+          q.forEach((t) =>
+            NB.forEach(([a, b]) => {
+              const n = at(t.x + a, t.y + b);
+              if (n && n.r === t.r && n.dist === undefined) {
+                n.dist = t.dist + 1;
+                nx.push(n);
+              }
+            }),
+          );
+          q = nx;
+        }
+        tiles.forEach((t) => {
+          t.k = Math.min(t.dist, 6) * 100 + t.x + t.y * 0.3 + rnd() * 6;
+        });
+        const order = [...tiles].sort((a, b) => a.k - b.k);
+
+        /* ===== a modelled month: five daily habits ===== */
+        const days = 31,
+          N = 5,
+          kept = [];
+        for (let d = 0; d < days; d++) {
+          kept[d] = [];
+          for (let h = 0; h < N; h++) kept[d][h] = rnd() < 0.8;
+        }
+        const per = order.length / (days * N),
+          runs = [];
+        let i = 0;
+        for (let d = 0; d < days; d++)
+          for (let h = 0; h < N; h++) {
+            const n = Math.round((d * N + h + 1) * per) - Math.round((d * N + h) * per);
+            runs.push({ d, h, tiles: order.slice(i, i + n) });
+            i += n;
+          }
+        const state = (day) => {
+          const s = new Map();
+          runs.forEach((r) => {
+            if (r.d >= day) return;
+            let st = "laid";
+            if (!kept[r.d][r.h]) {
+              st = "gap";
+              for (let e = r.d + 1; e < day; e++)
+                if (kept[e][r.h]) {
+                  st = "mend";
+                  break;
+                }
+            }
+            r.tiles.forEach((t) => s.set(t, st));
+          });
+          return s;
+        };
+        const f = (n) => n.toFixed(1);
+        const draw = (svg, day) => {
+          const s = state(day);
+          svg.innerHTML =
+            `<rect width="${W}" height="${H}" fill="#d8d0c2"/>` +
+            tiles
+              .map((t) => {
+                const st = s.get(t),
+                  x = f(t.x * tw + 1 + t.jx),
+                  y = f(t.y * th + 1 + t.jy),
+                  w = f(tw - 2),
+                  h = f(th - 2),
+                  b = `x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5"`;
+                if (!st)
+                  return `<rect ${b} fill="#ece5d8"/><rect ${b} fill="${t.fill}" opacity=".2"/>`;
+                if (st === "gap") return `<rect ${b} fill="#b9b2a6"/>`;
+                return `<rect ${b} fill="${t.fill}"${st === "mend" ? ' stroke="#f2b63f" stroke-width="2.2"' : ""}/>`;
+              })
+              .join("");
+        };
+        const svg = document.getElementById("mosaic"),
+          dayIn = document.getElementById("day"),
+          read = document.getElementById("read"),
+          play = document.getElementById("play");
+        const show = (d) => {
+          draw(svg, d);
+          read.textContent = d ? `${d} Dec` : "1 Dec, start";
+        };
+        show(+dayIn.value);
+        draw(document.getElementById("mini1"), 19);
+        draw(document.getElementById("mini2"), 31);
+        dayIn.addEventListener("input", () => show(+dayIn.value));
+        let timer = null;
+        play.addEventListener("click", () => {
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+            play.textContent = "Replay month";
+            return;
+          }
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            dayIn.value = 31;
+            show(31);
+            return;
+          }
+          let d = 0;
+          play.textContent = "Pause";
+          timer = setInterval(() => {
+            dayIn.value = d;
+            show(d);
+            if (++d > 31) {
+              clearInterval(timer);
+              timer = null;
+              play.textContent = "Replay month";
+            }
+          }, 180);
+        });
+      }
+    </script>
+  </body>
+</html>
