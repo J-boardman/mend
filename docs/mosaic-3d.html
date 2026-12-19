@@ -270,6 +270,8 @@
         font-size: 12.5px;
         color: #7c83b5;
         pointer-events: none;
+        max-width: 150px;
+        text-align: right;
       }
       .view-btn {
         position: fixed;
@@ -433,7 +435,7 @@
       </div>
       <p class="note">Tap a day to swap done and missed. Tap a later day to move today there.</p>
     </div>
-    <div class="hint">Drag to tilt · scroll to zoom · double-tap to reset</div>
+    <div class="hint">Drag to move · scroll to zoom · double-tap to reset</div>
     <button class="view-btn" id="view">Full view</button>
     <div class="loading" id="loading">Cutting the tiles</div>
     <div class="fallback" id="fallback">
@@ -1443,7 +1445,7 @@
       }
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.45;
+      scene.environmentIntensity = 0.25;
       pmrem.dispose();
       const camera = new THREE.PerspectiveCamera(28, 1, 10, 20000);
       const panel = new THREE.Group();
@@ -1670,7 +1672,7 @@
       };
       const glassMat = hook(
         new THREE.MeshStandardMaterial({
-          roughness: 0.2,
+          roughness: 0.62,
           metalness: 0,
           flatShading: true,
           side: THREE.DoubleSide,
@@ -1710,7 +1712,7 @@
           new THREE.MeshStandardMaterial({
             color: "#f2b63f",
             metalness: 1,
-            roughness: 0.3,
+            roughness: 0.5,
             emissive: "#f2b63f",
             emissiveIntensity: 0.1,
             flatShading: true,
@@ -1932,19 +1934,15 @@
       });
       sun.shadow.bias = -0.0004;
       sun.shadow.normalBias = 0.4;
+      // A still lamp, up and to the left, so every tile casts a short shadow the same way.
+      sun.position.set(-560, 760, 1100);
       panel.add(sun, sun.target);
 
-      /* ===== Looking: tilt, zoom, pan ===== */
-      // One finger or the mouse tilts. Two fingers pinch to zoom and move. The wheel zooms to the pointer.
-      // Double-tap puts everything back.
-      const REST = [-0.16, 0.1],
-        ZMAX = 6;
-      let tiltX = REST[0],
-        tiltY = REST[1],
-        aimX = tiltX,
-        aimY = tiltY,
-        lastTouch = 0,
-        lastTap = 0;
+      /* ===== Looking: pan and zoom ===== */
+      // One finger or the mouse moves the panel. Two fingers pinch to zoom and move.
+      // The wheel zooms to the pointer. Double-tap puts everything back.
+      const ZMAX = 6;
+      let lastTap = 0;
       let zoom = 1,
         aimZoom = 1,
         panX = 0,
@@ -1956,8 +1954,8 @@
       let gesture = null;
       const toWorld = (sx, sy) => [(sx - view.cx) / view.ppu, -(sy - view.cy) / view.ppu];
       const clampPan = () => {
-        const mx = (W / 2) * aimZoom,
-          my = (H / 2) * aimZoom;
+        const mx = (W / 2) * (aimZoom - 1) + 40,
+          my = (H / 2) * (aimZoom - 1) + 40;
         aimPX = Math.max(-mx, Math.min(mx, aimPX));
         aimPY = Math.max(-my, Math.min(my, aimPY));
       };
@@ -1973,7 +1971,7 @@
       const startGesture = () => {
         const p = [...pts.values()];
         if (p.length === 1)
-          gesture = { kind: "tilt", x: p[0].x, y: p[0].y, ax: aimX, ay: aimY, moved: 0 };
+          gesture = { kind: "pan", x: p[0].x, y: p[0].y, px: aimPX, py: aimPY, moved: 0 };
         else if (p.length >= 2) {
           const [a, b] = p;
           gesture = {
@@ -1999,10 +1997,11 @@
         pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
         const g = gesture;
         if (!g) return;
-        if (g.kind === "tilt") {
+        if (g.kind === "pan") {
           g.moved = Math.max(g.moved, Math.hypot(e.clientX - g.x, e.clientY - g.y));
-          aimY = Math.max(-0.6, Math.min(0.6, g.ay + (e.clientX - g.x) * 0.004));
-          aimX = Math.max(-0.6, Math.min(0.5, g.ax + (e.clientY - g.y) * 0.004));
+          aimPX = g.px + (e.clientX - g.x) / view.ppu;
+          aimPY = g.py - (e.clientY - g.y) / view.ppu;
+          clampPan();
         } else {
           const [a, b] = [...pts.values()],
             d = Math.hypot(a.x - b.x, a.y - b.y),
@@ -2018,15 +2017,13 @@
         if (!pts.has(e.pointerId)) return;
         const g = gesture;
         pts.delete(e.pointerId);
-        if (g?.kind === "tilt" && g.moved < 8 && e.type === "pointerup") {
+        if (g?.kind === "pan" && g.moved < 8 && e.type === "pointerup") {
           if (now() - lastTap < 320) {
-            [aimX, aimY] = REST;
             aimZoom = 1;
             aimPX = aimPY = 0;
             lastTap = 0;
           } else lastTap = now();
         }
-        lastTouch = now();
         gesture = null;
         if (pts.size && g?.kind !== "pinch") startGesture();
       };
@@ -2037,7 +2034,6 @@
         (e) => {
           e.preventDefault();
           zoomAbout(e.clientX, e.clientY, aimZoom * Math.exp(-e.deltaY * 0.0018));
-          lastTouch = now();
         },
         { passive: false },
       );
@@ -2069,10 +2065,9 @@
           : stack
             ? { x0: 8, y0: hr.bottom + 8, x1: w - 8, y1: cr.top - 8 }
             : { x0: Math.max(hr.right, cr.right) + 24, y0: 20, x1: w - 20, y1: h - 20 };
-        // Leave room for the tilt, which brings one corner toward you.
         const k = Math.min(
-          (box.x1 - box.x0) / (W + (stack ? (viewing ? 10 : 40) : 90)),
-          (box.y1 - box.y0) / (H + (stack ? 50 : 110)),
+          (box.x1 - box.x0) / (W + (stack ? (viewing ? 10 : 30) : 50)),
+          (box.y1 - box.y0) / (H + 40),
         );
         camera.position.set(0, 0, h / k / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
         camera.lookAt(0, 0, 0);
@@ -2125,19 +2120,9 @@
           ft = fn = 0;
         }
         uniforms.uTime.value = secs;
-        // A slow lamp, low and raking, so the glass catches it tile by tile.
-        const a = calm ? 0.9 : 0.9 + Math.sin(secs * 0.18) * 0.75;
-        sun.position.set(Math.cos(a) * 900, Math.sin(a) * 700 + 300, 950);
-        const sway =
-          !gesture && aimZoom === 1 && t - lastTouch > 4000 && !calm
-            ? Math.sin(secs * 0.35) * 0.04
-            : 0;
-        tiltX += (aimX - tiltX) * 0.12;
-        tiltY += (aimY + sway - tiltY) * 0.12;
         zoom += (aimZoom - zoom) * 0.2;
         panX += (aimPX - panX) * 0.2;
         panY += (aimPY - panY) * 0.2;
-        panel.rotation.set(tiltX, tiltY, 0);
         panel.scale.setScalar(zoom);
         panel.position.set(panX, panY, 0);
         const moving = active.size > 0;
