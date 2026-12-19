@@ -1,6 +1,6 @@
 # Mend: map for coding agents
 
-Mend is a habit tracker where each check-in lays tiles of a monthly mosaic. A missed check-in leaves a gap; keeping that habit the next time it's due mends the gap in gold. The design doc is `docs/mend-design-doc.html`.
+Mend is a habit tracker where each check-in lays tiles of a monthly mosaic. A missed check-in leaves a gap; doing that habit the next time it's due mends the gap in gold. The design doc is `docs/mend-design-doc.html`.
 
 Keep this file short. It is a map, not a manual.
 
@@ -52,10 +52,11 @@ vp run deploy        # deploy the backend to production and upload the site
 3. **Brand tokens live in `src/index.css`.** Cornflower `#3d5bd9`, butter gold `#f2b63f` (comebacks only), clay, oat, ink, gap grey. Headings in Young Serif, interface in Figtree.
 4. **Honesty in the product.** Gaps stay visible, mends are gold, and mends are never sold.
 5. **Voice.** Plain, warm, specific. British spelling, sentence case, no exclamation marks, no guilt.
-6. **Licence.** AGPL-3.0-only.
-7. **Every mutation has an optimistic update.** Call mutations through `useConvexMutation(...).withOptimisticUpdate(...)`, memoised with `useMemo` (it returns a new function each render). The UI changes on tap; Convex rolls it back if the mutation fails.
-8. **Routes preload their data.** A route's `loader` starts its Convex queries with `context.queryClient.prefetchQuery(convexQuery(...))`, so hovering or touching a link warms the page (`defaultPreload: "intent"`; use `preload="viewport"` on links that should warm when visible). Don't await auth-dependent queries in a loader: they wait on sign-in and would hold the page.
-9. **No first-person names.** `users.current`, not `users.me`; `user`, not `me`.
+6. **Words.** A habit is _done_, never "kept". A _check-in_ counts it; a missed day is a _gap_; a deliberate skip is _not today_; a gap made up is _mended_.
+7. **Licence.** AGPL-3.0-only.
+8. **Every mutation has an optimistic update.** Call mutations through `useConvexMutation(...).withOptimisticUpdate(...)`, memoised with `useMemo` (it returns a new function each render). The UI changes on tap; Convex rolls it back if the mutation fails.
+9. **Routes preload their data.** A route's `loader` starts its Convex queries with `context.queryClient.prefetchQuery(convexQuery(...))`, so hovering or touching a link warms the page (`defaultPreload: "intent"`; use `preload="viewport"` on links that should warm when visible). Don't await auth-dependent queries in a loader: they wait on sign-in and would hold the page.
+10. **No first-person names.** `users.current`, not `users.me`; `user`, not `me`.
 
 <!--VITE PLUS START-->
 

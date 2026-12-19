@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="Twelve ways to log a habit in Mend, each one playable. Every habit you keep lays tiles in a shared December mosaic; slip on the avoid habit to leave a gap, then mend it in gold."
+      content="Twelve ways to log a habit in Mend, each one playable. Every habit you do lays tiles in a shared December mosaic; slip on an avoid habit to leave a gap, then mend it in gold."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -254,7 +254,7 @@
         grid-column: span 2;
         min-height: 260px;
       }
-      .card.kept {
+      .card.done {
         border-color: color-mix(in srgb, var(--h) 45%, var(--line));
         box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--h) 70%, transparent);
       }
@@ -297,11 +297,11 @@
         height: 12px;
         transition: width 0.35s var(--spring);
       }
-      .card.kept .rule {
+      .card.done .rule {
         background: var(--h);
         color: var(--card);
       }
-      .card.kept .rule svg {
+      .card.done .rule svg {
         width: 12px;
       }
       .stage {
@@ -462,28 +462,44 @@
       }
 
       /* hold */
-      .holdbowl {
-        width: 180px;
-        touch-action: none;
+      .holdtile {
+        width: 140px;
         display: block;
-        transition: transform 0.25s var(--spring);
+        touch-action: none;
+        transition: transform 0.3s var(--spring);
       }
-      .holdbowl .body {
-        fill: color-mix(in srgb, var(--h) 7%, var(--card));
-        stroke: var(--line);
-        stroke-width: 1.5;
+      .holdtile:active {
+        transform: scale(0.95);
       }
-      .holdbowl .glaze {
-        fill: var(--h);
+      .holdtile .base {
+        fill: color-mix(in srgb, var(--h) 8%, var(--card));
       }
-      .holdbowl .rim {
+      .holdtile .trace {
         fill: none;
-        stroke: color-mix(in srgb, var(--h) 30%, var(--line));
-        stroke-width: 3;
+        stroke: var(--h);
+        stroke-width: 6;
         stroke-linecap: round;
       }
-      .holdbowl:active {
-        transform: scale(0.96);
+      .holdtile .flood {
+        fill: var(--h);
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .holdtile .tick {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 60;
+        stroke-dashoffset: 60;
+        transition: stroke-dashoffset 0.4s 0.1s var(--settle);
+      }
+      .holdtile.full .tick {
+        stroke-dashoffset: 0;
+      }
+      .holdtile.full {
+        animation: whole 0.6s var(--spring);
       }
 
       /* cairn */
@@ -525,7 +541,7 @@
         transition: background 0.4s;
         pointer-events: none;
       }
-      .card.kept .cairn .stone {
+      .card.done .cairn .stone {
         background: var(--h);
       }
       .cairn .add {
@@ -793,50 +809,62 @@
         background: var(--h);
       }
 
-      /* crack */
+      /* crack: the tile itself breaks and mends */
       .crackwrap {
         display: grid;
-        grid-template-columns: 220px minmax(0, 1fr);
-        gap: 26px;
+        grid-template-columns: 168px minmax(0, 1fr);
+        gap: 30px;
         align-items: center;
         width: 100%;
       }
-      .crackbowl {
-        width: 220px;
+      .cracktile {
+        width: 168px;
         display: block;
+        overflow: visible;
+      }
+      .cracktile.shake {
+        animation: shake 0.4s;
+      }
+      @keyframes shake {
+        25% {
+          transform: translateX(-4px);
+        }
+        60% {
+          transform: translateX(3px);
+        }
+      }
+      .cracktile .shard {
+        transform-box: view-box;
         transition: transform 0.6s var(--spring);
       }
-      .crackbowl.slipped {
-        transform: rotate(-5deg);
-      }
-      .crackbowl .body {
-        fill: var(--oat);
-        stroke: var(--oat-shade);
-        stroke-width: 1.5;
-      }
-      .crackbowl .band {
+      .cracktile .shard path {
         fill: var(--h);
+        transition: fill 0.5s;
       }
-      .crackbowl .seam {
+      .cracktile.gap .shard path {
+        fill: var(--gap);
+      }
+      .cracktile.gap .a {
+        transform: translate(-5px, 2px) rotate(-3deg);
+        transform-origin: 30px 100px;
+      }
+      .cracktile.gap .b {
+        transform: translate(5px, -1px) rotate(2.5deg);
+        transform-origin: 90px 20px;
+      }
+      .cracktile .seam {
         fill: none;
-        stroke: #22264a;
-        stroke-width: 1.8;
+        stroke: var(--gold);
+        stroke-width: 4;
         stroke-linecap: round;
         stroke-linejoin: round;
-        stroke-dasharray: 90;
-        stroke-dashoffset: 90;
-        transition:
-          stroke-dashoffset 0.5s cubic-bezier(0.7, 0, 0.3, 1),
-          stroke 0.9s,
-          stroke-width 0.9s;
+        stroke-dasharray: 110;
+        stroke-dashoffset: 110;
+        filter: drop-shadow(0 0 2px color-mix(in srgb, var(--gold) 70%, transparent));
       }
-      .crackbowl.slipped .seam {
+      .cracktile.mended .seam {
         stroke-dashoffset: 0;
-      }
-      .crackbowl.mended .seam {
-        stroke: var(--gold);
-        stroke-width: 3.6;
-        filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--gold) 80%, transparent));
+        transition: stroke-dashoffset 1.1s 0.35s cubic-bezier(0.6, 0, 0.3, 1);
       }
       .crackstate {
         font-family: var(--f-d);
@@ -956,10 +984,10 @@
         font-size: 13px;
         color: var(--mute);
       }
-      .row.kept .face {
+      .row.done .face {
         background: color-mix(in srgb, var(--rc) 10%, var(--card));
       }
-      .row.kept .face i {
+      .row.done .face i {
         transform: scale(1.3) rotate(45deg);
       }
       .row.skip .face b {
@@ -1391,8 +1419,8 @@
         .halves {
           width: 112px;
         }
-        .holdbowl {
-          width: 140px;
+        .holdtile {
+          width: 112px;
         }
         .kiln {
           width: 100px;
@@ -1421,11 +1449,11 @@
           width: 24px;
         }
         .crackwrap {
-          grid-template-columns: 120px minmax(0, 1fr);
-          gap: 14px;
+          grid-template-columns: 108px minmax(0, 1fr);
+          gap: 18px;
         }
-        .crackbowl {
-          width: 120px;
+        .cracktile {
+          width: 108px;
         }
         .crackstate {
           font-size: 19px;
@@ -1463,7 +1491,7 @@
           <div
             id="piece"
             role="img"
-            aria-label="A December night scene in mosaic, filling as you keep habits"
+            aria-label="A December night scene in mosaic, filling as you do habits"
           ></div>
         </div>
         <div class="tally" aria-live="polite">
@@ -1477,7 +1505,7 @@
       <main>
         <header class="hero">
           <h1>Twelve ways to <em>log a habit</em></h1>
-          <p>Play with any of them. Everything you keep lays tiles in the piece.</p>
+          <p>Play with any of them. Every habit you finish lays tiles in the piece.</p>
         </header>
 
         <div class="cards" id="cards"></div>
@@ -1485,7 +1513,7 @@
         <section>
           <h2>Logs vary, tiles don't</h2>
           <p class="sub">
-            Each habit records what suits it. The piece only asks one thing: kept today or not.
+            Each habit records what suits it. The piece only asks one thing: done today or not.
           </p>
           <div class="ledger" id="ledger"></div>
         </section>
@@ -1506,7 +1534,7 @@
                 <div class="app-row"><i></i>Mend · now</div>
                 <p>Water, 4 of 6 glasses</p>
                 <div class="acts">
-                  <button type="button">Add a glass</button><button type="button">Kept</button>
+                  <button type="button">Add a glass</button><button type="button">Done</button>
                 </div>
               </div>
               <div class="cap">
@@ -1544,13 +1572,13 @@
                 <div class="sr">
                   Read
                   <span
-                    ><button type="button">Kept</button><button type="button">Missed</button></span
+                    ><button type="button">Done</button><button type="button">Missed</button></span
                   >
                 </div>
                 <div class="sr">
                   Floss
                   <span
-                    ><button type="button">Kept</button><button type="button">Missed</button></span
+                    ><button type="button">Done</button><button type="button">Missed</button></span
                   >
                 </div>
               </div>
@@ -1606,10 +1634,14 @@
             navigator.vibrate?.(ms);
           } catch {}
         };
+        const cap = (el, e) => {
+          try {
+            el.setPointerCapture(e.pointerId);
+          } catch {}
+        };
         const NS = "http://www.w3.org/2000/svg";
         const CHECK =
           '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.4l2.4 2.4 5.2-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        const BOWL = "M19 50h82c0 23-18 38-41 38S19 73 19 50z";
         let ready = false;
 
         /* ===== the piece: a December night, 24 x 16 tiles ===== */
@@ -1741,16 +1773,16 @@
             };
           });
         };
-        const keep = (id, from) => {
+        const markDone = (id, from) => {
           if (batches.has(id)) return;
           const slots = take();
           batches.set(id, { slots, state: "on" });
           buzz(14);
           fly(from, slots, (t) => used.has(tiles.indexOf(t)) && t.classList.add("on"));
-          card(id)?.classList.add("kept");
+          card(id)?.classList.add("done");
           tally();
         };
-        const unkeep = (id) => {
+        const undo = (id) => {
           const b = batches.get(id);
           if (!b) return;
           b.slots.forEach((s) => {
@@ -1758,7 +1790,7 @@
             used.delete(s);
           });
           batches.delete(id);
-          card(id)?.classList.remove("kept");
+          card(id)?.classList.remove("done");
           tally();
         };
         const leaveGap = (id) => {
@@ -1811,7 +1843,7 @@
           });
           const b = document.createElement("button");
           b.className = "flip";
-          b.setAttribute("aria-label", "Vitamins: tap to keep");
+          b.setAttribute("aria-label", "Vitamins: tap when done");
           b.setAttribute("aria-pressed", "false");
           b.innerHTML = `<span class="in"><span class="face front"><i></i></span><span class="face back"><svg width="44" height="44" viewBox="0 0 12 12"><path d="M2.2 6.4l2.4 2.4 5.2-5.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>`;
           st.appendChild(b);
@@ -1820,8 +1852,11 @@
             b.setAttribute("aria-pressed", on);
             buzz(8);
             on
-              ? setTimeout(() => b.classList.contains("on") && keep("flip", b), REDUCE ? 0 : 280)
-              : unkeep("flip");
+              ? setTimeout(
+                  () => b.classList.contains("on") && markDone("flip", b),
+                  REDUCE ? 0 : 280,
+                )
+              : undo("flip");
           };
           flip.reset = () => (b.classList.remove("on"), b.setAttribute("aria-pressed", "false"));
         }
@@ -1920,8 +1955,11 @@
                   s.classList.remove("whole");
                   void s.getBoundingClientRect();
                   s.classList.add("whole");
-                  setTimeout(() => halves.on.every(Boolean) && keep("halves", s), REDUCE ? 0 : 300);
-                } else unkeep("halves");
+                  setTimeout(
+                    () => halves.on.every(Boolean) && markDone("halves", s),
+                    REDUCE ? 0 : 300,
+                  );
+                } else undo("halves");
               };
               g.addEventListener("click", tap);
               g.addEventListener(
@@ -1943,19 +1981,19 @@
               halves.n === 2 ? "Skincare" : "Tablets";
             card("halves").querySelector(".rule span").textContent =
               halves.n === 2 ? "Both halves" : "All four";
-            unkeep("halves");
+            undo("halves");
             draw();
           };
           halves.reset = () => draw();
         }
 
-        /* 3. Hold: glaze rises in the bowl while you press */
+        /* 3. Hold: a line traces round the tile while you press, then it fills */
         const hold = { p: 0 };
         {
           const st = make({
             id: "hold",
             name: "Workout",
-            rule: "Hold to fill",
+            rule: "Hold till full",
             how: "Press and hold",
             hue: "var(--night)",
             w1: true,
@@ -1963,59 +2001,63 @@
           const s = svg(
             "svg",
             {
-              class: "holdbowl",
-              viewBox: "12 40 96 52",
+              class: "holdtile",
+              viewBox: "0 0 120 120",
               tabindex: 0,
               role: "button",
-              "aria-label": "Workout: press and hold to keep",
+              "aria-label": "Workout: press and hold when done",
             },
             st,
           );
-          const clip = svg("clipPath", { id: "bowlc" }, svg("defs", {}, s));
-          svg("path", { d: BOWL }, clip);
-          svg("path", { class: "body", d: BOWL }, s);
-          const glaze = svg("path", { class: "glaze", "clip-path": "url(#bowlc)" }, s);
-          svg("path", { class: "rim", d: "M17 50h86" }, s);
+          const R = { x: 8, y: 8, width: 104, height: 104, rx: 28 };
+          svg("rect", { class: "base", ...R }, s);
+          const flood = svg("rect", { class: "flood", ...R }, s);
+          const trace = svg(
+            "rect",
+            { class: "trace", ...R, pathLength: 100, "stroke-dasharray": 100 },
+            s,
+          );
+          svg("path", { class: "tick", d: "M40 62l14 14 28-30" }, s);
           let down = false,
             last = 0,
-            phase = 0,
             raf = 0,
             done = false;
-          const wave = () => {
-            const top = 90 - hold.p * 44;
-            const amp = 2.2 * (1 - hold.p * 0.6);
-            let d = `M10 ${top}`;
-            for (let x = 10; x <= 110; x += 5)
-              d += `L${x} ${(top + Math.sin(x / 9 + phase) * amp).toFixed(2)}`;
-            glaze.setAttribute("d", d + "L110 100L10 100z");
+          const draw = () => {
+            trace.setAttribute("stroke-dashoffset", 100 * (1 - hold.p));
+            const f = done ? 1 : Math.pow(hold.p, 2.2) * 0.8;
+            flood.style.transform = `scale(${f})`;
+            flood.style.opacity = done ? 1 : hold.p * 0.5;
+            s.classList.toggle("full", done);
           };
           const tick = (t) => {
             const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
             last = t;
-            phase += dt * 6;
-            if (down) hold.p = done ? Math.max(0, hold.p - dt / 1) : Math.min(1, hold.p + dt / 1.3);
-            else if (!done) hold.p = Math.max(0, hold.p - dt / 0.5);
-            else if (hold.p < 1) hold.p = Math.min(1, hold.p + dt / 0.4);
-            wave();
+            if (down) hold.p = done ? Math.max(0, hold.p - dt / 1) : Math.min(1, hold.p + dt / 1.2);
+            else if (!done) hold.p = Math.max(0, hold.p - dt / 0.4);
+            else if (hold.p < 1) hold.p = Math.min(1, hold.p + dt / 0.3);
             if (!done && hold.p >= 1) {
               done = true;
               down = false;
-              keep("hold", s);
+              markDone("hold", s);
             }
             if (done && hold.p <= 0) {
               done = false;
               down = false;
-              unkeep("hold");
+              undo("hold");
             }
-            if (!REDUCE || down || (hold.p > 0 && hold.p < 1)) raf = requestAnimationFrame(tick);
+            draw();
+            if (down || (hold.p > 0 && hold.p < 1)) raf = requestAnimationFrame(tick);
             else ((raf = 0), (last = 0));
           };
           const start = (e) => {
             down = true;
-            e.pointerId != null && s.setPointerCapture(e.pointerId);
+            cap(s, e);
             if (!raf) raf = requestAnimationFrame(tick);
           };
-          const stop = () => (down = false);
+          const stop = () => {
+            down = false;
+            if (!raf && hold.p > 0 && hold.p < 1) raf = requestAnimationFrame(tick);
+          };
           s.addEventListener("pointerdown", start);
           s.addEventListener("pointerup", stop);
           s.addEventListener("pointercancel", stop);
@@ -2026,12 +2068,11 @@
               (e.key === " " || e.key === "Enter") && !e.repeat && (e.preventDefault(), start(e)),
           );
           s.addEventListener("keyup", stop);
-          wave();
-          raf = requestAnimationFrame(tick);
+          draw();
           hold.reset = () => {
             hold.p = 0;
             done = false;
-            wave();
+            draw();
           };
         }
 
@@ -2054,7 +2095,7 @@
           const stones = [];
           const set = () => {
             $(".count", c).textContent = cairn.n;
-            cairn.n >= cairn.goal ? keep("cairn", c) : unkeep("cairn");
+            cairn.n >= cairn.goal ? markDone("cairn", c) : undo("cairn");
             renderLedger();
           };
           addB.onclick = () => {
@@ -2128,7 +2169,7 @@
           const settle = () => {
             tape.v = Math.round(tape.v / 50) * 50;
             show();
-            tape.v >= 8000 ? keep("tape", tp) : unkeep("tape");
+            tape.v >= 8000 ? markDone("tape", tp) : undo("tape");
             renderLedger();
           };
           let x0 = 0,
@@ -2151,7 +2192,7 @@
             v0 = tape.v;
             lt = performance.now();
             vel = 0;
-            tp.setPointerCapture(e.pointerId);
+            cap(tp, e);
           });
           tp.addEventListener("pointermove", (e) => {
             if (!drag) return;
@@ -2275,7 +2316,7 @@
           };
           const commit = () => {
             const d = dur();
-            d >= 7 && d <= 9 ? keep("sleep", s) : unkeep("sleep");
+            d >= 7 && d <= 9 ? markDone("sleep", s) : undo("sleep");
             renderLedger();
           };
           [
@@ -2285,7 +2326,7 @@
             let on = false;
             k.addEventListener("pointerdown", (e) => {
               on = true;
-              k.setPointerCapture(e.pointerId);
+              cap(k, e);
             });
             k.addEventListener("pointermove", (e) => {
               if (!on) return;
@@ -2318,7 +2359,7 @@
           sleep.reset = () => ((sleep.bed = 23.75), (sleep.wake = 6.25), draw());
         }
 
-        /* 7. Kiln: a focus session heats the tile; two sessions keep it */
+        /* 7. Kiln: a focus session heats the tile; two sessions and it's done */
         const kiln = { done: 0, p: 0, run: false };
         {
           const st = make({
@@ -2358,7 +2399,7 @@
               k.classList.remove("firing");
               kiln.done = Math.min(2, kiln.done + 1);
               buzz([10, 50, 10]);
-              if (kiln.done >= 2) keep("kiln", k);
+              if (kiln.done >= 2) markDone("kiln", k);
               show();
               setTimeout(() => ((kiln.p = 0), show()), 700);
               return;
@@ -2370,7 +2411,7 @@
             if (kiln.done >= 2 && !kiln.run) {
               kiln.done = 0;
               kiln.p = 0;
-              unkeep("kiln");
+              undo("kiln");
               return show();
             }
             kiln.run = !kiln.run;
@@ -2425,7 +2466,7 @@
             });
             const n = week.on.filter(Boolean).length;
             bar.querySelectorAll("i").forEach((x, i) => x.classList.toggle("on", i < n));
-            n >= 3 ? keep("week", g) : unkeep("week");
+            n >= 3 ? markDone("week", g) : undo("week");
             renderLedger();
           };
           let paint = null;
@@ -2440,7 +2481,7 @@
             paint = !week.on[i];
             week.on[i] = paint;
             buzz(6);
-            g.setPointerCapture(e.pointerId);
+            cap(g, e);
             sync();
           });
           g.addEventListener("pointermove", (e) => {
@@ -2469,8 +2510,8 @@
           week.reset();
         }
 
-        /* 9. Crack: avoid habits are kept by default; a slip cracks the bowl, a comeback mends it */
-        const crack = { state: "kept" };
+        /* 9. Crack: avoid habits are done by default; a slip breaks the tile, a comeback mends it */
+        const crack = { state: "clear" };
         {
           const st = make({
             id: "crack",
@@ -2479,20 +2520,30 @@
             how: "Only say when you slip",
             wide: true,
           });
+          const CRACK = "L60 32 L51 50 L67 68 L59 88 L70 120";
           const w = document.createElement("div");
           w.className = "crackwrap";
-          w.innerHTML = `<svg class="crackbowl" viewBox="12 40 96 52" aria-hidden="true"><defs><clipPath id="cb"><path d="${BOWL}"/></clipPath></defs><path class="body" d="${BOWL}"/><path class="band" clip-path="url(#cb)" d="M10 64q25 6 50 0t50 0v7q-25 6 -50 0t-50 0z"/><path class="seam" clip-path="url(#cb)" d="M46 50l6 9-3 8 8 7-2 8 3 6M52 59l8-2M57 74l7 2"/><path d="M17 50h86" stroke="var(--oat-shade)" stroke-width="3" stroke-linecap="round"/></svg>
+          w.innerHTML = `<svg class="cracktile" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><clipPath id="tc"><rect x="8" y="8" width="104" height="104" rx="26"/></clipPath></defs>
+              <g class="shard a"><path clip-path="url(#tc)" d="M0 0H50${CRACK}H0z"/></g>
+              <g class="shard b"><path clip-path="url(#tc)" d="M50 0H120V120H70L59 88L67 68L51 50L60 32z"/></g>
+              <path class="seam" d="M52.5 14${CRACK.replace("L70 120", "L66.6 108")}"/>
+            </svg>
             <div><div class="crackstate" aria-live="polite"></div><div class="crackbtns"></div></div>`;
           st.appendChild(w);
-          const bowl = $(".crackbowl", w),
+          const tile = $(".cracktile", w),
             txt = $(".crackstate", w),
             btns = $(".crackbtns", w);
           const S = {
-            kept: ["Kept so far today", "Nothing to log unless you slip.", [["I slipped", "slip"]]],
+            clear: [
+              "Clear so far today",
+              "Nothing to log unless you slip.",
+              [["I slipped", "slip"]],
+            ],
             gap: [
               "A gap in the piece",
-              "Keep it tomorrow to mend it.",
-              [["Kept it the next day", "mend", 1]],
+              "Do it tomorrow to mend it.",
+              [["Done the next day", "mend", 1]],
             ],
             mend: [
               "Mended in gold",
@@ -2509,9 +2560,9 @@
                   `<button type="button" class="pill${solid ? " solid" : ""}" data-a="${a}">${l}</button>`,
               )
               .join("");
-            bowl.classList.toggle("slipped", crack.state !== "kept");
-            bowl.classList.toggle("mended", crack.state === "mend");
-            card("crack").classList.toggle("kept", crack.state !== "gap");
+            tile.classList.toggle("gap", crack.state === "gap");
+            tile.classList.toggle("mended", crack.state === "mend");
+            card("crack").classList.toggle("done", crack.state !== "gap");
             renderLedger();
           };
           btns.onclick = (e) => {
@@ -2519,18 +2570,21 @@
             if (a === "slip") {
               crack.state = "gap";
               buzz(30);
+              tile.classList.remove("shake");
+              void tile.getBoundingClientRect();
+              tile.classList.add("shake");
               leaveGap("crack");
             } else if (a === "mend") {
               crack.state = "mend";
-              mendGap("crack", bowl);
+              mendGap("crack", tile);
             } else if (a === "reset") {
-              crack.state = "kept";
-              unkeep("crack");
+              crack.state = "clear";
+              undo("crack");
             } else return;
             draw();
           };
           crack.draw = draw;
-          crack.reset = () => ((crack.state = "kept"), draw());
+          crack.reset = () => ((crack.state = "clear"), draw());
         }
 
         /* 10. Mood: drag the shape up or down; a note on the day, no tiles */
@@ -2589,7 +2643,7 @@
             on = true;
             y0 = e.clientY;
             v0 = mood.v;
-            m.setPointerCapture(e.pointerId);
+            cap(m, e);
           });
           m.addEventListener("pointermove", (e) => on && set(v0 - (e.clientY - y0) / 150));
           m.addEventListener("pointerup", () => (on = false));
@@ -2613,8 +2667,8 @@
           const st = make({
             id: "swipe",
             name: "Today",
-            rule: "Right to keep",
-            how: "Swipe right to keep, left for not today",
+            rule: "Swipe right",
+            how: "Right for done, left for not today",
             wide: true,
             w1: true,
           });
@@ -2625,7 +2679,7 @@
             const el = document.createElement("div");
             el.className = "row";
             el.style.setProperty("--rc", r.c);
-            el.innerHTML = `<div class="under"><span class="keep-l">Kept</span><span class="skip-l">Not today</span></div><div class="face" tabindex="0" role="button" aria-label="${r.name}: swipe right to keep, left for not today"><i></i><b>${r.name}</b><em>${r.hint}</em></div>`;
+            el.innerHTML = `<div class="under"><span class="done-l">Done</span><span class="skip-l">Not today</span></div><div class="face" tabindex="0" role="button" aria-label="${r.name}: swipe right for done, left for not today"><i></i><b>${r.name}</b><em>${r.hint}</em></div>`;
             list.appendChild(el);
             const face = $(".face", el),
               under = $(".under", el);
@@ -2635,17 +2689,17 @@
             const id = "row-" + r.id;
             const paint = () => {
               under.style.background = dx > 0 ? r.c : "var(--gap)";
-              $(".keep-l", el).style.visibility = dx > 0 ? "visible" : "hidden";
+              $(".done-l", el).style.visibility = dx > 0 ? "visible" : "hidden";
               $(".skip-l", el).style.visibility = dx > 0 ? "hidden" : "visible";
             };
             const decide = (dir) => {
-              const wasKept = el.classList.contains("kept"),
+              const wasDone = el.classList.contains("done"),
                 wasSkip = el.classList.contains("skip");
-              el.classList.remove("kept", "skip");
-              unkeep(id);
-              if (dir > 0 && !wasKept) {
-                el.classList.add("kept");
-                keep(id, face);
+              el.classList.remove("done", "skip");
+              undo(id);
+              if (dir > 0 && !wasDone) {
+                el.classList.add("done");
+                markDone(id, face);
               }
               if (dir < 0 && !wasSkip) el.classList.add("skip");
               buzz(12);
@@ -2655,7 +2709,7 @@
               x0 = e.clientX;
               dx = 0;
               face.style.transition = "background .3s";
-              face.setPointerCapture(e.pointerId);
+              cap(face, e);
             });
             face.addEventListener("pointermove", (e) => {
               if (!on) return;
@@ -2680,7 +2734,7 @@
               if (e.key === "Enter" || e.key === "ArrowRight") (e.preventDefault(), decide(1));
               if (e.key === "ArrowLeft") (e.preventDefault(), decide(-1));
             });
-            r.reset = () => el.classList.remove("kept", "skip");
+            r.reset = () => el.classList.remove("done", "skip");
           });
         }
 
@@ -2727,7 +2781,7 @@
               down = false;
               lab.textContent = "Done";
               lung.style.scale = 1;
-              keep("breathe", b);
+              markDone("breathe", b);
               return;
             }
             if (down) raf = requestAnimationFrame(frame);
@@ -2735,11 +2789,11 @@
           const start = (e) => {
             if (done) {
               done = false;
-              unkeep("breathe");
+              undo("breathe");
               return rest();
             }
             down = true;
-            e.pointerId != null && b.setPointerCapture(e.pointerId);
+            cap(b, e);
             t0 = performance.now();
             raf = requestAnimationFrame(frame);
           };
@@ -2817,7 +2871,7 @@
           {
             name: "No phone in bed",
             val: () =>
-              ({ kept: "No slip", gap: "Slipped", mend: "Kept the next day" })[crack.state],
+              ({ clear: "No slip", gap: "Slipped", mend: "Done the next day" })[crack.state],
             when: "No slips",
             id: "crack",
             c: "#3d5bd9",
@@ -2825,7 +2879,7 @@
           {
             name: "Mood",
             val: () => MOODS[Math.round(mood.v * 4)],
-            when: "A note, no tile",
+            when: "A note, no tiles",
             id: null,
           },
         ];
@@ -2833,7 +2887,7 @@
           if (!ready) return;
           if (!ledger.children.length)
             ledger.innerHTML =
-              `<div class="lr head"><span>Habit</span><span>You logged</span><span class="when">Kept when</span><span></span></div>` +
+              `<div class="lr head"><span>Habit</span><span>You logged</span><span class="when">Done when</span><span></span></div>` +
               L.map(
                 (r, i) =>
                   `<div class="lr" style="--lc:${r.c || "transparent"}"><b>${r.name}</b><span class="val" data-v="${i}"></span><span class="when">${r.when}</span><span class="tile" data-t="${i}" ${r.id ? "" : 'style="visibility:hidden"'}></span></div>`,
@@ -2889,7 +2943,7 @@
 
         /* start again */
         $("#clear").onclick = () => {
-          [...batches.keys()].filter((k) => !k.startsWith("past-")).forEach(unkeep);
+          [...batches.keys()].filter((k) => !k.startsWith("past-")).forEach(undo);
           [flip, halves, hold, cairn, tape, sleep, kiln, crack, breathe, mood, ...rows].forEach(
             (x) => x.reset?.(),
           );

@@ -5,7 +5,7 @@
     <title>Mend design doc</title>
     <meta
       name="claude:search"
-      content="Design doc for Mend, a habit tracker where each check-in lays tiles of a monthly mosaic and a missed day kept later is mended with a gold seam. It opens with a mosaic you can replay day by day, then covers status, product rules, decisions, the build, a five-week hackathon plan, the longer roadmap with goals, social, wallpapers, paid tiers and prints, and the brand: a mended bowl icon, cornflower and butter gold colours, type and voice. Like a product requirements document with brand guidelines."
+      content="Design doc for Mend, a habit tracker where each check-in lays tiles of a monthly mosaic and a missed day done later is mended with a gold seam. It opens with a mosaic you can replay day by day, then covers status, product rules, decisions, the build, a five-week hackathon plan, the longer roadmap with goals, social, wallpapers, paid tiers and prints, and the brand: a mended bowl icon, cornflower and butter gold colours, type and voice. Like a product requirements document with brand guidelines."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -749,7 +749,7 @@
           </div>
           <h1>Mend turns a month of habits into a mosaic, and every comeback is mended in gold.</h1>
           <p class="dek">
-            Each check-in lays a run of tiles in the month's picture. A miss leaves a gap. Keep that
+            Each check-in lays a run of tiles in the month's picture. A miss leaves a gap. Do that
             habit the next time it's due and the gap fills, set in a seam of gold. By the 31st the
             piece is an honest record of the month.
           </p>
@@ -782,7 +782,7 @@
             ><span><i style="background: #e8e0d2; opacity: 0.55"></i>Still to lay</span>
           </div>
           <figcaption class="key" style="margin-top: 4px">
-            A modelled month: five daily habits, each kept about 80% of the time.
+            A modelled month: five daily habits, each done about 80% of the time.
           </figcaption>
         </figure>
       </div>
@@ -857,7 +857,7 @@
             days never leave gaps, because only due days count.
           </div>
           <div>
-            <b>Come back, and it mends</b>Keep that habit the next time it's due and the gap fills.
+            <b>Come back, and it mends</b>Do that habit the next time it's due and the gap fills.
             The tiles keep their colour, set in a thin seam of gold.
           </div>
           <div>
@@ -902,7 +902,7 @@
         <div class="rules">
           <p>
             <strong>No habit owns a part of the picture.</strong> Every check-in takes the next
-            equal run in one laying order, so nobody keeps a habit just to finish the tree.
+            equal run in one laying order, so nobody does a habit just to finish the tree.
           </p>
           <p>
             <strong>Outlines go down first,</strong> then each area fills inward. A half-laid piece
@@ -1053,7 +1053,7 @@
               <tr>
                 <td>Insights</td>
                 <td>
-                  Headline figures (kept, good days, longest run, comebacks); calendar; tiles over
+                  Headline figures (done, good days, longest run, comebacks); calendar; tiles over
                   the month; habit by habit; which days work; where the tiles went; your year
                 </td>
                 <td><span class="tag b">Week 3</span></td>
@@ -1103,7 +1103,7 @@
               </tr>
               <tr>
                 <td>Every check-in lays an equal run</td>
-                <td>Nobody keeps a habit just to finish a part, and contribution is fair.</td>
+                <td>Nobody does a habit just to finish a part, and contribution is fair.</td>
                 <td>Habits owning regions ("study lays the sky")</td>
                 <td></td>
               </tr>
@@ -1240,7 +1240,7 @@
         </p>
         <pre><code>users     { workosId, name, timezone }
 habits    { userId, name, schedule: { days: [0..6] }, joinsMonth: "2027-01", archivedAt? }
-entries   { userId, habitId, date: "2027-01-04", kept: true }        // one per due day; index by user + month
+entries   { userId, habitId, date: "2027-01-04", done: true }        // one per due day; index by user + month
 pieces    { month: "2027-01", theme, extras, cuts: [{ scale, fileId, tiles }] }
 monthly   { userId, month, checkinsDue, scale }                      // fixed on the 1st; picks the cut</code></pre>
 
@@ -1516,7 +1516,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
             <h4>Joint pieces</h4>
             <p>
               Each person owns a panel or layer; tiles appear live as each logs. Cooperative, never
-              guilt-driven: a friend's kept day can mend your gap. Groups that finish together
+              guilt-driven: a friend's done day can mend your gap. Groups that finish together
               unlock bigger canvases.
             </p>
           </div>
@@ -1714,7 +1714,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
             <span class="k">Headings · Young Serif</span
             ><span
               style="font-family: var(--f-d); font-size: 38px; line-height: 1.08; display: block"
-              >A month, well kept</span
+              >A month, well done</span
             >
             <p class="small muted" style="margin-top: 8px">
               Headings, piece titles, big moments. One weight, never bold or italic.
@@ -1760,7 +1760,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
           </div>
           <div class="card">
             <span class="k">End of month</span>
-            <div class="say">December is finished: 89% kept, 41 tiles mended in gold.</div>
+            <div class="say">December is finished: 89% done, 41 tiles mended in gold.</div>
             <div class="say no">Amazing job, you crushed it this month!</div>
           </div>
         </div>
@@ -1779,7 +1779,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
             <svg id="mini1" viewBox="0 0 720 480" aria-hidden="true"></svg>
             <div class="m"><span>Silent Night · 61% laid</span><span>12 mended</span></div>
             <div class="hb done">
-              <span>Read<em>Kept · 62 tiles laid</em></span
+              <span>Read<em>Done · 62 tiles laid</em></span
               ><button type="button">Done</button>
             </div>
             <div class="hb">
@@ -1793,7 +1793,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
           </div>
           <div class="share" aria-label="Share card mock-up">
             <svg id="mini2" viewBox="0 0 720 480" aria-hidden="true"></svg>
-            <b>December, kept</b>
+            <b>December, done</b>
             <div class="r">
               <span>89% · 41 mended</span><span><span class="icon" data-s="24"></span>mend</span>
             </div>
