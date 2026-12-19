@@ -792,9 +792,9 @@
       <div class="in">
         <a href="#status">Status</a><a href="#product">Product</a><a href="#app">The app</a
         ><a href="#decisions">Decisions</a><a href="#build">Build</a
-        ><a href="#plan">Build Break plan</a><a href="#roadmap">Roadmap</a
-        ><a href="#business">Business</a><a href="#brand">Brand</a><a href="#open">Open questions</a
-        ><a href="#log">Log</a>
+        ><a href="#plan">Build Break plan</a><a href="#partners">Partners</a
+        ><a href="#roadmap">Roadmap</a><a href="#business">Business</a><a href="#brand">Brand</a
+        ><a href="#open">Open questions</a><a href="#log">Log</a>
       </div>
     </nav>
 
@@ -1188,8 +1188,46 @@
               <tr>
                 <td>Web first, phone-shaped</td>
                 <td>A live URL for judges and fast iteration.</td>
+                <td>Switching to Expo during the hackathon</td>
+                <td>After Build Break: native apps for health data, widgets and wallpapers.</td>
+              </tr>
+              <tr>
+                <td>Gold can't be bought</td>
+                <td>
+                  Gold means you came back. If it could be bought, every seam would be in doubt,
+                  earned ones too, and we would be charging people to stop feeling bad.
+                </td>
+                <td>Paying to fill missed sections with gold; streak freezes</td>
+                <td>
+                  Never for gold. Free planned rest days cover holidays; plain, clearly not-gold
+                  filler could be offered if people ask.
+                </td>
+              </tr>
+              <tr>
+                <td>One partner a week, only where it helps</td>
+                <td>Each one has to make Mend better, not just add a logo.</td>
+                <td>Adding several partners at once</td>
                 <td></td>
-                <td>After Build Break: native apps for widgets and wallpapers.</td>
+              </tr>
+              <tr>
+                <td>AI scenes before connections</td>
+                <td>A scene you made by talking to it is the biggest wow moment in the demo.</td>
+                <td>Composio or Photon first</td>
+                <td>The scene format slips past week 2.</td>
+              </tr>
+              <tr>
+                <td>Convex's Agent component for AI</td>
+                <td>Threads, tool calls and live streaming already sit in our backend.</td>
+                <td>Mastra</td>
+                <td>Scene-making becomes a long workflow Mastra handles better.</td>
+              </tr>
+              <tr>
+                <td>Automatic check-ins use plain rules</td>
+                <td>
+                  Predictable, cheap and easy to explain. An agent only helps with fuzzy sources.
+                </td>
+                <td>An agent judging every update</td>
+                <td></td>
               </tr>
             </tbody>
           </table>
@@ -1319,6 +1357,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
               <li>Repo, scaffold, WorkOS sign-in, live on Convex static hosting (done)</li>
               <li>Habits with schedules, check-ins, the Today screen</li>
               <li>A simple December piece showing your laid tiles (squares are fine)</li>
+              <li>Sentry error monitoring on the live app</li>
             </ul>
           </div>
         </div>
@@ -1327,31 +1366,37 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
           <div>
             <h3>The real mosaic</h3>
             <ul>
+              <li>
+                A scene format the painter, the tile cutter and (in week 3) the AI agent all share
+              </li>
               <li>Scene painter and tile cutter as a script; December's cuts uploaded</li>
               <li>WebGL renderer: laid, gap, gold mend, sketch, frame</li>
-              <li>Piece screen with the day strip and replay</li>
+              <li>January's scene and cuts, ready before the 1st; month rollover cron</li>
             </ul>
           </div>
         </div>
         <div class="wk">
           <span class="d">to Mon 4 Jan</span>
           <div>
-            <h3>A new month</h3>
+            <h3>Your own scene, made with AI</h3>
             <ul>
-              <li>January's scene and cuts, ready before the 1st</li>
-              <li>Month rollover cron; mid-month habits join next month</li>
-              <li>Insights: headline figures, calendar, habit-by-day grid, tiles over the month</li>
+              <li>
+                Describe a scene, or chat about one, and an agent draws it, cuts it and checks it in
+                a Daytona sandbox (see <a href="#partners">Partners</a>)
+              </li>
+              <li>Preview before it becomes next month's piece</li>
+              <li>Free for everyone during the hackathon</li>
             </ul>
           </div>
         </div>
         <div class="wk">
           <span class="d">to Mon 11 Jan</span>
           <div>
-            <h3>Worth sharing</h3>
+            <h3>Done without opening the app</h3>
             <ul>
-              <li>Share card, with habit names private by default</li>
-              <li>Month time-lapse in about 8 seconds</li>
-              <li>Stretch: two hidden extras, or a joint piece that fills live</li>
+              <li>Composio connections: a Strava run or a GitHub commit marks its habit done</li>
+              <li>Planned rest days that leave no gap</li>
+              <li>Insights: headline figures, calendar, habit-by-day grid</li>
             </ul>
           </div>
         </div>
@@ -1360,9 +1405,217 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
           <div>
             <h3>Polish and demo</h3>
             <ul>
+              <li>Share card and month time-lapse</li>
               <li>Phone and dark-mode pass, empty states, first run</li>
-              <li>Demo video: a month in 30 seconds</li>
-              <li>Final submission</li>
+              <li>If there's time: log by voice with AssemblyAI</li>
+              <li>Demo video: a month in 30 seconds; final submission</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Partners ===== -->
+    <section class="band" id="partners">
+      <div class="in">
+        <div class="head">
+          <h2>Use a partner only where it makes Mend better</h2>
+          <p>
+            Build Break asks for Convex and at least one partner; WorkOS already covers that. Judges
+            are mostly from partner companies and check each repo for real use. The same app can be
+            entered every week, so each week adds one partner that earns its place.
+          </p>
+        </div>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>Partner</th>
+                <th>What it does in Mend</th>
+                <th>When</th>
+                <th>Fit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Convex</td>
+                <td>
+                  Everything server-side: habits, check-ins, crons, files, the AI agent's threads
+                </td>
+                <td>Now</td>
+                <td><span class="tag b">Core</span></td>
+              </tr>
+              <tr>
+                <td>WorkOS</td>
+                <td>Sign-in</td>
+                <td>Now</td>
+                <td><span class="tag b">Core</span></td>
+              </tr>
+              <tr>
+                <td>Sentry</td>
+                <td>Errors from the live app, from day one</td>
+                <td>Week 1</td>
+                <td><span class="tag b">Strong</span></td>
+              </tr>
+              <tr>
+                <td>Daytona</td>
+                <td>
+                  A safe place for the AI agent to run the scene code it writes, and check the
+                  result
+                </td>
+                <td>Week 3</td>
+                <td><span class="tag">Headline</span></td>
+              </tr>
+              <tr>
+                <td>Composio</td>
+                <td>
+                  One connection layer for Strava, GitHub, Google Calendar and more, so habits are
+                  done automatically
+                </td>
+                <td>Week 4</td>
+                <td><span class="tag b">Strong</span></td>
+              </tr>
+              <tr>
+                <td>AssemblyAI</td>
+                <td>"30 press-ups and 20 minutes reading" marks both done; spoken mood notes</td>
+                <td>Week 5, if time</td>
+                <td><span class="tag c">Good</span></td>
+              </tr>
+              <tr>
+                <td>Supermemory</td>
+                <td>Lets a habit-suggesting agent remember context over time</td>
+                <td>Only if that agent grows</td>
+                <td><span class="tag c">Maybe</span></td>
+              </tr>
+              <tr>
+                <td>Revyl</td>
+                <td>Testing the native app</td>
+                <td>After a native build exists</td>
+                <td><span class="tag c">Later</span></td>
+              </tr>
+              <tr>
+                <td>Mastra</td>
+                <td>
+                  Not now. Convex's Agent component already gives threads, tool calls and live
+                  streaming. Revisit if scene-making becomes a long workflow Mastra handles better.
+                </td>
+                <td></td>
+                <td><span class="tag c">Not now</span></td>
+              </tr>
+              <tr>
+                <td>Photon</td>
+                <td>
+                  Habits done by iMessage. Dropped: we have no iPhone to build and test it on, and
+                  on Android reminders already have buttons.
+                </td>
+                <td></td>
+                <td><span class="tag c">Dropped</span></td>
+              </tr>
+              <tr>
+                <td>Firecrawl, Hedra, Anchor Browser and others</td>
+                <td>No real use in Mend yet</td>
+                <td></td>
+                <td><span class="tag c">Skip</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 34px">AI scenes: the headline feature</h3>
+        <div class="grid2">
+          <ol>
+            <li>
+              You describe a scene ("our dog asleep on the sofa, winter light") or start from a
+              photo, and chat with the agent to change it.
+            </li>
+            <li>
+              The agent writes the scene in the same format as our own months: regions, colours,
+              outlines, laying order.
+            </li>
+            <li>
+              In a Daytona sandbox it runs the tile cutter, renders a preview and checks the rules:
+              tile count within the cap, regions readable at small tile sizes, nothing too fiddly.
+              If a check fails, it fixes the scene and tries again.
+            </li>
+            <li>You see the preview and choose it as next month's piece.</li>
+          </ol>
+          <div>
+            <h4>Why a sandbox</h4>
+            <p>
+              The agent writes and runs code. Daytona keeps that away from our backend and gives it
+              the same tools we use to make scenes by hand.
+            </p>
+            <h4 style="margin-top: 18px">Why Convex's Agent component</h4>
+            <p>
+              The chat is a thread stored in Convex: replies stream to the screen live, and the
+              Daytona runs are tool calls in that thread.
+            </p>
+            <h4>Risks</h4>
+            <ul>
+              <li>Quality: a scene has to look good as a mosaic, not just as a picture.</li>
+              <li>Cost and time per scene; uploads need moderation.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 34px">Done automatically, with plain rules</h3>
+        <div class="grid2">
+          <div>
+            <p>
+              When you set up a habit you can link it to a source: "Run: any Strava run of 3 km or
+              more". Composio handles the sign-in to that service. When something new arrives, as an
+              update the service sends or from a scheduled check, Convex applies the rule and marks
+              the habit done. No AI is involved in that.
+            </p>
+            <p>
+              An agent only helps with fuzzy sources, such as matching a calendar event called "Gym
+              w/ Sam" to the right habit, or suggesting a habit from what it sees. That is one call
+              when the link is made, not one per update.
+            </p>
+          </div>
+          <div>
+            <h4>Honest by design</h4>
+            <ul>
+              <li>
+                Every automatic check-in says where it came from: "9,214 steps · from Fitbit".
+              </li>
+              <li>You can always override it.</li>
+              <li>
+                If check-ins arrive while the app is closed, their tiles fly in the next time you
+                open it.
+              </li>
+            </ul>
+            <h4 style="margin-top: 18px">Not a to-do list</h4>
+            <p>
+              Tasks and events stay out of the piece. If one-off tasks are ever rewarded, they could
+              lay the border of the month, never the picture or its mends.
+            </p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 34px">Native apps, after the hackathon</h3>
+        <div class="grid2">
+          <div>
+            <p>
+              The web app stays the main version through Build Break, because judges use the live
+              URL. A web app can't read Apple Health or Health Connect, and has no widgets, so a
+              native app comes after.
+            </p>
+            <p>
+              Two paths. Capacitor wraps the app we have and keeps one codebase. Expo is a rewrite
+              in React Native, but its gestures feel more native, its cloud builds make iPhone apps
+              without a Mac, and there is little UI to lose. Expo is the better path if native
+              becomes the main product.
+            </p>
+          </div>
+          <div>
+            <h4>Until then</h4>
+            <ul>
+              <li>Composio connections cover steps, runs and workouts for everyone.</li>
+              <li>
+                On iPhone, a Shortcut can send Apple Health steps and sleep to Mend each night.
+              </li>
+              <li>Keep sign-in in one place, so moving to a native app later stays cheap.</li>
             </ul>
           </div>
         </div>
@@ -1370,7 +1623,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
     </section>
 
     <!-- ===== Roadmap ===== -->
-    <section class="band" id="roadmap">
+    <section class="band alt" id="roadmap">
       <div class="in">
         <div class="head">
           <h2>
@@ -1562,7 +1815,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
     </section>
 
     <!-- ===== Business ===== -->
-    <section class="band alt" id="business">
+    <section class="band" id="business">
       <div class="in">
         <div class="head">
           <h2>Charge for making the piece yours, never for mending it</h2>
@@ -1599,6 +1852,10 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
               ears").
             </li>
             <li>The tiling engine does the rest. Cost is cents per piece.</li>
+            <li>
+              Built during Build Break as AI scenes: an agent that draws, cuts and checks in a
+              Daytona sandbox (see <a href="#partners">Partners</a>).
+            </li>
           </ol>
           <div>
             <h4>Risks</h4>
@@ -1645,7 +1902,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
     </section>
 
     <!-- ===== Brand ===== -->
-    <section class="band" id="brand">
+    <section class="band alt" id="brand">
       <div class="in">
         <div class="head">
           <h2>A mended bowl, cornflower and butter gold: warm, honest, never guilt</h2>
@@ -1806,7 +2063,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
     </section>
 
     <!-- ===== Open ===== -->
-    <section class="band alt" id="open">
+    <section class="band" id="open">
       <div class="in">
         <div class="head"><h2>Open questions, most urgent first</h2></div>
         <details open>
@@ -1873,7 +2130,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
     </section>
 
     <!-- ===== Log ===== -->
-    <section class="band" id="log">
+    <section class="band alt" id="log">
       <div class="in">
         <div class="head"><h2>Log</h2></div>
         <div class="scroll">
@@ -1885,6 +2142,15 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <td>19 Dec 2026</td>
+                <td>
+                  Added Partners: Sentry now, AI scenes with Daytona in week 3, Composio in week 4,
+                  Photon and Mastra set aside. Reordered the plan around AI scenes. Decided gold
+                  can't be bought, automatic check-ins use plain rules, and native apps wait until
+                  after Build Break.
+                </td>
+              </tr>
               <tr>
                 <td>19 Dec 2026</td>
                 <td>
