@@ -29,7 +29,6 @@
         --oat: #f7efe2;
         --gold: #f2b63f;
         --gap: #c9c3b8;
-        --night: #12142b;
       }
       * {
         box-sizing: border-box;
@@ -47,7 +46,7 @@
         cursor: default;
       }
       body {
-        background: radial-gradient(110% 80% at 60% 40%, #2a2f63 0%, #191c3d 55%, #0d0f22 100%);
+        background: #191c3d;
         color: #fff;
         font:
           15px/1.45 Figtree,
@@ -112,13 +111,14 @@
       }
 
       .card {
+        --pad: 18px;
         position: fixed;
         left: 28px;
         bottom: max(26px, env(safe-area-inset-bottom));
         width: 340px;
-        padding: 18px 18px 16px;
+        padding: var(--pad);
         border-radius: 22px;
-        background: rgb(20 22 48 / 0.78);
+        background: rgb(20 22 48 / 0.82);
         border: 1px solid rgb(255 255 255 / 0.08);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
@@ -127,6 +127,7 @@
         display: flex;
         align-items: baseline;
         justify-content: space-between;
+        gap: 12px;
         margin-bottom: 12px;
       }
       .month {
@@ -139,6 +140,13 @@
         font-size: 13px;
         color: #aab0d6;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .tally .t-gap {
+        color: var(--gap);
+      }
+      .tally .t-mend {
+        color: var(--gold);
       }
       .dow,
       .cal {
@@ -172,6 +180,9 @@
           box-shadow 0.2s,
           transform 0.15s;
       }
+      .day small {
+        display: none;
+      }
       .day:active {
         transform: scale(0.92);
       }
@@ -193,6 +204,7 @@
         content: "";
         position: absolute;
         bottom: 4px;
+        left: calc(50% - 2px);
         width: 4px;
         height: 4px;
         border-radius: 50%;
@@ -266,40 +278,81 @@
         color: #c9cdea;
       }
 
-      @media (max-width: 760px) {
-        .head {
-          top: max(18px, env(safe-area-inset-top));
-          left: 20px;
-        }
-        h1 {
-          font-size: 27px;
-          margin: 4px 0 0;
-        }
-        .head p,
-        .hint,
-        .note {
-          display: none;
-        }
-        .card {
-          left: 12px;
-          right: 12px;
-          bottom: max(12px, env(safe-area-inset-bottom));
-          width: auto;
-          padding: 14px 14px 12px;
-        }
-        .cal,
-        .dow {
-          gap: 4px;
-        }
-        .day {
-          aspect-ratio: auto;
-          height: 30px;
-          border-radius: 8px;
-          font-size: 12px;
-        }
-        .legend {
-          margin: 10px 0 12px;
-        }
+      /* Strip: the month as one row of days you can scroll. Used whenever height is short. */
+      .strip .dow,
+      .strip .legend,
+      .strip .note {
+        display: none;
+      }
+      .strip .card-top {
+        margin-bottom: 10px;
+      }
+      .strip .cal {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        margin: 0 calc(-1 * var(--pad));
+        padding: 0 var(--pad);
+        scroll-padding: 0 var(--pad);
+        scrollbar-width: none;
+        touch-action: pan-x;
+        overscroll-behavior-x: contain;
+      }
+      .strip .cal::-webkit-scrollbar {
+        display: none;
+      }
+      .strip .day {
+        flex: none;
+        width: 40px;
+        height: 52px;
+        aspect-ratio: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        padding-bottom: 4px;
+        border-radius: 11px;
+      }
+      .strip .day small {
+        display: block;
+        font-size: 10px;
+        opacity: 0.7;
+      }
+      .strip .day.blank {
+        display: none;
+      }
+      .strip .actions {
+        margin-top: 12px;
+      }
+      .strip:not(.stack) .head p {
+        display: none;
+      }
+
+      /* Stack: portrait screens. Title on top, the panel in the middle, the month below. */
+      .stack .head {
+        top: max(14px, env(safe-area-inset-top));
+        left: 18px;
+        width: calc(100vw - 36px);
+      }
+      .stack .eyebrow {
+        font-size: 11px;
+      }
+      .stack h1 {
+        font-size: 26px;
+        margin: 2px 0 0;
+      }
+      .stack .head p,
+      .strip .hint {
+        display: none;
+      }
+      .stack .card {
+        --pad: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: min(560px, calc(100vw - 20px));
+        border-radius: 20px;
       }
     </style>
   </head>
@@ -348,12 +401,7 @@
 
     <script type="module">
       import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-      import { RoundedBoxGeometry } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js";
       import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js";
-      import { EffectComposer } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js";
-      import { RenderPass } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js";
-      import { UnrealBloomPass } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js";
-      import { OutputPass } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js";
 
       /* ===== Helpers ===== */
       const W = 1000,
@@ -468,7 +516,7 @@
       // `size` is the largest tile a region wants: small things get small tiles.
       const lab = new Int16Array(W * H),
         regs = [];
-      const add = (o) => (regs.push({ glow: 0, size: 12.5, slot: "land", ...o }), regs.length - 1);
+      const add = (o) => (regs.push({ glow: 0, size: 11, slot: "land", ...o }), regs.length - 1);
       function fill(contours, id) {
         let y0 = H,
           y1 = 0;
@@ -514,11 +562,12 @@
         c = mix(c, hex("#6a86b6"), 0.55 * Math.exp(-Math.hypot(x - MX, y - MY) / 200));
         return scl(c, 0.93 + 0.14 * vnoise(x / 70, y / 70));
       };
-      put(add({ name: "sky", slot: "sky", size: 25, color: skyCol }), rect(0, 0, W, H));
+      put(add({ name: "sky", slot: "sky", size: 15, color: skyCol }), rect(0, 0, W, H));
 
       put(
         add({
           name: "moon",
+          size: 10,
           slot: "moon",
           glow: 0.28,
           color: (x, y) => {
@@ -557,7 +606,7 @@
       const st = add({
         name: "stars",
         slot: "moon",
-        size: 6.25,
+        size: 6,
         glow: 0.9,
         color: (x, y) => hex(nearest(stars, x, y)[3]),
       });
@@ -567,7 +616,7 @@
         add({
           name: "shooting star",
           slot: "moon",
-          size: 6.25,
+          size: 6,
           glow: 0.4,
           color: (x, y) => {
             const t = sat(
@@ -587,7 +636,7 @@
         add({
           name: "shooting star",
           slot: "moon",
-          size: 6.25,
+          size: 6,
           glow: 0.8,
           color: () => hex("#fff6dc"),
         }),
@@ -606,7 +655,7 @@
       put(
         add({
           name: "far hills",
-          size: 25,
+          size: 15,
           color: (x, y) => {
             const lit = sat(0.3 + (x - 280) / 900),
               dy = y - ridge(x);
@@ -663,7 +712,7 @@
       put(
         add({
           name: "snow",
-          size: 25,
+          size: 15,
           color: (x, y) => {
             const depth = sat((y - ground(x)) / 330);
             let c = mix(hex("#eaf1fb"), hex("#a7bbda"), depth * 0.85);
@@ -736,7 +785,7 @@
       const caps = add({
         name: "snow on the boughs",
         slot: "tree",
-        size: 6.25,
+        size: 6,
         color: (x) => mix(hex("#a3b5d3"), hex("#f0f5fc"), sat(0.45 + (x - CX) / 380)),
       });
       const tierIds = [];
@@ -796,7 +845,7 @@
       // Lights, the star, the cabin windows
       const BULB = ["#ffc94d", "#ff5b4f", "#5fe3d3", "#fff0cc"];
       const bulbIds = BULB.map((c) =>
-        add({ name: "lights", slot: "lights", size: 6.25, glow: 0.85, color: () => hex(c) }),
+        add({ name: "lights", slot: "lights", size: 6, glow: 0.85, color: () => hex(c) }),
       );
       const bulbs = [];
       [
@@ -822,7 +871,7 @@
         add({
           name: "windows",
           slot: "lights",
-          size: 6.25,
+          size: 6,
           glow: 0.8,
           color: (x, y) => mix(hex("#ffe2a0"), hex("#f0a33c"), sat(Math.abs(y - 836) / 12)),
         }),
@@ -833,7 +882,7 @@
         add({
           name: "star",
           slot: "lights",
-          size: 6.25,
+          size: 6,
           glow: 0.75,
           color: (x, y) =>
             mix(hex("#fff4bd"), hex("#e0981f"), sat(Math.hypot(x - CX, y - 212) / 50)),
@@ -865,7 +914,7 @@
         add({
           name: "baubles",
           slot: "baubles",
-          size: 6.25,
+          size: 6,
           color: (x, y) => {
             const b = nearest(baubles, x, y),
               base = hex(c),
@@ -877,7 +926,7 @@
       for (const b of baubles) put(bauIds[b[3]], circle(b[0], b[1], b[2]));
       const box = (x0, w, c) => (x) => scl(hex(c), 0.76 + 0.34 * sat((x - x0) / w));
       const gift = (o) => add({ slot: "gifts", ...o });
-      const rib = (x0, w, c) => gift({ name: "ribbon", size: 6.25, color: box(x0, w, c) });
+      const rib = (x0, w, c) => gift({ name: "ribbon", size: 6, color: box(x0, w, c) });
       const rG = rib(280, 140, "#eec763"),
         rS = rib(550, 120, "#e6ecf4"),
         rW = rib(400, 100, "#fff6f8");
@@ -925,42 +974,132 @@
       fill([rect(25, 25, W - 50, H - 50), rect(50, 50, W - 100, H - 100)], frameIn);
 
       /* ===== Cutting the tiles ===== */
-      // A quadtree over 25px cells. A cell splits while it straddles two regions or is
-      // bigger than its region wants, so edges get fine tiles and open sky stays broad.
-      const MIN = 6.25,
-        tiles = [];
-      const labelAt = (x, y) =>
-        lab[
-          Math.min(H - 1, Math.max(0, Math.floor(y))) * W +
-            Math.min(W - 1, Math.max(0, Math.floor(x)))
-        ];
-      function cut(x, y, s) {
-        const n = 5,
-          counts = new Map();
-        for (let i = 0; i < n; i++)
-          for (let j = 0; j < n; j++) {
-            const id = labelAt(x + ((i + 0.5) / n) * s, y + ((j + 0.5) / n) * s);
-            counts.set(id, (counts.get(id) || 0) + 1);
+      // Real mosaics lay tiles in rows that follow the outline of each shape (andamento).
+      // So: measure how far every pixel is from the edge of its own region, lay rows at
+      // half a tile, one and a half tiles, and so on in, each tile turned to face the edge.
+      const D = new Float32Array(W * H);
+      {
+        const INF = 1e10,
+          n = Math.max(W, H),
+          g = new Float64Array(W * H);
+        const f = new Float64Array(n),
+          d = new Float64Array(n),
+          v = new Int32Array(n),
+          z = new Float64Array(n + 1);
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            const p = y * W + x,
+              l = lab[p];
+            const edge =
+              (x > 0 && lab[p - 1] !== l) ||
+              (x < W - 1 && lab[p + 1] !== l) ||
+              (y > 0 && lab[p - W] !== l) ||
+              (y < H - 1 && lab[p + W] !== l);
+            g[p] = edge ? 0 : INF;
           }
-        let best = -1,
-          bc = 0;
-        for (const [id, c] of counts)
-          if (c > bc) {
-            bc = c;
-            best = id;
+        // Exact squared distance along one line (Felzenszwalb and Huttenlocher).
+        const line = (len) => {
+          let k = 0;
+          v[0] = 0;
+          z[0] = -INF;
+          z[1] = INF;
+          for (let q = 1; q < len; q++) {
+            let s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+            while (s <= z[k]) {
+              k--;
+              s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+            }
+            k++;
+            v[k] = q;
+            z[k] = s;
+            z[k + 1] = INF;
           }
-        const mixed = counts.size > 1;
-        if ((mixed || s > regs[best].size) && s > MIN) {
-          const h = s / 2;
-          cut(x, y, h);
-          cut(x + h, y, h);
-          cut(x, y + h, h);
-          cut(x + h, y + h, h);
-          return;
+          k = 0;
+          for (let q = 0; q < len; q++) {
+            while (z[k + 1] < q) k++;
+            d[q] = (q - v[k]) ** 2 + f[v[k]];
+          }
+        };
+        for (let x = 0; x < W; x++) {
+          for (let y = 0; y < H; y++) f[y] = g[y * W + x];
+          line(H);
+          for (let y = 0; y < H; y++) g[y * W + x] = d[y];
         }
-        tiles.push({ x: x + s / 2, y: y + s / 2, s, id: best });
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) f[x] = g[y * W + x];
+          line(W);
+          for (let x = 0; x < W; x++) D[y * W + x] = Math.sqrt(d[x]) + 0.5;
+        }
       }
-      for (let y = 0; y < H; y += 25) for (let x = 0; x < W; x += 25) cut(x, y, 25);
+
+      const tiles = [];
+      // The frame is a plain grid of square tiles, as frames usually are.
+      for (let y = 0; y < H; y += 25)
+        for (let x = 0; x < W; x += 25) {
+          const id = lab[(y + 12) * W + x + 12];
+          if (regs[id].slot === "frame")
+            tiles.push({ x: x + 12.5, y: y + 12.5, s: 25, side: 22.5, rot: 0, id, frame: true });
+        }
+      {
+        const CELL = 16,
+          grid = new Map(),
+          J = rng(9),
+          cand = [];
+        const near = (r, x, y) => {
+          let best = Infinity;
+          const cx = Math.floor(x / CELL),
+            cy = Math.floor(y / CELL);
+          for (let j = -1; j <= 1; j++)
+            for (let i = -1; i <= 1; i++) {
+              const b = grid.get(r * 1e6 + (cy + j) * 1000 + cx + i);
+              if (b) for (const t of b) best = Math.min(best, Math.hypot(t.x - x, t.y - y));
+            }
+          return best;
+        };
+        const lay = (c, side) => {
+          if (side < 2.6) return;
+          const p = c.y * W + c.x,
+            gx = D[p + 2] - D[p - 2],
+            gy = D[p + 2 * W] - D[p - 2 * W];
+          const t = {
+            x: c.x,
+            y: c.y,
+            s: c.s,
+            side,
+            rot: gx || gy ? Math.atan2(gy, gx) : 0,
+            id: c.r,
+          };
+          tiles.push(t);
+          const k = c.r * 1e6 + Math.floor(c.y / CELL) * 1000 + Math.floor(c.x / CELL);
+          (grid.get(k) || grid.set(k, []).get(k)).push(t);
+        };
+        for (let y = 3; y < H - 3; y += 2)
+          for (let x = 3; x < W - 3; x += 2) {
+            const r = lab[y * W + x],
+              reg = regs[r];
+            if (reg.slot === "frame") continue;
+            const s = reg.size,
+              dd = D[y * W + x],
+              ph = (dd - s / 2) / s;
+            cand.push({ x, y, r, s, dd, off: Math.abs(ph - Math.round(ph)) * s, j: J() });
+          }
+        const fit = (c, room) => Math.min(c.s * 0.88, 2 * c.dd - 1.6, room);
+        // Rows first: candidates sitting closest to a row's centre line win.
+        const rows = cand
+          .filter((c) => c.off < c.s * 0.2)
+          .sort((a, b) => a.off + a.j * 0.6 - (b.off + b.j * 0.6));
+        for (const c of rows) if (near(c.r, c.x, c.y) >= c.s * 0.98) lay(c, fit(c, Infinity));
+        // Then fill what the rows left, the way a mosaicist trims pieces for the odd corners.
+        cand.sort((a, b) => a.j - b.j);
+        for (const [gap, k] of [
+          [0.85, 0.8],
+          [0.7, 0.74],
+        ])
+          for (const c of cand) {
+            const m = near(c.r, c.x, c.y);
+            if (m >= c.s * gap) lay(c, fit(c, m * k));
+          }
+      }
 
       /* ===== Which day lays which tiles ===== */
       // Lights and the moon go down first, then the tree and gifts, the land, the sky last.
@@ -979,10 +1118,9 @@
       };
       const pic = [];
       tiles.forEach((t, i) => {
-        const r = regs[t.id];
-        t.frame = r.slot === "frame";
         if (t.frame) return;
-        const o = ORIGIN[r.slot];
+        const r = regs[t.id],
+          o = ORIGIN[r.slot];
         t.key =
           ORDER[r.slot] * 10 +
           Math.hypot(t.x - o[0], t.y - o[1]) / 1600 +
@@ -990,9 +1128,7 @@
         pic.push(i);
       });
       pic.sort((a, b) => tiles[a].key - tiles[b].key);
-      pic.forEach((ti, k) => {
-        tiles[ti].day = 1 + Math.floor((k * DAYS) / pic.length);
-      });
+      pic.forEach((ti, k) => (tiles[ti].day = 1 + Math.floor((k * DAYS) / pic.length)));
 
       /* ===== Three.js ===== */
       const canvas = document.createElement("canvas");
@@ -1002,27 +1138,22 @@
         renderer = new THREE.WebGLRenderer({
           canvas,
           antialias: true,
-          alpha: true,
           powerPreference: "high-performance",
         });
       } catch {
         document.getElementById("fallback").style.display = "grid";
         throw new Error("No WebGL");
       }
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      renderer.setClearColor(0x000000, 0);
+      let dpr = Math.min(devicePixelRatio, 2);
+      renderer.setPixelRatio(dpr);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.NeutralToneMapping;
 
       const scene = new THREE.Scene();
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.38;
       {
         const c = document.createElement("canvas");
-        c.width = 64;
-        c.height = 64;
+        c.width = c.height = 64;
         const g = c.getContext("2d"),
           grad = g.createRadialGradient(38, 26, 0, 38, 26, 60);
         grad.addColorStop(0, "#2a2f63");
@@ -1033,8 +1164,11 @@
         scene.background = new THREE.CanvasTexture(c);
         scene.background.colorSpace = THREE.SRGBColorSpace;
       }
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.4;
+      pmrem.dispose();
       const camera = new THREE.PerspectiveCamera(28, 1, 10, 10000);
-
       const panel = new THREE.Group();
       scene.add(panel);
 
@@ -1052,8 +1186,10 @@
               py = y * 2 + 1,
               c = regs[lab[py * W + px]].color(px, py),
               l = (c[0] + c[1] + c[2]) / 3;
-            let o = mix(grout, mix([l, l, l], c, 0.35), 0.3);
-            o = scl(o, 0.9 + 0.2 * vnoise(px / 3, py / 3));
+            const o = scl(
+              mix(grout, mix([l, l, l], c, 0.35), 0.3),
+              0.9 + 0.2 * vnoise(px / 3, py / 3),
+            );
             const k = (y * (W / 2) + x) * 4;
             img.data[k] = o[0];
             img.data[k + 1] = o[1];
@@ -1064,27 +1200,64 @@
       }
       const bedTex = new THREE.CanvasTexture(bedCanvas);
       bedTex.colorSpace = THREE.SRGBColorSpace;
-      bedTex.anisotropy = 8;
+      bedTex.anisotropy = 4;
+      bedTex.repeat.set((W + 24) / W, (H + 24) / H);
+      bedTex.offset.set(-12 / W, -12 / H);
+      const side = new THREE.MeshStandardMaterial({ color: "#16182f", roughness: 0.8 });
       const bed = new THREE.Mesh(new THREE.BoxGeometry(W + 24, H + 24, 16), [
-        ...Array(4).fill(new THREE.MeshStandardMaterial({ color: "#16182f", roughness: 0.8 })),
+        side,
+        side,
+        side,
+        side,
         new THREE.MeshStandardMaterial({ map: bedTex, roughness: 0.95 }),
-        new THREE.MeshStandardMaterial({ color: "#16182f" }),
+        side,
       ]);
       bed.position.z = -8;
       bed.receiveShadow = true;
       panel.add(bed);
-      // The bed's top face is a little bigger than the picture; nudge its texture to fit.
-      bedTex.repeat.set((W + 24) / W, (H + 24) / H);
-      bedTex.offset.set(-12 / W, -12 / H);
 
+      // One tile: a flat top, a narrow chamfer and straight sides. 18 triangles, no bottom
+      // (nobody sees it). Flat normals, so each chamfer catches the light on its own.
+      function tileGeometry() {
+        const a = 0.5,
+          i = 0.36,
+          top = 0.5,
+          mid = 0.3,
+          bot = -0.5;
+        const T = [
+          [-i, -i, top],
+          [i, -i, top],
+          [i, i, top],
+          [-i, i, top],
+        ];
+        const M = [
+          [-a, -a, mid],
+          [a, -a, mid],
+          [a, a, mid],
+          [-a, a, mid],
+        ];
+        const B = [
+          [-a, -a, bot],
+          [a, -a, bot],
+          [a, a, bot],
+          [-a, a, bot],
+        ];
+        const pos = [],
+          quad = (p, q, r, s) => pos.push(...p, ...q, ...r, ...p, ...r, ...s);
+        quad(T[0], T[1], T[2], T[3]);
+        for (let k = 0; k < 4; k++) {
+          const n = (k + 1) % 4;
+          quad(M[k], M[n], T[n], T[k]);
+          quad(B[k], B[n], M[n], M[k]);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        g.computeVertexNormals();
+        return g;
+      }
       const N = tiles.length,
-        geo = new RoundedBoxGeometry(1, 1, 1, 3, 0.2);
-      const glazedMat = new THREE.MeshPhysicalMaterial({
-        roughness: 0.32,
-        metalness: 0,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.18,
-      });
+        geo = tileGeometry();
+      const glazedMat = new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0 });
       const uTime = { value: 0 };
       glazedMat.onBeforeCompile = (sh) => {
         sh.uniforms.uTime = uTime;
@@ -1104,7 +1277,10 @@
       const glazed = new THREE.InstancedMesh(geo, glazedMat, N);
       const gaps = new THREE.InstancedMesh(
         geo,
-        new THREE.MeshStandardMaterial({ color: "#c9c3b8", roughness: 0.92 }),
+        new THREE.MeshStandardMaterial({
+          color: new THREE.Color("#c9c3b8").multiplyScalar(0.42),
+          roughness: 0.95,
+        }),
         N,
       );
       const gold = new THREE.InstancedMesh(
@@ -1119,56 +1295,107 @@
         N,
       );
       for (const m of [glazed, gaps, gold]) {
-        m.castShadow = true;
-        m.receiveShadow = true;
+        m.castShadow = m.receiveShadow = true;
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         m.frustumCulled = false;
         panel.add(m);
       }
-      gaps.material.color.convertSRGBToLinear();
+      // Grey gaps and gold seams sit in the grout: they don't need to cast shadows.
+      gaps.castShadow = gold.castShadow = false;
 
       // Every tile is a little different: size, turn, tilt and shade, like hand-cut glass.
       const T = rng(77),
         glow = new Float32Array(N * 2),
-        col = new THREE.Color();
+        col = new THREE.Color(),
+        halos = [];
       tiles.forEach((t, i) => {
-        const r = regs[t.id],
-          grout = Math.max(1.3, t.s * 0.1);
-        t.w = (t.s - grout) * (0.95 + T() * 0.06);
-        t.h = (t.s - grout) * (0.95 + T() * 0.06);
-        t.d = Math.min(8, Math.max(4, t.s * 0.4));
+        const r = regs[t.id];
+        t.w = t.side * (0.95 + T() * 0.08);
+        t.h = t.side * (0.95 + T() * 0.08);
+        t.d = Math.min(7, Math.max(3.5, t.s * 0.42));
+        t.z = (T() - 0.5) * 0.6;
         t.q = new THREE.Quaternion().setFromEuler(
-          new THREE.Euler(
-            (T() - 0.5) * 0.09,
-            (T() - 0.5) * 0.09,
-            (T() - 0.5) * (t.s > 7 ? 0.16 : 0.09),
-          ),
+          new THREE.Euler((T() - 0.5) * 0.08, (T() - 0.5) * 0.08, -t.rot + (T() - 0.5) * 0.06),
         );
-        t.px = t.x - W / 2 + (T() - 0.5) * grout * 0.5;
-        t.py = H / 2 - t.y + (T() - 0.5) * grout * 0.5;
+        t.px = t.x - W / 2;
+        t.py = H / 2 - t.y;
         const c = scl(r.color(t.x, t.y), 0.93 + T() * 0.12);
         col.setRGB(sat(c[0] / 255), sat(c[1] / 255), sat(c[2] / 255), THREE.SRGBColorSpace);
         glazed.setColorAt(i, col);
         glow[i * 2] = r.glow;
-        glow[i * 2 + 1] = T() * TAU;
+        glow[i * 2 + 1] = T() * Math.PI * 2;
+        if (r.glow > 0.5) {
+          t.halo = halos.length;
+          halos.push({ t, c: col.clone(), phase: glow[i * 2 + 1] });
+        }
       });
       geo.setAttribute("aGlow", new THREE.InstancedBufferAttribute(glow, 2));
+
+      // Light tiles get a soft halo: a few hundred additive sprites instead of a full-screen bloom pass.
+      const haloOn = new Float32Array(halos.length);
+      const haloGeo = new THREE.BufferGeometry();
+      haloGeo.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(
+          halos.flatMap((h) => [h.t.px, h.t.py, h.t.d + 2]),
+          3,
+        ),
+      );
+      haloGeo.setAttribute(
+        "aColor",
+        new THREE.Float32BufferAttribute(
+          halos.flatMap((h) => [h.c.r, h.c.g, h.c.b]),
+          3,
+        ),
+      );
+      haloGeo.setAttribute(
+        "aSize",
+        new THREE.Float32BufferAttribute(
+          halos.map((h) => h.t.side * 3.4),
+          1,
+        ),
+      );
+      haloGeo.setAttribute(
+        "aPhase",
+        new THREE.Float32BufferAttribute(
+          halos.map((h) => h.phase),
+          1,
+        ),
+      );
+      haloGeo.setAttribute(
+        "aOn",
+        new THREE.BufferAttribute(haloOn, 1).setUsage(THREE.DynamicDrawUsage),
+      );
+      const haloMat = new THREE.ShaderMaterial({
+        uniforms: { uScale: { value: 1 }, uTime },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `attribute vec3 aColor; attribute float aSize, aPhase, aOn; uniform float uScale, uTime; varying vec3 vC; varying float vA;
+          void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * uScale / -mv.z;
+            vC = aColor; vA = aOn * (0.75 + 0.25 * sin(uTime * 1.1 + aPhase)); }`,
+        fragmentShader: `varying vec3 vC; varying float vA;
+          void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard; float a = exp(-d * d * 5.) * (1. - d) * vA * .55;
+            gl_FragColor = vec4(vC * a, 1.);
+#include <colorspace_fragment>
+}`,
+      });
+      const haloPoints = new THREE.Points(haloGeo, haloMat);
+      haloPoints.frustumCulled = false;
+      panel.add(haloPoints);
 
       /* ===== Tile state and motion ===== */
       // Three values per tile, each tweened: lay (glass in place), gap (grey stand-in), gold (the seam under a mend).
       const now = () => performance.now();
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const ch = ["lay", "gap", "gold"].map(() => ({
+      const ch = [0, 1, 2].map(() => ({
         from: new Float32Array(N),
         to: new Float32Array(N),
         start: new Float32Array(N),
         dur: new Float32Array(N).fill(1),
       }));
       const active = new Set();
-      const val = (c, i, t) => {
-        const p = sat((t - c.start[i]) / c.dur[i]);
-        return c.from[i] + (c.to[i] - c.from[i]) * p;
-      };
+      const val = (c, i, t) => c.from[i] + (c.to[i] - c.from[i]) * sat((t - c.start[i]) / c.dur[i]);
       function go(k, i, to, delay, dur) {
         const c = ch[k],
           t = now(),
@@ -1183,42 +1410,48 @@
       const m4 = new THREE.Matrix4(),
         v3 = new THREE.Vector3(),
         s3 = new THREE.Vector3(),
-        ZERO = new THREE.Vector3(0, 0, 0);
+        HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
       const easeOut = (p) => 1 - (1 - p) ** 3;
       function place(i, t) {
-        const tl = tiles[i];
-        const pl = sat((t - ch[0].start[i]) / ch[0].dur[i]),
-          L = val(ch[0], i, t),
-          rising = ch[0].to[i] > ch[0].from[i];
-        if (L <= 0.001) m4.compose(ZERO, tl.q, ZERO);
+        const tl = tiles[i],
+          c0 = ch[0],
+          pl = sat((t - c0.start[i]) / c0.dur[i]),
+          L = val(c0, i, t),
+          rising = c0.to[i] > c0.from[i];
+        if (L <= 0.001) glazed.setMatrixAt(i, HIDDEN);
         else {
           // Laying: the tile drops in from above and lands with a tiny settle.
-          const e = rising ? easeOut(pl) : 1,
-            drop = rising ? 220 * (1 - e) - Math.sin(Math.min(1, pl * 1.25) * Math.PI) * 3 * pl : 0;
+          const drop = rising
+            ? 220 * (1 - easeOut(pl)) - Math.sin(Math.min(1, pl * 1.25) * Math.PI) * 3 * pl
+            : 0;
           const k = rising ? Math.min(1, 0.55 + pl * 1.4) : L;
-          m4.compose(
-            v3.set(tl.px, tl.py, tl.d / 2 + 1 + drop + (tl.mend ? 2 : 0)),
-            tl.q,
-            s3.set(tl.w * k, tl.h * k, tl.d),
+          glazed.setMatrixAt(
+            i,
+            m4.compose(
+              v3.set(tl.px, tl.py, tl.d / 2 + 1 + tl.z + drop + (tl.mend ? 2 : 0)),
+              tl.q,
+              s3.set(tl.w * k, tl.h * k, tl.d),
+            ),
           );
         }
-        glazed.setMatrixAt(i, m4);
+        if (tl.halo !== undefined) haloOn[tl.halo] = rising ? (pl > 0.8 ? (pl - 0.8) * 5 : 0) : L;
         const G = val(ch[1], i, t);
-        if (G <= 0.001) m4.compose(ZERO, tl.q, ZERO);
-        else
-          m4.compose(
-            v3.set(tl.px, tl.py, 1.2),
-            tl.q,
-            s3.set(tl.w * (0.6 + 0.4 * G), tl.h * (0.6 + 0.4 * G), 2.4 * G),
-          );
-        gaps.setMatrixAt(i, m4);
-        const Au = val(ch[2], i, t);
-        if (Au <= 0.001) m4.compose(ZERO, tl.q, ZERO);
-        else {
-          const k = tl.s * (0.6 + 0.42 * easeOut(Au));
-          m4.compose(v3.set(tl.px, tl.py, 1.6), tl.q, s3.set(k, k, 3.2));
-        }
-        gold.setMatrixAt(i, m4);
+        gaps.setMatrixAt(
+          i,
+          G <= 0.001
+            ? HIDDEN
+            : m4.compose(
+                v3.set(tl.px, tl.py, 1.2),
+                tl.q,
+                s3.set(tl.w * (0.6 + 0.4 * G), tl.h * (0.6 + 0.4 * G), 2.4 * G),
+              ),
+        );
+        const Au = val(ch[2], i, t),
+          k = (tl.side + Math.max(1.3, tl.s * 0.1)) * (0.6 + 0.4 * easeOut(Au));
+        gold.setMatrixAt(
+          i,
+          Au <= 0.001 ? HIDDEN : m4.compose(v3.set(tl.px, tl.py, 1.6), tl.q, s3.set(k, k, 3.2)),
+        );
       }
 
       /* ===== The month ===== */
@@ -1229,23 +1462,21 @@
       };
       let today = 19,
         missed = new Set();
-      const dayState = (d) => {
-        if (d > today) return "later";
-        if (!missed.has(d)) return "done";
-        return d < today && !missed.has(d + 1) ? "mended" : "gap";
-      };
+      const dayState = (d) =>
+        d > today
+          ? "later"
+          : !missed.has(d)
+            ? "done"
+            : d < today && !missed.has(d + 1)
+              ? "mended"
+              : "gap";
       // Days lay one after another; inside a day, tiles land over about a second.
-      function apply(stagger = 0) {
-        const t = now();
+      function apply(stagger) {
         tiles.forEach((tl, i) => {
-          if (tl.frame) {
-            go(0, i, 1, 0, 1);
-            return;
-          }
+          if (tl.frame) return go(0, i, 1, 0, 1);
           const s = dayState(tl.day),
-            wait = stagger ? Math.max(0, tl.day - stagger.from) * stagger.per : 0,
             jitter = ((i * 7919) % 1000) / 1000;
-          const d = wait + jitter * 900;
+          const d = (stagger ? Math.max(0, tl.day - stagger.from) * stagger.per : 0) + jitter * 900;
           tl.mend = s === "mended";
           if (s === "done") {
             go(0, i, 1, d, 650);
@@ -1269,13 +1500,14 @@
       }
 
       const cal = document.getElementById("cal"),
-        tally = document.getElementById("tally");
+        tally = document.getElementById("tally"),
+        LETTERS = "MTWTFSS";
       function renderCal() {
         let html = "";
         for (let i = 0; i < FIRST_DOW; i++) html += '<span class="day blank"></span>';
         for (let d = 1; d <= DAYS; d++) {
           const s = dayState(d);
-          html += `<button class="day ${s === "later" ? "" : s}${d === today ? " today" : ""}" data-d="${d}" aria-label="${d} December, ${s === "later" ? "not yet" : s}">${d}</button>`;
+          html += `<button class="day ${s === "later" ? "" : s}${d === today ? " today" : ""}" data-d="${d}" aria-label="${d} December, ${s === "later" ? "not yet" : s}"><small>${LETTERS[(FIRST_DOW + d - 1) % 7]}</small>${d}</button>`;
         }
         cal.innerHTML = html;
         let done = 0,
@@ -1285,9 +1517,11 @@
           const s = dayState(d);
           s === "done" ? done++ : s === "gap" ? gap++ : mended++;
         }
-        tally.textContent = today
-          ? `${done} done · ${gap} ${gap === 1 ? "gap" : "gaps"} · ${mended} mended`
-          : "";
+        tally.innerHTML = `${done} done · <span class="t-gap">${gap} ${gap === 1 ? "gap" : "gaps"}</span> · <span class="t-mend">${mended} mended</span>`;
+        // In the strip, keep today in view.
+        const b = cal.querySelector(".today");
+        if (b && cal.scrollWidth > cal.clientWidth)
+          cal.scrollLeft = b.offsetLeft - cal.clientWidth / 2 + b.offsetWidth / 2;
       }
       cal.addEventListener("click", (e) => {
         const b = e.target.closest("[data-d]");
@@ -1335,12 +1569,12 @@
       scene.add(new THREE.HemisphereLight("#c8d0ff", "#20223a", 0.5));
       const sun = new THREE.DirectionalLight("#fff1dc", 2.6);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.mapSize.set(1024, 1024);
       Object.assign(sun.shadow.camera, {
-        left: -720,
-        right: 720,
-        top: 720,
-        bottom: -720,
+        left: -700,
+        right: 700,
+        top: 700,
+        bottom: -700,
         near: 100,
         far: 4000,
       });
@@ -1348,62 +1582,62 @@
       sun.shadow.normalBias = 0.6;
       panel.add(sun, sun.target);
 
-      let tiltX = -0.16,
-        tiltY = 0.1,
+      const REST = [-0.16, 0.1];
+      let tiltX = REST[0],
+        tiltY = REST[1],
         aimX = tiltX,
         aimY = tiltY,
         drag = null,
-        lastTouch = 0;
+        lastTouch = 0,
+        lastTap = 0;
       canvas.addEventListener("pointerdown", (e) => {
-        drag = { x: e.clientX, y: e.clientY, ax: aimX, ay: aimY };
+        drag = { x: e.clientX, y: e.clientY, ax: aimX, ay: aimY, moved: 0 };
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch {}
       });
       canvas.addEventListener("pointermove", (e) => {
         if (!drag) return;
+        drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
         aimY = Math.max(-0.6, Math.min(0.6, drag.ay + (e.clientX - drag.x) * 0.004));
         aimX = Math.max(-0.6, Math.min(0.5, drag.ax + (e.clientY - drag.y) * 0.004));
       });
       const end = () => {
+        // A second tap within a third of a second straightens the panel, on touch and mouse alike.
+        if (drag && drag.moved < 8) {
+          if (now() - lastTap < 320) {
+            [aimX, aimY] = REST;
+            lastTap = 0;
+          } else lastTap = now();
+        }
         drag = null;
         lastTouch = now();
       };
       canvas.addEventListener("pointerup", end);
       canvas.addEventListener("pointercancel", end);
-      canvas.addEventListener("dblclick", () => {
-        aimX = -0.16;
-        aimY = 0.1;
-      });
 
-      const composer = new EffectComposer(renderer);
-      composer.addPass(new RenderPass(scene, camera));
-      const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.5, 0.92);
-      composer.addPass(bloom);
-      composer.addPass(new OutputPass());
-
+      // Portrait screens stack title, panel and month; short screens show the month as a strip.
+      const head = document.querySelector(".head"),
+        card = document.querySelector(".card");
       function frame() {
         const w = innerWidth,
           h = innerHeight,
-          phone = w <= 760;
+          stack = w < 760 || w / h < 0.95;
+        document.body.classList.toggle("stack", stack);
+        document.body.classList.toggle("strip", stack || h < 640);
         renderer.setSize(w, h, false);
-        composer.setSize(w, h);
         camera.aspect = w / h;
-        // Fit the panel into the space the words leave free.
-        const box = phone
-          ? {
-              x0: 12,
-              y0: 74,
-              x1: w - 12,
-              y1: h - (document.querySelector(".card").offsetHeight + 24),
-            }
-          : { x0: w > 1100 ? 390 : 380, y0: 30, x1: w - 30, y1: h - 30 };
-        const bw = box.x1 - box.x0,
-          bh = box.y1 - box.y0,
-          k = Math.min(bw / (W + 60), bh / (H + (phone ? 200 : 60)));
-        const visH = h / k,
-          dist = visH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-        camera.position.set(0, 0, dist);
+        const hr = head.getBoundingClientRect(),
+          cr = card.getBoundingClientRect();
+        const box = stack
+          ? { x0: 8, y0: hr.bottom + 8, x1: w - 8, y1: cr.top - 8 }
+          : { x0: Math.max(hr.right, cr.right) + 24, y0: 20, x1: w - 20, y1: h - 20 };
+        // Leave room for the tilt, which brings one corner toward you.
+        const k = Math.min(
+          (box.x1 - box.x0) / (W + (stack ? 40 : 90)),
+          (box.y1 - box.y0) / (H + (stack ? 50 : 110)),
+        );
+        camera.position.set(0, 0, h / k / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
         camera.lookAt(0, 0, 0);
         camera.setViewOffset(
           w,
@@ -1414,48 +1648,67 @@
           h,
         );
         camera.updateProjectionMatrix();
+        haloMat.uniforms.uScale.value = h * dpr * 0.5 * camera.projectionMatrix.elements[5];
+        renderCal();
       }
       addEventListener("resize", frame);
-      frame();
       document.fonts.ready.then(frame);
 
       load("now");
+      frame();
       // Start empty and lay the first nineteen days, so the page opens on the idea.
-      (() => {
-        const keep = new Set(missed);
+      {
+        const keep = missed;
         today = 0;
         apply();
         missed = keep;
         today = 19;
         apply({ from: 0, per: calm ? 0 : 120 });
-      })();
+      }
 
-      const t0 = now();
+      // If frames run slow, draw fewer pixels: the glass reads fine at a lower ratio.
+      let t0 = now(),
+        last = t0,
+        ft = 0,
+        fn = 0;
+      window.mosaic = { tiles: N, halos: halos.length, renderer, dpr: () => dpr };
       renderer.setAnimationLoop(() => {
         const t = now(),
-          secs = (t - t0) / 1000;
+          secs = (t - t0) / 1000,
+          dt = t - last;
+        last = t;
+        if (dt < 250) {
+          ft += dt;
+          fn++;
+        }
+        if (fn === 90) {
+          if (ft / fn > 22 && dpr > 1) {
+            dpr = Math.max(1, dpr - 0.25);
+            renderer.setPixelRatio(dpr);
+            frame();
+          }
+          ft = fn = 0;
+        }
         uTime.value = secs;
         // A slow lamp, low and raking, so the glass catches it tile by tile.
         const a = calm ? 0.9 : 0.9 + Math.sin(secs * 0.18) * 0.75;
         sun.position.set(Math.cos(a) * 900, Math.sin(a) * 700 + 300, 950);
-        const idle = !drag && t - lastTouch > 4000 && !calm;
-        const sway = idle ? Math.sin(secs * 0.35) * 0.04 : 0;
+        const sway = !drag && t - lastTouch > 4000 && !calm ? Math.sin(secs * 0.35) * 0.04 : 0;
         tiltX += (aimX - tiltX) * 0.12;
         tiltY += (aimY + sway - tiltY) * 0.12;
         panel.rotation.set(tiltX, tiltY, 0);
         if (active.size) {
           for (const i of active) {
             place(i, t);
-            let done = true;
-            for (const c of ch) if (t < c.start[i] + c.dur[i]) done = false;
-            if (done) active.delete(i);
+            if (ch.every((c) => t >= c.start[i] + c.dur[i])) active.delete(i);
           }
           glazed.instanceMatrix.needsUpdate =
             gaps.instanceMatrix.needsUpdate =
             gold.instanceMatrix.needsUpdate =
               true;
+          haloGeo.attributes.aOn.needsUpdate = true;
         }
-        composer.render();
+        renderer.render(scene, camera);
       });
     </script>
   </body>
