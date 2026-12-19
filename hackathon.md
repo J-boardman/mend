@@ -2,22 +2,22 @@
 
 - **Project:** Mend
 - **Event:** Build Break
-- **What it does:** A habit tracker where each check-in lays tiles of a monthly mosaic, and a missed habit kept the next time it's due is mended in gold.
+- **What it does:** A habit tracker where each check-in lays tiles of a monthly mosaic, and a missed habit done the next time it's due is mended in gold.
 - **Live app:** https://trustworthy-pika-649.ap-southeast-2.convex.site
 - **Repo:** https://github.com/J-boardman/mend
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://trustworthy-pika-649.ap-southeast-2.convex.cloud
 - **Components:** @convex-dev/static-hosting
 - **Partner stack:** convex, workos
-- **Convex features:** schema, indexes, queries, mutations, realtime queries, static hosting
+- **Convex features:** schema, indexes, queries, mutations, optimistic updates, realtime queries, static hosting
 - **Auth:** WorkOS
 - **AI models:** none
 - **Started:** 2026-12-18T23:34:37Z
-- **Last updated:** 2026-12-19T05:18:50Z
+- **Last updated:** 2026-12-19T08:00:00Z
 
 ## Partner evidence
 
-- **Convex:** users table, current-user query and first-sign-in mutation; serves the site through the static hosting component (`convex/schema.ts`, `convex/users.ts`, `convex/convex.config.ts`)
+- **Convex:** users, habits and check-ins tables with indexes; queries for habits and a month of check-ins; mutations to create, edit and stop habits and to log days; serves the site through the static hosting component (`convex/schema.ts`, `convex/users.ts`, `convex/habits.ts`, `convex/checkIns.ts`, `convex/convex.config.ts`)
 - **WorkOS:** AuthKit sign-in, with Convex verifying its tokens (`src/main.tsx`, `convex/auth.config.ts`, `convex.json`)
 
 ## Log
@@ -62,3 +62,16 @@ link is hovered or touched, and the sign-in mutation updates the UI
 optimistically. Restyled with Tailwind v4 and shadcn/ui themed to the Mend
 palette (`src/router.tsx`, `src/routes/`, `src/main.tsx`, `src/index.css`,
 `src/components/ui/button.tsx`).
+
+### 2026-12-19 - c2f0821
+
+Added habits, check-ins and the Today screen. A habit has a name, colour,
+days and one of five ways to log it: tap, press and hold, count, an amount
+set on a ruler, or a routine split into parts. Check-ins are stored one per
+habit per day, and a rule shared by Convex and the app decides when a habit
+is done. Today shows the month's piece, worked out from check-ins with gaps
+and gold mends; swiping a row right marks it done and left marks it not
+today, and tiles fly into the piece. Every write updates the screen
+optimistically (`convex/habits.ts`, `convex/checkIns.ts`,
+`convex/lib/rules.ts`, `src/components/today/`, `src/lib/piece.ts`,
+`src/lib/actions.ts`).
