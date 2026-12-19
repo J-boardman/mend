@@ -6,6 +6,11 @@ import { ConvexProviderWithAuthKit } from "@convex-dev/workos";
 import "./index.css";
 import App from "./App.tsx";
 
+// Installable app and offline start. Production only: in dev it would fight live reload.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("/sw.js");
+}
+
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL);
 const workosClientId = import.meta.env.VITE_WORKOS_CLIENT_ID;
 
