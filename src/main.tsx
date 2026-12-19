@@ -15,6 +15,10 @@ createRoot(document.getElementById("root")!).render(
       <AuthKitProvider
         clientId={workosClientId}
         redirectUri={import.meta.env.VITE_WORKOS_REDIRECT_URI}
+        // Keep the session in localStorage everywhere. Without a WorkOS auth domain we own,
+        // the session cookie sits on api.workos.com, which browsers block as third-party,
+        // so every refresh signed you out on the live site. Revisit with a custom domain.
+        devMode
       >
         <ConvexProviderWithAuthKit client={convex} useAuth={useAuth}>
           <App authConfigured />
