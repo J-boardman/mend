@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** none
 - **Started:** 2026-12-18T23:34:37Z
-- **Last updated:** 2026-12-19T00:15:52Z
+- **Last updated:** 2026-12-19T05:02:46Z
 
 ## Partner evidence
 
@@ -39,3 +39,17 @@ tokens, and the CLI provisions AuthKit for dev and production from
 index, query, mutation, realtime query, static hosting component
 (`convex/schema.ts`, `convex/users.ts`, `convex/auth.config.ts`,
 `convex/convex.config.ts`, `src/App.tsx`, `src/main.tsx`).
+
+### 2026-12-19 - 177fbee
+
+Kept the sign-in session across page refreshes on the live site. AuthKit now
+stores the session in local storage, because its cookie on the WorkOS domain
+was blocked as third-party on `.convex.site` (`src/main.tsx`).
+
+### 2026-12-19 - 710b73e
+
+Made Mend an installable PWA: a web app manifest, app icons including a
+maskable one, iOS home-screen tags, and a service worker that opens the app
+offline without touching Convex or WorkOS traffic. The layout respects phone
+safe areas (`public/manifest.webmanifest`, `public/sw.js`, `index.html`,
+`src/main.tsx`, `src/index.css`).
