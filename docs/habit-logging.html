@@ -1,0 +1,2223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ways to log a habit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A thinking session on the different ways Mend could let people create and log habits: taps, holds, counts, dials, bands, timers, routines, weekly grids, avoid habits and swipes, each as a working demo, with the habit model, animation principles and a build recommendation."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fbf8f3, #15172a);
+        --panel: light-dark(#f4ece0, #1d2036);
+        --card: light-dark(#fffdf9, #22253f);
+        --line: light-dark(#e6dccb, #30345a);
+        --ink: light-dark(#22264a, #eeeef5);
+        --mute: light-dark(#5b5f78, #a9acc4);
+        --blue: #3d5bd9;
+        --blue-ink: light-dark(#3d5bd9, #8299f2);
+        --gold: #f2b63f;
+        --clay: #e07a5f;
+        --oat: #f7efe2;
+        --oat2: #e6dccb;
+        --gap: #c9c3b8;
+        --leaf: #6fae7e;
+        --f-d: "Young Serif", Georgia, serif;
+        --f-b: Figtree, "Helvetica Neue", system-ui, sans-serif;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16.5px/1.6 var(--f-b);
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--f-d);
+        font-weight: 400;
+        line-height: 1.06;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(36px, 5vw, 54px);
+      }
+      h2 {
+        font-size: clamp(30px, 3.4vw, 42px);
+      }
+      h3 {
+        font-size: 23px;
+        margin: 0 0 4px;
+      }
+      p {
+        margin: 0 0 0.8em;
+        max-width: 68ch;
+      }
+      ul {
+        margin: 0;
+        padding-left: 1.2em;
+      }
+      li + li {
+        margin-top: 0.35em;
+      }
+      strong {
+        font-weight: 600;
+      }
+      code {
+        font:
+          0.86em ui-monospace,
+          Menlo,
+          monospace;
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 0.05em 0.35em;
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        overflow-x: auto;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font:
+          13.5px/1.6 ui-monospace,
+          Menlo,
+          monospace;
+        margin: 0;
+      }
+      pre code {
+        border: 0;
+        padding: 0;
+        background: none;
+      }
+      .band {
+        padding-block: clamp(32px, 4.5vw, 64px);
+        padding-left: max(5vw, 16px);
+        padding-right: max(5vw, 16px);
+      }
+      .alt {
+        background: var(--panel);
+      }
+      .in {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .muted {
+        color: var(--mute);
+      }
+      .small {
+        font-size: 14px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--blue-ink);
+        outline-offset: 3px;
+        border-radius: 8px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* hero */
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: center;
+      }
+      .meta {
+        font-size: 15px;
+        color: var(--mute);
+        margin-bottom: 16px;
+      }
+      .dek {
+        font-size: 18px;
+        color: var(--mute);
+        margin-top: 16px;
+      }
+      .pick {
+        margin-top: 22px;
+        border-left: 3px solid var(--gold);
+        padding: 4px 0 4px 16px;
+      }
+      .wall {
+        background: var(--blue);
+        border-radius: 28px;
+        padding: 22px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        box-shadow: 0 22px 50px #22264a33;
+      }
+      .wall i {
+        aspect-ratio: 1;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: #ffffff1c;
+        color: #fff;
+        font-style: normal;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        line-height: 1.2;
+        padding: 6px;
+        transition:
+          transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+          background 0.4s;
+      }
+      .wall i.on {
+        background: var(--oat);
+        color: #22264a;
+        transform: scale(1.04);
+      }
+      .wall i.gold {
+        box-shadow: inset 0 0 0 3px var(--gold);
+      }
+
+      .links {
+        position: relative;
+        z-index: 5;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(10px);
+        border-block: 1px solid var(--line);
+      }
+      @media (min-width: 900px) {
+        .links {
+          position: sticky;
+          top: 0;
+        }
+      }
+      .links .in {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 8px 0;
+        scrollbar-width: none;
+      }
+      .links a {
+        flex: none;
+        text-decoration: none;
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-size: 15px;
+        color: var(--mute);
+      }
+      .links a:hover {
+        color: var(--ink);
+        background: var(--panel);
+      }
+
+      .head {
+        margin-bottom: 24px;
+      }
+      .head p {
+        margin-top: 10px;
+        font-size: 18px;
+        color: var(--mute);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px 20px;
+      }
+      .card .k {
+        font-size: 14px;
+        color: var(--mute);
+        display: block;
+        margin-bottom: 2px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 11px 14px 11px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-weight: 500;
+        color: var(--mute);
+        font-size: 14px;
+      }
+      td:first-child {
+        font-weight: 600;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--gold) 28%, transparent);
+      }
+      .tag.b {
+        background: color-mix(in srgb, var(--blue) 18%, transparent);
+      }
+      .tag.c {
+        background: color-mix(in srgb, var(--clay) 22%, transparent);
+      }
+
+      /* gallery */
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        gap: 18px;
+      }
+      .demo {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+      .stage {
+        background: var(--blue);
+        color: #fff;
+        min-height: 250px;
+        padding: 52px 20px 20px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .about {
+        padding: 16px 20px 18px;
+      }
+      .about .use {
+        font-size: 14px;
+        color: var(--mute);
+        margin-bottom: 6px;
+      }
+      .about p {
+        font-size: 15px;
+        margin: 6px 0 0;
+      }
+      .about .fit {
+        margin-top: 10px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .read {
+        font-family: var(--f-d);
+        font-size: 34px;
+        line-height: 1;
+      }
+      .sub {
+        font-size: 14px;
+        opacity: 0.8;
+      }
+      .pill {
+        height: 44px;
+        padding: 0 20px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--oat);
+        color: #22264a;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .pill.ghost {
+        background: transparent;
+        color: #fff;
+        box-shadow: inset 0 0 0 1.5px #ffffff99;
+      }
+      .reset {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 0;
+        background: #ffffff22;
+        color: #fff;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      /* mini piece shared by demos: tiles that lay as you log */
+      .piece {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 3px;
+        width: 100%;
+        max-width: 260px;
+      }
+      .piece b {
+        aspect-ratio: 1;
+        border-radius: 3px;
+        background: #ffffff26;
+        transition:
+          background 0.35s,
+          transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+          box-shadow 0.3s;
+      }
+      .piece b.on {
+        background: var(--oat);
+        transform: scale(1.08);
+      }
+      .piece b.pre {
+        background: #ffffff55;
+      }
+      .piece b.mend {
+        background: var(--oat);
+        box-shadow: inset 0 0 0 1.5px var(--gold);
+      }
+
+      /* 1 tap */
+      .tapTile {
+        width: 132px;
+        height: 132px;
+        border-radius: 30px;
+        border: 0;
+        background: #ffffff26;
+        color: #fff;
+        font-weight: 700;
+        font-size: 17px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition:
+          transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+          background 0.3s;
+        position: relative;
+      }
+      .tapTile:active {
+        transform: scale(0.94);
+      }
+      .tapTile.on {
+        background: var(--oat);
+        color: #22264a;
+        transform: rotate(-4deg) scale(1.04);
+      }
+      .spark {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: var(--oat);
+        pointer-events: none;
+        animation: fly 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+      }
+      @keyframes fly {
+        to {
+          transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.4);
+          opacity: 0;
+        }
+      }
+
+      /* 2 hold */
+      .hold {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+      .hold svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+      }
+      .hold circle {
+        fill: none;
+        stroke-width: 10;
+        stroke-linecap: round;
+      }
+      .hold .tr {
+        stroke: #ffffff2b;
+      }
+      .hold .fg {
+        stroke: var(--oat);
+        stroke-dasharray: 440;
+        stroke-dashoffset: 440;
+      }
+      .hold span {
+        font-weight: 700;
+        font-size: 16px;
+        color: #fff;
+      }
+      .hold.done .fg {
+        stroke: var(--oat);
+      }
+      .hold.done {
+        animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+      }
+      @keyframes pop {
+        40% {
+          transform: scale(1.12);
+        }
+      }
+
+      /* 3 count */
+      .glasses {
+        display: flex;
+        gap: 7px;
+        justify-content: center;
+        max-width: 300px;
+      }
+      .glass {
+        width: 28px;
+        height: 40px;
+        border-radius: 5px 5px 9px 9px;
+        box-shadow: inset 0 0 0 2px #ffffff66;
+        position: relative;
+        overflow: hidden;
+      }
+      .glass::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 0;
+        background: #bcd3ff;
+        transition: height 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+      }
+      .glass.full::after {
+        height: 85%;
+      }
+      .glass.target {
+        box-shadow: inset 0 0 0 2px var(--oat);
+      }
+      .stepper {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 16px;
+      }
+      .round {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--oat);
+        color: #22264a;
+        font-size: 26px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .round:active {
+        transform: scale(0.88);
+      }
+      .round.ghost {
+        background: #ffffff22;
+        color: #fff;
+      }
+
+      /* 4/5 tape dial */
+      .tape {
+        width: 100%;
+        height: 92px;
+        position: relative;
+        overflow: hidden;
+        cursor: grab;
+        touch-action: pan-y;
+        border-radius: 14px;
+        background: #ffffff14;
+        mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      }
+      .tape:active {
+        cursor: grabbing;
+      }
+      .strip {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        will-change: transform;
+      }
+      .tick {
+        position: absolute;
+        bottom: 22px;
+        width: 2px;
+        background: #ffffff70;
+        border-radius: 1px;
+      }
+      .tick.maj {
+        background: #fff;
+        height: 30px;
+      }
+      .tick.min {
+        height: 14px;
+      }
+      .tl {
+        position: absolute;
+        bottom: 2px;
+        font-size: 12px;
+        transform: translateX(-50%);
+        opacity: 0.85;
+      }
+      .needle {
+        position: absolute;
+        left: 50%;
+        top: 6px;
+        bottom: 6px;
+        width: 4px;
+        margin-left: -2px;
+        border-radius: 2px;
+        background: var(--gold);
+        box-shadow: 0 0 0 3px #3d5bd9;
+      }
+      .bandz {
+        position: absolute;
+        top: 8px;
+        bottom: 20px;
+        background: #ffffff26;
+        border-radius: 8px;
+        box-shadow: inset 0 0 0 1.5px var(--oat);
+      }
+      .tgt {
+        position: absolute;
+        top: 8px;
+        bottom: 20px;
+        width: 2px;
+        background: var(--oat);
+      }
+
+      /* 6 timer */
+      .timer {
+        width: 150px;
+        height: 150px;
+        position: relative;
+        display: grid;
+        place-items: center;
+      }
+      .timer svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+      }
+      .timer circle {
+        fill: none;
+        stroke-width: 9;
+        stroke-linecap: round;
+      }
+      .pips {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .pips i {
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+        background: #ffffff2b;
+        transition:
+          background 0.4s,
+          transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+      }
+      .pips i.on {
+        background: var(--oat);
+        transform: scale(1.15);
+      }
+
+      /* 7 parts */
+      .parts {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+        max-width: 280px;
+      }
+      .part {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 46px;
+        padding: 0 14px;
+        border-radius: 14px;
+        border: 0;
+        background: #ffffff1c;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.3s;
+      }
+      .part .bx {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        box-shadow: inset 0 0 0 2px #ffffffaa;
+        display: grid;
+        place-items: center;
+        transition:
+          background 0.3s,
+          box-shadow 0.3s;
+      }
+      .part.on {
+        background: #ffffff33;
+      }
+      .part.on .bx {
+        background: var(--oat);
+        box-shadow: none;
+      }
+      .part.on .bx::after {
+        content: "";
+        width: 10px;
+        height: 6px;
+        border: solid #22264a;
+        border-width: 0 0 2.5px 2.5px;
+        transform: rotate(-45deg) translate(1px, -1px);
+      }
+      .seg {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .seg button {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 0;
+        background: #ffffff22;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--oat);
+        color: #22264a;
+      }
+
+      /* 8 week grid */
+      .week {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 7px;
+        width: 100%;
+        max-width: 300px;
+      }
+      .day {
+        aspect-ratio: 1;
+        border-radius: 12px;
+        border: 0;
+        background: #ffffff1c;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition:
+          background 0.3s,
+          transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+      }
+      .day.on {
+        background: var(--oat);
+        color: #22264a;
+        transform: scale(1.06);
+      }
+      .day.today {
+        box-shadow: inset 0 0 0 2px #fff;
+      }
+      .day.rest {
+        opacity: 0.5;
+      }
+      .goal {
+        display: flex;
+        gap: 6px;
+        margin-top: 14px;
+      }
+      .goal i {
+        width: 28px;
+        height: 8px;
+        border-radius: 4px;
+        background: #ffffff2b;
+        transition: background 0.4s;
+      }
+      .goal i.on {
+        background: var(--gold);
+      }
+
+      /* 9 avoid */
+      .avoid {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      .shield {
+        width: 110px;
+        height: 110px;
+        border-radius: 32px;
+        background: var(--oat);
+        color: #22264a;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        transition:
+          background 0.4s,
+          transform 0.4s;
+      }
+      .shield.slip {
+        background: #ffffff26;
+        color: #fff;
+        transform: rotate(3deg);
+      }
+
+      /* 10 scale */
+      .scale {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        height: 110px;
+        touch-action: none;
+        cursor: pointer;
+      }
+      .scale i {
+        width: 40px;
+        border-radius: 10px;
+        background: #ffffff26;
+        transition:
+          height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+          background 0.3s;
+      }
+      .scale i.on {
+        background: var(--oat);
+      }
+
+      /* 11 swipe */
+      .rowwrap {
+        width: 100%;
+        max-width: 310px;
+        display: grid;
+        gap: 8px;
+      }
+      .row {
+        position: relative;
+        height: 60px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #ffffff18;
+      }
+      .row .under {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .row .under .l {
+        color: #22264a;
+      }
+      .row .face {
+        position: absolute;
+        inset: 0;
+        background: #4b67de;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        font-weight: 600;
+        touch-action: pan-y;
+        cursor: grab;
+        will-change: transform;
+      }
+      .row .face em {
+        font-style: normal;
+        font-size: 13px;
+        opacity: 0.8;
+        font-weight: 500;
+      }
+      .row.kept .face {
+        background: var(--oat);
+        color: #22264a;
+      }
+
+      /* 12 jar */
+      .jar {
+        width: 120px;
+        height: 150px;
+        border-radius: 18px 18px 28px 28px;
+        box-shadow: inset 0 0 0 3px #ffffffaa;
+        position: relative;
+        overflow: hidden;
+      }
+      .jar .fill {
+        position: absolute;
+        inset: auto 0 0;
+        background: var(--gold);
+        transition: height 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      }
+      .coin {
+        position: absolute;
+        left: 50%;
+        top: -30px;
+        width: 26px;
+        height: 26px;
+        margin-left: -13px;
+        border-radius: 50%;
+        background: var(--gold);
+        box-shadow: inset 0 -3px 0 #c88d1c;
+        animation: drop 0.6s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+      }
+      @keyframes drop {
+        to {
+          transform: translateY(160px);
+        }
+      }
+
+      .principles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 0 36px;
+      }
+      .principles p {
+        margin: 0;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .road {
+        display: grid;
+        gap: 6px;
+      }
+      .road div {
+        display: grid;
+        grid-template-columns: 2.4em minmax(0, 1fr);
+        gap: 12px;
+        align-items: baseline;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .road b {
+        font-family: var(--f-d);
+        font-weight: 400;
+        font-size: 24px;
+        color: var(--blue-ink);
+      }
+
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 13.5px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack tr {
+          display: grid;
+          padding-block: 10px;
+          border-bottom: 1px solid var(--line);
+        }
+        .stack td {
+          display: flow-root;
+          border: 0;
+          padding: 3px 0;
+          padding-inline-start: 8em;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          float: inline-start;
+          width: 7.5em;
+          margin-inline-start: -8em;
+          color: var(--mute);
+          font-weight: 400;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+    </style>
+    <script>
+      new MutationObserver(() => {
+        for (const c of document.querySelectorAll(".stack td:not([data-l])")) {
+          let i = 0,
+            p = c;
+          while ((p = p.previousElementSibling)) i += p.colSpan;
+          c.dataset.l = c.closest("table").rows[0].cells[i]?.textContent || "";
+        }
+      }).observe(document, { childList: true, subtree: true });
+    </script>
+  </head>
+  <body>
+    <section class="band">
+      <div class="in hero">
+        <div>
+          <div class="meta">Mend · thinking session · 19 Dec 2026</div>
+          <h1>
+            Every habit gets the control that fits it, and every log lays tiles you can watch land.
+          </h1>
+          <p class="dek">
+            A glass of water is a tap. Steps are a number. Sleep is a range. A skincare routine is a
+            checklist. Twelve ways to log, each one playable below, all feeding the same rule: a
+            check-in is kept or it isn't, and kept check-ins lay the piece.
+          </p>
+          <div class="pick">
+            <strong>Recommendation:</strong> build four instruments first (tap, count, amount dial,
+            routine), with Motion for animation. They cover most real habits. Add the rest as people
+            ask for them.
+          </div>
+        </div>
+        <div class="wall" id="wall" aria-label="The twelve ways to log, lighting up in turn"></div>
+      </div>
+    </section>
+
+    <nav class="links" aria-label="Sections">
+      <div class="in">
+        <a href="#model">The model</a><a href="#gallery">Twelve ways to log</a
+        ><a href="#creating">Creating a habit</a><a href="#motion">Animation and feel</a
+        ><a href="#beyond">Beyond the app</a><a href="#build">What to build first</a
+        ><a href="#open">Open questions</a>
+      </div>
+    </nav>
+
+    <!-- ===== Model ===== -->
+    <section class="band" id="model">
+      <div class="in">
+        <div class="head">
+          <h2>Many ways to record, one way to count</h2>
+          <p>
+            What a habit records can be rich. What the mosaic sees stays simple: for each due day,
+            kept or not.
+          </p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <span class="k">1 · Shape</span>
+            <h3>What it records</h3>
+            <p>
+              Done or not, a count, an amount, a value in a range, a time, a set of parts, days in a
+              week, a slip, a rating.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">2 · Rule</span>
+            <h3>When it counts as kept</h3>
+            <p>
+              Reach the target, stay in the band, finish every part, hit three days this week, or
+              simply don't slip. Set when the habit is made.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">3 · Instrument</span>
+            <h3>How you log it</h3>
+            <p>
+              The control on the Today screen: a tile to tap, a dial to fling, glasses to fill.
+              Chosen to make logging take under two seconds.
+            </p>
+          </div>
+        </div>
+        <p class="muted" style="margin-top: 18px">
+          This keeps the product rules intact: every kept check-in lays the same run of tiles
+          whatever the habit, misses stay open, and a comeback mends in gold. Partial progress can
+          <em>preview</em> tiles (they glow as you get closer) but only a kept check-in lays them.
+        </p>
+        <h3 style="margin-top: 30px">Sketch of the data</h3>
+        <pre><code>habits   { userId, name, shape: "check" | "count" | "amount" | "range" | "timer" | "parts" | "weekly" | "avoid" | "scale",
+           rule: { target?, min?, max?, unit?, parts?: string[], perWeek? },
+           instrument: "tap" | "hold" | "stepper" | "dial" | "timer" | "checklist" | "grid" | "swipe" | "jar",
+           schedule, joinsMonth }
+entries  { userId, habitId, date, value?: number, parts?: string[], kept: boolean }   // kept is decided by the server from the rule</code></pre>
+      </div>
+    </section>
+
+    <!-- ===== Gallery ===== -->
+    <section class="band alt" id="gallery">
+      <div class="in">
+        <div class="head">
+          <h2>Twelve ways to log, all playable</h2>
+          <p>
+            Try them. Each one lays tiles in its little piece when the habit is kept. Demo numbers
+            and habit names are examples.
+          </p>
+        </div>
+        <div class="gallery" id="demos"></div>
+      </div>
+    </section>
+
+    <!-- ===== Creating ===== -->
+    <section class="band" id="creating">
+      <div class="in">
+        <div class="head">
+          <h2>Creating a habit starts from what you want to do, not from a form</h2>
+          <p>
+            People shouldn't have to know the word "shape". They pick something familiar and Mend
+            chooses the instrument.
+          </p>
+        </div>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>You say</th>
+                <th>Mend sets up</th>
+                <th>Instrument</th>
+                <th>Kept when</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Drink water</td>
+                <td>Count, 6 glasses</td>
+                <td>Glasses you fill</td>
+                <td>6 glasses</td>
+              </tr>
+              <tr>
+                <td>Walk 8,000 steps</td>
+                <td>Amount, steps</td>
+                <td>Flick dial</td>
+                <td>8,000 or more</td>
+              </tr>
+              <tr>
+                <td>Sleep 7 to 9 hours</td>
+                <td>Range</td>
+                <td>Dial with a band</td>
+                <td>Inside the band</td>
+              </tr>
+              <tr>
+                <td>Read</td>
+                <td>Check</td>
+                <td>Tap tile</td>
+                <td>Tapped</td>
+              </tr>
+              <tr>
+                <td>Focus for 2 sessions</td>
+                <td>Timer, 25 min</td>
+                <td>Timer ring</td>
+                <td>2 sessions finished</td>
+              </tr>
+              <tr>
+                <td>Skincare, morning and night</td>
+                <td>Parts</td>
+                <td>Routine checklist</td>
+                <td>Every part done</td>
+              </tr>
+              <tr>
+                <td>Gym 3 times a week</td>
+                <td>Weekly</td>
+                <td>Week grid</td>
+                <td>3 days in the week</td>
+              </tr>
+              <tr>
+                <td>No takeaways</td>
+                <td>Avoid</td>
+                <td>Shield, "I slipped"</td>
+                <td>No slip by the end of the day</td>
+              </tr>
+              <tr>
+                <td>Save £10 a day</td>
+                <td>Amount, money</td>
+                <td>Coin jar</td>
+                <td>£10 in</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid" style="margin-top: 22px">
+          <div class="card">
+            <h3>Templates first</h3>
+            <p>
+              A short list of common habits, each preset with the right instrument, target and
+              schedule. Tap one and you're done; tweak only if you want.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Then "something else"</h3>
+            <p>
+              Type what you want ("stretch for 10 minutes") and Mend suggests a shape and target you
+              can accept or change. Later this can use AI to parse it; a keyword match is enough to
+              start.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Preview while you set it up</h3>
+            <p>
+              The creation sheet shows the live instrument with your numbers, so you feel how
+              logging will work before saving.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Motion ===== -->
+    <section class="band alt" id="motion">
+      <div class="in">
+        <div class="head">
+          <h2>Engaging, but calm: every animation should say what happened</h2>
+          <p>
+            The piece reads first and the voice never shouts. Motion is how logging feels good
+            without confetti.
+          </p>
+        </div>
+        <div class="principles">
+          <p>
+            <strong>Tiles land where they go.</strong> A kept check-in sends its tiles flying into
+            the piece, so you see that this tap built that part of the picture.
+          </p>
+          <p>
+            <strong>Gold gets its own moment.</strong> A mend is the one special animation: a slower
+            seam drawing itself through the gap. Rare things should feel rare.
+          </p>
+          <p>
+            <strong>Springs, not timelines.</strong> Controls follow your finger and settle with a
+            spring. Flicks keep momentum. Nothing waits for an animation to finish.
+          </p>
+          <p>
+            <strong>Under two seconds to log.</strong> One tap or one flick from Today. Anything
+            more (notes, photos) is optional and comes after.
+          </p>
+          <p>
+            <strong>Forgiving.</strong> Every log can be undone from a toast or by tapping again;
+            holds exist only where a mistake would be annoying.
+          </p>
+          <p>
+            <strong>Feel it, too.</strong> A short vibration on keep and on reaching a target
+            (Android supports this on the web; iOS needs a native app or widget later).
+          </p>
+          <p>
+            <strong>Quiet by default.</strong> No sounds unless switched on, no streak alarms, no
+            exclamation marks. A day's last check-in gets a gentle frame tile, not fireworks.
+          </p>
+          <p>
+            <strong>Reduced motion respected.</strong> With it on, tiles appear in place and
+            controls jump to their value.
+          </p>
+        </div>
+        <div class="grid" style="margin-top: 26px">
+          <div class="card">
+            <span class="k">Animation library</span>
+            <h3>Motion (motion.dev)</h3>
+            <p>
+              The React successor to Framer Motion. Springs, drag with momentum and snapping, layout
+              animations for tiles moving between places, exit animations, and reduced-motion
+              support built in. One library covers every demo on this page.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">Gestures</span>
+            <h3>Motion's own drag and pan</h3>
+            <p>
+              Enough for dials, swipes and holds. Add a gesture library only if we need pinch or
+              multi-touch on the piece later.
+            </p>
+          </div>
+          <div class="card">
+            <span class="k">The piece</span>
+            <h3>WebGL, as planned</h3>
+            <p>
+              Motion drives the controls; the mosaic's tile laying and shimmer stay in the shader,
+              fed by tile states.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Beyond ===== -->
+    <section class="band" id="beyond">
+      <div class="in">
+        <div class="head"><h2>The fastest log is one you don't open the app for</h2></div>
+        <div class="grid">
+          <div class="card">
+            <h3>Notification actions</h3>
+            <p>
+              "Walk due today" with Kept and Not today buttons. Works for check, avoid and count
+              habits.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Home screen widget</h3>
+            <p>
+              Today's habits as tiles to tap, with a corner of the piece. Needs a native shell
+              later; worth it for retention.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Catch-up sheet</h3>
+            <p>
+              Open the app after a busy day and get yesterday's unlogged habits in one sheet: tap
+              what you did, the rest stay open.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Health data</h3>
+            <p>
+              Steps, sleep and workouts filled in from the phone's health app, so those habits log
+              themselves. Native only; plan the shapes so they can accept it.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Shortcuts and voice</h3>
+            <p>
+              "Log a glass of water" from Siri or Google Assistant via a shortcut that calls Convex.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Together</h3>
+            <p>
+              In a joint piece, a friend's kept day can mend your gap. The log moment shows whose
+              tiles just landed.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Build ===== -->
+    <section class="band alt" id="build">
+      <div class="in">
+        <div class="head">
+          <h2>Build four instruments for week 1, then grow</h2>
+          <p>
+            Each new instrument is a small component plus a rule on the server; the mosaic doesn't
+            change.
+          </p>
+        </div>
+        <div class="road">
+          <div>
+            <b>1</b
+            ><span
+              ><strong>Tap and hold</strong> for check habits, with the tiles-flying animation.
+              Proves the core loop.</span
+            >
+          </div>
+          <div>
+            <b>2</b
+            ><span
+              ><strong>Count</strong> with a stepper and fillable slots (water, sets). Shows
+              progress toward a target.</span
+            >
+          </div>
+          <div>
+            <b>3</b
+            ><span
+              ><strong>Amount dial</strong> for steps, pages, minutes, money. The most fun control
+              and reused by range.</span
+            >
+          </div>
+          <div>
+            <b>4</b
+            ><span
+              ><strong>Routine checklist</strong> for parts (morning and night). Common and
+              simple.</span
+            >
+          </div>
+          <div>
+            <b>5</b
+            ><span
+              ><strong>Swipe rows on Today</strong> as the default list, so any check habit logs in
+              one gesture.</span
+            >
+          </div>
+          <div>
+            <b>6</b
+            ><span>Then range, timer, weekly grid, avoid, scale and jar, in that order.</span>
+          </div>
+        </div>
+        <p class="muted" style="margin-top: 14px">
+          Every log is a Convex mutation with an optimistic update, so tiles fly the moment you tap
+          and roll back only if the server says no.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== Open ===== -->
+    <section class="band" id="open">
+      <div class="in">
+        <div class="head"><h2>Open questions</h2></div>
+        <div class="principles">
+          <p>
+            <strong>Weekly habits and gaps.</strong> "Gym 3 times a week" has no fixed due days.
+            Does a missed week leave three gaps on Sunday, or none until the week is lost?
+          </p>
+          <p>
+            <strong>Avoid habits and honesty.</strong> They're kept by default. Do we ask at the end
+            of the day, or trust silence? Asking is more honest; silence is calmer.
+          </p>
+          <p>
+            <strong>Over-achieving.</strong> 16,000 steps against 8,000: still one check-in's tiles,
+            or a tiny bonus such as a brighter shimmer? Extra tiles would break "every check-in is
+            worth the same".
+          </p>
+          <p>
+            <strong>Scale habits.</strong> A mood rating isn't kept or missed. Is it a habit at all,
+            or a note on the day that Insights can chart?
+          </p>
+          <p>
+            <strong>Editing the past.</strong> How far back can you log? A catch-up for yesterday
+            seems fair; a week ago starts to feel like rewriting the piece.
+          </p>
+          <p>
+            <strong>Units and locales.</strong> Steps, km or miles, £ or $, ml or glasses. Store
+            numbers in one unit and display in the user's.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      {
+        const $ = (s, el = document) => el.querySelector(s);
+        const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const buzz = (ms = 12) => {
+          try {
+            navigator.vibrate?.(ms);
+          } catch {}
+        };
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const fmt = (n) => Math.round(n).toLocaleString("en-GB");
+
+        /* ===== hero wall ===== */
+        const NAMES = [
+          "Tap",
+          "Hold",
+          "Count",
+          "Dial",
+          "Range",
+          "Timer",
+          "Routine",
+          "Week",
+          "Avoid",
+          "Scale",
+          "Swipe",
+          "Jar",
+        ];
+        const wall = $("#wall");
+        wall.innerHTML = NAMES.map((n) => `<i>${n}</i>`).join("");
+        let wi = 0;
+        if (!REDUCE)
+          setInterval(() => {
+            const t = wall.children[wi % 12];
+            t.classList.add("on");
+            if (wi % 5 === 4) t.classList.add("gold");
+            if (wi % 12 === 11)
+              setTimeout(
+                () => [...wall.children].forEach((x) => x.classList.remove("on", "gold")),
+                900,
+              );
+            wi++;
+          }, 700);
+        else [...wall.children].forEach((x) => x.classList.add("on"));
+
+        /* ===== demos ===== */
+        const D = [
+          {
+            id: "tap",
+            name: "Tap to keep",
+            use: "Read, meditate, take vitamins",
+            fit: ["check"],
+            p: "The simplest log. The tile flips and a burst of tiles flies into the piece. Tap again to undo.",
+          },
+          {
+            id: "hold",
+            name: "Press and hold",
+            use: "Workout, a run, a cold shower",
+            fit: ["check"],
+            p: "For habits that took effort. Holding fills a ring, so a stray tap never logs a workout you didn't do.",
+          },
+          {
+            id: "count",
+            name: "Fill the glasses",
+            use: "Water, sets, pages, cigarettes avoided",
+            fit: ["count"],
+            p: "Each tap fills one slot, with the target slot outlined. Tiles preview as you go and lay when you reach it.",
+          },
+          {
+            id: "dial",
+            name: "Flick dial",
+            use: "Steps, pages, minutes, money",
+            fit: ["amount"],
+            p: "Drag or flick the ruler; it coasts and settles. The needle is gold because the target is the goal you came back for.",
+          },
+          {
+            id: "range",
+            name: "Dial with a band",
+            use: "Sleep, calories, screen time",
+            fit: ["range"],
+            p: "The same dial with a band drawn on it. Kept means landing inside the band, not maxing out.",
+          },
+          {
+            id: "timer",
+            name: "Focus timer",
+            use: "Focus sessions, practice, reading time",
+            fit: ["timer"],
+            p: "Start a session and the ring fills. Each finished session fills a pip; enough pips keeps the habit. (Sped up here.)",
+          },
+          {
+            id: "parts",
+            name: "Routine checklist",
+            use: "Skincare, morning routine, tidy-up",
+            fit: ["parts"],
+            p: "A short list of parts, split by morning and night if needed. Every part ticked keeps it.",
+          },
+          {
+            id: "week",
+            name: "Week grid",
+            use: "Gym 3 times a week, call family twice",
+            fit: ["weekly"],
+            p: "For habits with no fixed days. Tap the days you did it; the bar fills toward the weekly goal.",
+          },
+          {
+            id: "avoid",
+            name: "Avoid, with honesty",
+            use: "No takeaways, no doom-scrolling",
+            fit: ["avoid"],
+            p: "Kept by default. If you slip, say so: the gap stays open, and keeping it tomorrow mends it.",
+          },
+          {
+            id: "scale",
+            name: "Slide a scale",
+            use: "Mood, energy, how a run felt",
+            fit: ["scale"],
+            p: "Drag across the bars to rate 1 to 5. Better as a note on the day than a habit; good for Insights.",
+          },
+          {
+            id: "swipe",
+            name: "Swipe the row",
+            use: "The Today list, any check habit",
+            fit: ["check"],
+            p: 'Swipe right to keep, left to mark "not today". The fastest way through a list of habits.',
+          },
+          {
+            id: "jar",
+            name: "Coin jar",
+            use: "Saving money, goals mode",
+            fit: ["amount"],
+            p: "Each tap drops a coin and the jar fills toward the day's amount. Natural for saving toward a goal piece.",
+          },
+        ];
+        const host = $("#demos");
+        host.innerHTML = D.map(
+          (d) => `<article class="demo" id="d-${d.id}">
+  <div class="stage"><button class="reset" type="button" aria-label="Reset ${d.name}">Reset</button><div class="box" style="display:grid;justify-items:center;gap:14px;width:100%"></div></div>
+  <div class="about"><div class="use">${d.use}</div><h3>${d.name}</h3><p>${d.p}</p><div class="fit">${d.fit.map((f) => `<span class="tag b">${f}</span>`).join("")}</div></div>
+</article>`,
+        ).join("");
+
+        /* a small piece of 36 tiles per demo; kept lays 12, previews glow */
+        const piece = (box) => {
+          const el = document.createElement("div");
+          el.className = "piece";
+          el.innerHTML = "<b></b>".repeat(36);
+          box.appendChild(el);
+          const t = [...el.children];
+          return {
+            el,
+            lay(on, mend) {
+              t.forEach((b, i) => {
+                b.classList.toggle("on", on && i < 12 && !mend);
+                b.classList.toggle("mend", on && i < 12 && !!mend);
+                b.classList.remove("pre");
+                b.style.transitionDelay = on && !REDUCE ? `${i * 28}ms` : "0ms";
+              });
+            },
+            preview(f) {
+              t.forEach((b, i) => {
+                if (!b.classList.contains("on")) b.classList.toggle("pre", i < Math.round(f * 12));
+              });
+            },
+          };
+        };
+        const burst = (from, to) => {
+          if (REDUCE) return;
+          const a = from.getBoundingClientRect(),
+            b = to.getBoundingClientRect(),
+            stage = from.closest(".stage"),
+            s = stage.getBoundingClientRect();
+          for (let i = 0; i < 12; i++) {
+            const sp = document.createElement("i");
+            sp.className = "spark";
+            sp.style.left = a.left - s.left + a.width / 2 - 5 + "px";
+            sp.style.top = a.top - s.top + a.height / 2 - 5 + "px";
+            sp.style.setProperty(
+              "--x",
+              b.left - a.left + (i % 12) * (b.width / 12) - a.width / 2 + "px",
+            );
+            sp.style.setProperty("--y", b.top - a.top - a.height / 2 + "px");
+            sp.style.setProperty("--r", Math.random() * 180 - 90 + "deg");
+            sp.style.animationDelay = i * 22 + "ms";
+            stage.appendChild(sp);
+            setTimeout(() => sp.remove(), 1100);
+          }
+        };
+        const setup = {};
+
+        /* 1 tap */
+        setup.tap = (box) => {
+          box.innerHTML =
+            '<button class="tapTile" type="button" aria-pressed="false">Read</button><div class="sub">Tap to keep</div>';
+          const b = $(".tapTile", box),
+            pc = piece(box),
+            sub = $(".sub", box);
+          b.onclick = () => {
+            const on = b.getAttribute("aria-pressed") !== "true";
+            b.setAttribute("aria-pressed", on);
+            b.classList.toggle("on", on);
+            sub.textContent = on ? "Kept · 12 tiles laid" : "Tap to keep";
+            if (on) {
+              burst(b, pc.el);
+              buzz();
+            }
+            pc.lay(on);
+          };
+        };
+
+        /* 2 hold */
+        setup.hold = (box) => {
+          box.innerHTML = `<button class="hold" type="button" aria-label="Press and hold to log a workout"><svg viewBox="0 0 150 150"><circle class="tr" cx="75" cy="75" r="70"/><circle class="fg" cx="75" cy="75" r="70"/></svg><span>Hold</span></button><div class="sub">Workout · press and hold</div>`;
+          const b = $(".hold", box),
+            fg = $(".fg", box),
+            sub = $(".sub", box),
+            pc = piece(box);
+          let t0 = 0,
+            raf = 0,
+            done = false;
+          const MS = 700;
+          const step = (now) => {
+            const p = clamp((now - t0) / MS, 0, 1);
+            fg.style.strokeDashoffset = 440 * (1 - p);
+            if (p >= 1) {
+              done = true;
+              b.classList.add("done");
+              $("span", b).textContent = "Kept";
+              sub.textContent = "Workout kept · 12 tiles laid";
+              burst(b, pc.el);
+              pc.lay(true);
+              buzz(25);
+              return;
+            }
+            raf = requestAnimationFrame(step);
+          };
+          const down = (e) => {
+            if (done) return;
+            e.preventDefault();
+            t0 = performance.now();
+            raf = requestAnimationFrame(step);
+            buzz(6);
+          };
+          const up = () => {
+            if (done) return;
+            cancelAnimationFrame(raf);
+            fg.style.transition = "stroke-dashoffset .3s";
+            fg.style.strokeDashoffset = 440;
+            setTimeout(() => (fg.style.transition = ""), 300);
+          };
+          b.addEventListener("pointerdown", down);
+          b.addEventListener("pointerup", up);
+          b.addEventListener("pointerleave", up);
+          b.addEventListener("pointercancel", up);
+          b.addEventListener("keydown", (e) => {
+            if ((e.key === " " || e.key === "Enter") && !e.repeat) down(e);
+          });
+          b.addEventListener("keyup", up);
+        };
+
+        /* 3 count */
+        setup.count = (box) => {
+          const T = 6,
+            N = 8;
+          box.innerHTML = `<div class="read">0 <span class="sub">of ${T} glasses</span></div><div class="glasses">${'<i class="glass"></i>'.repeat(N)}</div><div class="stepper"><button class="round ghost" type="button" aria-label="One fewer">−</button><button class="round" type="button" aria-label="One more glass">+</button></div>`;
+          const g = [...box.querySelectorAll(".glass")],
+            read = $(".read", box),
+            pc = piece(box);
+          g[T - 1].classList.add("target");
+          let n = 0;
+          const set = (v) => {
+            const was = n;
+            n = clamp(v, 0, N);
+            g.forEach((x, i) => x.classList.toggle("full", i < n));
+            read.innerHTML = `${n} <span class="sub">of ${T} glasses${n >= T ? " · kept" : ""}</span>`;
+            pc.preview(Math.min(1, n / T));
+            if (n >= T && was < T) {
+              burst(read, pc.el);
+              pc.lay(true);
+              buzz(20);
+            } else if (n < T && was >= T) pc.lay(false);
+            if (n > was) buzz(8);
+          };
+          const [minus, plus] = box.querySelectorAll(".round");
+          plus.onclick = () => set(n + 1);
+          minus.onclick = () => set(n - 1);
+        };
+
+        /* 4 + 5 tape dial */
+        function tape(box, o) {
+          const el = document.createElement("div");
+          el.className = "tape";
+          el.tabIndex = 0;
+          el.setAttribute("role", "slider");
+          el.setAttribute("aria-label", o.label);
+          el.setAttribute("aria-valuemin", o.min);
+          el.setAttribute("aria-valuemax", o.max);
+          const strip = document.createElement("div");
+          strip.className = "strip";
+          const n = (o.max - o.min) / o.step;
+          strip.style.width = n * o.px + "px";
+          let h = "";
+          if (o.band)
+            h += `<i class="bandz" style="left:${((o.band[0] - o.min) / o.step) * o.px}px;width:${((o.band[1] - o.band[0]) / o.step) * o.px}px"></i>`;
+          if (o.target != null)
+            h += `<i class="tgt" style="left:${((o.target - o.min) / o.step) * o.px}px"></i>`;
+          for (let i = 0; i <= n; i++) {
+            const v = o.min + i * o.step,
+              maj = i % o.major === 0;
+            h += `<i class="tick ${maj ? "maj" : "min"}" style="left:${i * o.px}px"></i>`;
+            if (maj) h += `<span class="tl" style="left:${i * o.px}px">${o.tl(v)}</span>`;
+          }
+          strip.innerHTML = h;
+          const needle = document.createElement("i");
+          needle.className = "needle";
+          el.append(strip, needle);
+          box.appendChild(el);
+          let value = o.value,
+            vel = 0,
+            d = null,
+            raf = 0;
+          const render = () => {
+            strip.style.transform = `translateX(${el.clientWidth / 2 - ((value - o.min) / o.step) * o.px}px)`;
+            el.setAttribute("aria-valuenow", Math.round(value));
+          };
+          const emit = (fin) => o.onChange(Math.round(value / o.round) * o.round, fin);
+          el.addEventListener("pointerdown", (e) => {
+            cancelAnimationFrame(raf);
+            d = {
+              x: e.clientX,
+              y: e.clientY,
+              v: value,
+              lx: e.clientX,
+              lt: performance.now(),
+              on: false,
+              id: e.pointerId,
+            };
+            vel = 0;
+          });
+          el.addEventListener("pointermove", (e) => {
+            if (!d || d.id !== e.pointerId) return;
+            const dx = e.clientX - d.x;
+            if (!d.on && Math.abs(dx) > 4 && Math.abs(dx) > Math.abs(e.clientY - d.y)) {
+              d.on = true;
+              el.setPointerCapture(e.pointerId);
+            }
+            if (!d.on) return;
+            value = clamp(d.v - (dx / o.px) * o.step, o.min, o.max);
+            const now = performance.now();
+            vel =
+              vel * 0.5 +
+              (((-(e.clientX - d.lx) / o.px) * o.step) / (Math.max(8, now - d.lt) / 1000)) * 0.5;
+            d.lx = e.clientX;
+            d.lt = now;
+            render();
+            emit(false);
+          });
+          const up = (e) => {
+            if (!d || d.id !== e.pointerId) return;
+            const was = d.on,
+              stale = performance.now() - d.lt > 90;
+            d = null;
+            if (!was) return;
+            if (stale || REDUCE) {
+              emit(true);
+              return;
+            }
+            let last = performance.now();
+            const coast = (now) => {
+              const dt = (now - last) / 1000;
+              last = now;
+              value = clamp(value + vel * dt, o.min, o.max);
+              vel *= Math.exp(-dt * 4.5);
+              render();
+              const stop = Math.abs(vel) < o.step * 2;
+              emit(stop);
+              if (!stop) raf = requestAnimationFrame(coast);
+            };
+            raf = requestAnimationFrame(coast);
+          };
+          el.addEventListener("pointerup", up);
+          el.addEventListener("pointercancel", up);
+          el.addEventListener("keydown", (e) => {
+            const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+            if (!k) return;
+            e.preventDefault();
+            value = clamp(value + k * o.step, o.min, o.max);
+            render();
+            emit(true);
+          });
+          new ResizeObserver(render).observe(el);
+          render();
+          emit(true);
+        }
+        setup.dial = (box) => {
+          box.innerHTML = '<div class="read">0</div><div class="sub">steps · target 8,000</div>';
+          const read = $(".read", box),
+            sub = $(".sub", box),
+            host2 = document.createElement("div");
+          host2.style.width = "100%";
+          box.appendChild(host2);
+          const pc = piece(box);
+          let kept = false;
+          tape(host2, {
+            label: "Steps dial, drag or flick to set",
+            min: 0,
+            max: 20000,
+            step: 250,
+            px: 9,
+            major: 8,
+            value: 3250,
+            target: 8000,
+            round: 50,
+            tl: (v) => v / 1000 + "k",
+            onChange: (v, fin) => {
+              read.textContent = fmt(v);
+              sub.textContent =
+                v >= 8000
+                  ? `steps · kept, ${fmt(v - 8000)} over`
+                  : `steps · ${fmt(8000 - v)} to go`;
+              pc.preview(Math.min(1, v / 8000));
+              if (fin && v >= 8000 && !kept) {
+                kept = true;
+                burst(read, pc.el);
+                pc.lay(true);
+                buzz(20);
+              } else if (fin && v < 8000 && kept) {
+                kept = false;
+                pc.lay(false);
+              }
+            },
+          });
+        };
+        setup.range = (box) => {
+          box.innerHTML =
+            '<div class="read">0h</div><div class="sub">sleep · band 7 to 9 hours</div>';
+          const read = $(".read", box),
+            sub = $(".sub", box),
+            host2 = document.createElement("div");
+          host2.style.width = "100%";
+          box.appendChild(host2);
+          const pc = piece(box);
+          let kept = false;
+          tape(host2, {
+            label: "Sleep dial, drag or flick to set hours",
+            min: 3,
+            max: 12,
+            step: 0.25,
+            px: 13,
+            major: 4,
+            value: 5.5,
+            band: [7, 9],
+            round: 0.25,
+            tl: (v) => v + "h",
+            onChange: (v, fin) => {
+              const h = Math.floor(v),
+                m = Math.round((v - h) * 60);
+              read.textContent = `${h}h${m ? " " + m + "m" : ""}`;
+              const inside = v >= 7 && v <= 9;
+              sub.textContent = inside
+                ? "sleep · in the band, kept"
+                : v < 7
+                  ? `sleep · ${((7 - v) * 60) | 0} min short`
+                  : "sleep · over the band";
+              if (fin && inside && !kept) {
+                kept = true;
+                burst(read, pc.el);
+                pc.lay(true);
+                buzz(20);
+              } else if (fin && !inside && kept) {
+                kept = false;
+                pc.lay(false);
+              }
+            },
+          });
+        };
+
+        /* 6 timer */
+        setup.timer = (box) => {
+          box.innerHTML = `<div class="timer"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="66" stroke="#ffffff2b"/><circle class="fg" cx="75" cy="75" r="66" stroke="#f7efe2" stroke-dasharray="415" stroke-dashoffset="415"/></svg><div style="display:grid;justify-items:center"><div class="read">25:00</div><div class="sub">focus</div></div></div><button class="pill" type="button">Start session</button><div class="pips"><i></i><i></i></div>`;
+          const fg = $(".fg", box),
+            read = $(".read", box),
+            btn = $(".pill", box),
+            pips = [...box.querySelectorAll(".pips i")],
+            pc = piece(box);
+          let run = 0,
+            done = 0,
+            t0 = 0;
+          const LEN = 6000; // a 25-minute session, shown in 6 seconds
+          const tick = (now) => {
+            const p = clamp((now - t0) / LEN, 0, 1),
+              left = 25 * 60 * (1 - p);
+            read.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(Math.floor(left % 60)).padStart(2, "0")}`;
+            fg.style.strokeDashoffset = 415 * (1 - p);
+            if (p < 1) {
+              run = requestAnimationFrame(tick);
+              return;
+            }
+            run = 0;
+            pips[done]?.classList.add("on");
+            done++;
+            buzz(20);
+            btn.textContent = done >= 2 ? "Kept for today" : "Start next session";
+            btn.disabled = done >= 2;
+            if (done >= 2) {
+              burst(btn, pc.el);
+              pc.lay(true);
+            }
+            setTimeout(() => {
+              fg.style.strokeDashoffset = 415;
+              read.textContent = "25:00";
+            }, 600);
+          };
+          btn.onclick = () => {
+            if (run || done >= 2) return;
+            t0 = performance.now();
+            btn.textContent = "Focusing";
+            run = requestAnimationFrame(tick);
+          };
+        };
+
+        /* 7 parts */
+        setup.parts = (box) => {
+          const P = {
+            Morning: ["Cleanser", "Vitamin C", "Sunscreen"],
+            Night: ["Cleanser", "Retinol", "Moisturiser"],
+          };
+          const state = { Morning: new Set(), Night: new Set() };
+          box.innerHTML = `<div class="seg" role="group" aria-label="Part of day"><button type="button" aria-pressed="true">Morning</button><button type="button" aria-pressed="false">Night</button></div><div class="parts"></div><div class="sub"></div>`;
+          const list = $(".parts", box),
+            sub = $(".sub", box),
+            seg = [...box.querySelectorAll(".seg button")],
+            pc = piece(box);
+          let cur = "Morning",
+            kept = false;
+          const draw = () => {
+            list.innerHTML = P[cur]
+              .map(
+                (p) =>
+                  `<button class="part${state[cur].has(p) ? " on" : ""}" type="button" aria-pressed="${state[cur].has(p)}"><span class="bx"></span>${p}</button>`,
+              )
+              .join("");
+            const total = 6,
+              n = state.Morning.size + state.Night.size;
+            sub.textContent =
+              n === total ? "Routine kept · morning and night" : `${n} of ${total} done today`;
+            pc.preview(n / total);
+            if (n === total && !kept) {
+              kept = true;
+              burst(list, pc.el);
+              pc.lay(true);
+              buzz(20);
+            } else if (n < total && kept) {
+              kept = false;
+              pc.lay(false);
+            }
+          };
+          list.onclick = (e) => {
+            const b = e.target.closest(".part");
+            if (!b) return;
+            const p = b.textContent;
+            state[cur].has(p) ? state[cur].delete(p) : state[cur].add(p);
+            buzz(8);
+            draw();
+          };
+          seg.forEach(
+            (s) =>
+              (s.onclick = () => {
+                cur = s.textContent;
+                seg.forEach((x) => x.setAttribute("aria-pressed", x === s));
+                draw();
+              }),
+          );
+          draw();
+        };
+
+        /* 8 week grid */
+        setup.week = (box) => {
+          const days = ["M", "T", "W", "T", "F", "S", "S"],
+            GOAL = 3,
+            TODAY = 4;
+          box.innerHTML = `<div class="read">Gym</div><div class="week">${days.map((d, i) => `<button class="day${i === TODAY ? " today" : ""}${i > TODAY ? " rest" : ""}" type="button" aria-pressed="false" ${i > TODAY ? "disabled" : ""}>${d}</button>`).join("")}</div><div class="goal">${"<i></i>".repeat(GOAL)}</div><div class="sub">0 of 3 this week</div>`;
+          const ds = [...box.querySelectorAll(".day")],
+            gs = [...box.querySelectorAll(".goal i")],
+            sub = $(".sub", box),
+            pc = piece(box);
+          let kept = false;
+          const on = new Set([0, 2]);
+          const draw = () => {
+            ds.forEach((d, i) => {
+              d.classList.toggle("on", on.has(i));
+              d.setAttribute("aria-pressed", on.has(i));
+            });
+            gs.forEach((g, i) => g.classList.toggle("on", i < on.size));
+            sub.textContent =
+              on.size >= GOAL
+                ? "Week kept · 3 of 3"
+                : `${on.size} of ${GOAL} this week · Friday today`;
+            pc.preview(Math.min(1, on.size / GOAL));
+            if (on.size >= GOAL && !kept) {
+              kept = true;
+              burst($(".week", box), pc.el);
+              pc.lay(true);
+              buzz(20);
+            } else if (on.size < GOAL && kept) {
+              kept = false;
+              pc.lay(false);
+            }
+          };
+          ds.forEach(
+            (d, i) =>
+              (d.onclick = () => {
+                on.has(i) ? on.delete(i) : on.add(i);
+                buzz(8);
+                draw();
+              }),
+          );
+          draw();
+        };
+
+        /* 9 avoid */
+        setup.avoid = (box) => {
+          box.innerHTML = `<div class="avoid"><div class="shield">No takeaways</div><div class="sub">Kept so far today</div><button class="pill ghost" type="button">I slipped</button></div>`;
+          const sh = $(".shield", box),
+            sub = $(".sub", box),
+            btn = $(".pill", box),
+            pc = piece(box);
+          let slipped = false,
+            mended = false;
+          pc.preview(1);
+          btn.onclick = () => {
+            if (!slipped) {
+              slipped = true;
+              sh.classList.add("slip");
+              sub.textContent = "Slipped today. The gap stays open.";
+              btn.textContent = "Kept it the next day";
+              pc.lay(false);
+              pc.preview(0);
+              buzz(10);
+              return;
+            }
+            if (!mended) {
+              mended = true;
+              sh.classList.remove("slip");
+              sub.textContent = "Back on it: the gap is mended in gold";
+              btn.textContent = "Mended";
+              btn.disabled = true;
+              burst(sh, pc.el);
+              pc.lay(true, true);
+              buzz(30);
+            }
+          };
+        };
+
+        /* 10 scale */
+        setup.scale = (box) => {
+          const L = ["Drained", "Low", "Okay", "Good", "Bright"];
+          box.innerHTML = `<div class="read">Energy</div><div class="scale" role="slider" tabindex="0" aria-label="Energy, 1 to 5" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3">${"<i></i>".repeat(5)}</div><div class="sub">Okay</div>`;
+          const sc = $(".scale", box),
+            bars = [...sc.children],
+            sub = $(".sub", box);
+          let v = 3;
+          const set = (n) => {
+            if (n === v) return;
+            v = n;
+            draw();
+            buzz(6);
+          };
+          const draw = () => {
+            bars.forEach((b, i) => {
+              b.style.height = (30 + i * 18) * (i < v ? 1.15 : 0.8) + "px";
+              b.classList.toggle("on", i < v);
+            });
+            sub.textContent = L[v - 1];
+            sc.setAttribute("aria-valuenow", v);
+          };
+          const pick = (e) => {
+            const r = sc.getBoundingClientRect();
+            set(clamp(Math.ceil(((e.clientX - r.left) / r.width) * 5), 1, 5));
+          };
+          let dn = false;
+          sc.addEventListener("pointerdown", (e) => {
+            dn = true;
+            sc.setPointerCapture(e.pointerId);
+            pick(e);
+          });
+          sc.addEventListener("pointermove", (e) => dn && pick(e));
+          sc.addEventListener("pointerup", () => (dn = false));
+          sc.addEventListener("keydown", (e) => {
+            const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+            if (k) {
+              e.preventDefault();
+              set(clamp(v + k, 1, 5));
+            }
+          });
+          draw();
+        };
+
+        /* 11 swipe */
+        setup.swipe = (box) => {
+          const H = [
+            ["Stretch", "62 tiles waiting"],
+            ["Journal", "62 tiles waiting"],
+            ["Walk", "mends Thursday's gap"],
+          ];
+          box.innerHTML = `<div class="rowwrap">${H.map(([n, s]) => `<div class="row"><div class="under"><span class="l">Kept</span><span>Not today</span></div><div class="face" tabindex="0" role="button" aria-label="${n}: swipe right to keep, left for not today">${n}<em>${s}</em></div></div>`).join("")}</div><div class="sub">Swipe right to keep</div>`;
+          const pc = piece(box);
+          let keptN = 0;
+          box.querySelectorAll(".row").forEach((row) => {
+            const face = $(".face", row),
+              under = $(".under", row);
+            let d = null;
+            const settle = (x) => {
+              face.style.transition = "transform .45s cubic-bezier(.2,.9,.3,1.2)";
+              face.style.transform = `translateX(${x}px)`;
+            };
+            const keep = () => {
+              row.classList.add("kept");
+              $("em", face).textContent = "Kept · 12 tiles";
+              keptN++;
+              burst(face, pc.el);
+              buzz(20);
+              pc.preview(keptN / 3);
+              if (keptN === 3) pc.lay(true);
+            };
+            face.addEventListener("pointerdown", (e) => {
+              d = { x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
+              face.style.transition = "none";
+            });
+            face.addEventListener("pointermove", (e) => {
+              if (!d || d.id !== e.pointerId) return;
+              const dx = e.clientX - d.x;
+              if (!d.on && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - d.y)) {
+                d.on = true;
+                face.setPointerCapture(e.pointerId);
+              }
+              if (!d.on) return;
+              under.style.background = dx > 0 ? "var(--oat)" : "#ffffff22";
+              face.style.transform = `translateX(${dx * (Math.abs(dx) > 120 ? 0.6 : 1)}px)`;
+            });
+            const up = (e) => {
+              if (!d || d.id !== e.pointerId) return;
+              const dx = e.clientX - d.x,
+                was = d.on;
+              d = null;
+              if (!was) return;
+              if (dx > 90 && !row.classList.contains("kept")) keep();
+              else if (dx < -90) $("em", face).textContent = "Not today";
+              settle(0);
+            };
+            face.addEventListener("pointerup", up);
+            face.addEventListener("pointercancel", up);
+            face.addEventListener("keydown", (e) => {
+              if ((e.key === "Enter" || e.key === " ") && !row.classList.contains("kept")) {
+                e.preventDefault();
+                keep();
+              }
+            });
+          });
+        };
+
+        /* 12 jar */
+        setup.jar = (box) => {
+          const T = 10;
+          box.innerHTML = `<div class="read">£0 <span class="sub">of £${T} today</span></div><div class="jar"><div class="fill" style="height:0"></div></div><div class="stepper"><button class="pill" type="button">Add £2</button></div>`;
+          const jar = $(".jar", box),
+            fill = $(".fill", box),
+            read = $(".read", box),
+            btn = $(".pill", box),
+            pc = piece(box);
+          let n = 0;
+          btn.onclick = () => {
+            if (n >= T) return;
+            const c = document.createElement("i");
+            c.className = "coin";
+            jar.appendChild(c);
+            setTimeout(() => c.remove(), 650);
+            n += 2;
+            buzz(10);
+            setTimeout(
+              () => {
+                fill.style.height = (n / T) * 85 + "%";
+                read.innerHTML = `£${n} <span class="sub">of £${T} today${n >= T ? " · kept" : ""}</span>`;
+                pc.preview(n / T);
+                if (n >= T) {
+                  burst(jar, pc.el);
+                  pc.lay(true);
+                  btn.disabled = true;
+                  btn.textContent = "Saved for today";
+                }
+              },
+              REDUCE ? 0 : 450,
+            );
+          };
+        };
+
+        /* mount and reset */
+        D.forEach((d) => {
+          const art = $("#d-" + d.id),
+            box = $(".box", art);
+          const mount = () => {
+            box.innerHTML = "";
+            setup[d.id](box);
+          };
+          $(".reset", art).onclick = mount;
+          mount();
+        });
+      }
+    </script>
+  </body>
+</html>
