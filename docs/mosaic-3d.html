@@ -271,6 +271,42 @@
         color: #7c83b5;
         pointer-events: none;
       }
+      .view-btn {
+        position: fixed;
+        right: 28px;
+        bottom: max(26px, env(safe-area-inset-bottom));
+        padding: 9px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #dfe2f7;
+        background: rgb(20 22 48 / 0.82);
+        border: 1px solid rgb(255 255 255 / 0.08);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      .loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #aab0d6;
+        font:
+          400 20px "Young Serif",
+          Georgia,
+          serif;
+      }
+      .viewing .card,
+      .viewing .head p,
+      .viewing .hint,
+      .viewing.stack .head {
+        display: none;
+      }
+      .stack .view-btn {
+        top: max(18px, env(safe-area-inset-top));
+        bottom: auto;
+        right: 14px;
+      }
       .fallback {
         position: fixed;
         inset: 0;
@@ -397,7 +433,9 @@
       </div>
       <p class="note">Tap a day to swap done and missed. Tap a later day to move today there.</p>
     </div>
-    <div class="hint">Drag to tilt · double-tap to straighten</div>
+    <div class="hint">Drag to tilt · scroll to zoom · double-tap to reset</div>
+    <button class="view-btn" id="view">Full view</button>
+    <div class="loading" id="loading">Cutting the tiles</div>
     <div class="fallback" id="fallback">
       This prototype needs WebGL, which this browser has turned off.
     </div>
@@ -405,6 +443,8 @@
     <script type="module">
       import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
       import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js";
+      // Let the loading line paint before the cutting starts.
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
       /* ===== Helpers ===== */
       const W = 1000,
@@ -977,9 +1017,37 @@
       fill([rect(25, 25, W - 50, H - 50), rect(50, 50, W - 100, H - 100)], frameIn);
 
       /* ===== Cutting the tiles ===== */
-      // Real mosaics lay tiles in rows that follow the outline of each shape (andamento).
-      // So: measure how far every pixel is from the edge of its own region, lay rows at
-      // half a tile, one and a half tiles, and so on in, each tile turned to face the edge.
+      // How big each part's tiles are, in pixels across. Fine detail gets small tiles.
+      const SIZE = {
+        sky: 15,
+        moon: 8,
+        stars: 6,
+        "shooting star": 5.5,
+        "far hills": 13,
+        pines: 7,
+        smoke: 8,
+        snow: 13,
+        chimney: 7,
+        cabin: 8,
+        roof: 7,
+        door: 6,
+        path: 9,
+        trunk: 8,
+        "snow on the boughs": 5.5,
+        tree: 10,
+        lights: 6,
+        windows: 6,
+        star: 6,
+        baubles: 5.5,
+        ribbon: 5.5,
+        gift: 8,
+        lid: 7,
+      };
+      for (const r of regs) if (SIZE[r.name]) r.size = SIZE[r.name];
+      const isFrame = (r) => regs[r].slot === "frame";
+      const built = performance.now();
+
+      // Distance from every pixel to the nearest edge of its own region (exact, Felzenszwalb and Huttenlocher).
       const D = new Float32Array(W * H);
       {
         const INF = 1e10,
@@ -993,14 +1061,14 @@
           for (let x = 0; x < W; x++) {
             const p = y * W + x,
               l = lab[p];
-            const edge =
+            g[p] =
               (x > 0 && lab[p - 1] !== l) ||
               (x < W - 1 && lab[p + 1] !== l) ||
               (y > 0 && lab[p - W] !== l) ||
-              (y < H - 1 && lab[p + W] !== l);
-            g[p] = edge ? 0 : INF;
+              (y < H - 1 && lab[p + W] !== l)
+                ? 0
+                : INF;
           }
-        // Exact squared distance along one line (Felzenszwalb and Huttenlocher).
         const line = (len) => {
           let k = 0;
           v[0] = 0;
@@ -1034,75 +1102,280 @@
           for (let x = 0; x < W; x++) D[y * W + x] = Math.sqrt(d[x]) + 0.5;
         }
       }
+      const Dat = (x, y) =>
+        D[Math.min(H - 1, Math.max(0, y | 0)) * W + Math.min(W - 1, Math.max(0, x | 0))];
+      const inR = (x, y, r, m) => {
+        if (x < 0 || y < 0 || x >= W || y >= H) return false;
+        const p = (y | 0) * W + (x | 0);
+        return lab[p] === r && D[p] >= m;
+      };
+
+      // Seeds: two rows hugging every outline, the way a mosaicist starts, then the middles filled.
+      const GC = 8,
+        gw = Math.ceil(W / GC),
+        gh = Math.ceil(H / GC);
+      let SX = [],
+        SY = [],
+        SR = [],
+        SK = [],
+        bucket = Array.from({ length: gw * gh }, () => []);
+      const cellOf = (x, y) => Math.min(gh - 1, (y / GC) | 0) * gw + Math.min(gw - 1, (x / GC) | 0);
+      const rebucket = () => {
+        bucket = Array.from({ length: gw * gh }, () => []);
+        SX.forEach((x, s) => bucket[cellOf(x, SY[s])].push(s));
+      };
+      const around = (x, y, rad, fn) => {
+        const c = Math.ceil(rad / GC),
+          gx = (x / GC) | 0,
+          gy = (y / GC) | 0;
+        for (let j = Math.max(0, gy - c); j <= Math.min(gh - 1, gy + c); j++)
+          for (let i = Math.max(0, gx - c); i <= Math.min(gw - 1, gx + c); i++)
+            for (const s of bucket[j * gw + i]) fn(s);
+      };
+      const free = (x, y, r, min) => {
+        let ok = true;
+        around(x, y, min, (s) => {
+          if (ok && SR[s] === r && (SX[s] - x) ** 2 + (SY[s] - y) ** 2 < min * min) ok = false;
+        });
+        return ok;
+      };
+      const seed = (x, y, r, k) => {
+        bucket[cellOf(x, y)].push(SX.length);
+        SX.push(x);
+        SY.push(y);
+        SR.push(r);
+        SK.push(k);
+      };
+      {
+        const RS = rng(77);
+        for (let k = 0; k < 2; k++) {
+          const cand = [];
+          for (let p = 0; p < W * H; p++) {
+            const r = lab[p];
+            if (!isFrame(r) && Math.abs(D[p] - (k + 0.5) * regs[r].size) < 0.5) cand.push(p);
+          }
+          for (let i = cand.length - 1; i > 0; i--) {
+            const j = (RS() * (i + 1)) | 0;
+            [cand[i], cand[j]] = [cand[j], cand[i]];
+          }
+          for (const p of cand) {
+            const r = lab[p],
+              x = (p % W) + 0.5,
+              y = ((p / W) | 0) + 0.5;
+            if (free(x, y, r, regs[r].size * 0.92)) seed(x, y, r, k);
+          }
+        }
+        for (let i = 0; i < 300000; i++) {
+          const p = (RS() * W * H) | 0,
+            r = lab[p];
+          if (isFrame(r) || D[p] < 1.5) continue;
+          const x = (p % W) + RS(),
+            y = ((p / W) | 0) + RS();
+          if (free(x, y, r, regs[r].size * 0.92)) seed(x, y, r, 2);
+        }
+      }
+
+      // A tile is the patch of its region closer to its seed than to any other seed there,
+      // pulled back from the region's edge by half the grout. Cut as a polygon.
+      function clip(P, f) {
+        const out = [];
+        for (let i = 0; i < P.length; i++) {
+          const a = P[i],
+            b = P[(i + 1) % P.length],
+            fa = f(a[0], a[1]),
+            fb = f(b[0], b[1]);
+          if (fa <= 0) out.push(a);
+          if (fa <= 0 !== fb <= 0) {
+            const t = fa / (fa - fb);
+            out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+          }
+        }
+        return out;
+      }
+      function cell(s, g) {
+        const x = SX[s],
+          y = SY[s],
+          r = SR[s],
+          sz = regs[r].size,
+          R0 = sz * 2.5;
+        let P = [
+          [x - R0, y - R0],
+          [x + R0, y - R0],
+          [x + R0, y + R0],
+          [x - R0, y + R0],
+        ];
+        around(x, y, sz * 5, (n) => {
+          if (n === s || SR[n] !== r || P.length < 3) return;
+          const dx = SX[n] - x,
+            dy = SY[n] - y,
+            d = Math.hypot(dx, dy);
+          if (d > sz * 5 || d < 1e-4) return;
+          const ux = dx / d,
+            uy = dy / d,
+            lim = d / 2 - g / 2;
+          P = clip(P, (px, py) => (px - x) * ux + (py - y) * uy - lim);
+        });
+        if (P.length < 3) return null;
+        const pts = [],
+          step = Math.max(1.2, sz / 4.5),
+          m = g / 2 + 0.3;
+        for (let i = 0; i < P.length; i++) {
+          const a = P[i],
+            b = P[(i + 1) % P.length],
+            n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+          for (let j = 0; j < n; j++) {
+            let px = a[0] + ((b[0] - a[0]) * j) / n,
+              py = a[1] + ((b[1] - a[1]) * j) / n;
+            if (!inR(px, py, r, m)) {
+              let lo = 0,
+                hi = 1;
+              for (let it = 0; it < 7; it++) {
+                const t = (lo + hi) / 2;
+                if (inR(x + (px - x) * t, y + (py - y) * t, r, m)) lo = t;
+                else hi = t;
+              }
+              px = x + (px - x) * lo;
+              py = y + (py - y) * lo;
+            }
+            pts.push([px, py]);
+          }
+        }
+        // Merge points that landed on top of each other, then drop points on a straight run,
+        // one at a time so a corner is always judged against its real neighbours.
+        const out = [];
+        for (const p of pts) {
+          const q = out[out.length - 1];
+          if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.35) out.push(p);
+        }
+        if (
+          out.length > 2 &&
+          Math.hypot(out[0][0] - out.at(-1)[0], out[0][1] - out.at(-1)[1]) <= 0.35
+        )
+          out.pop();
+        const dev = (c, a, b) => {
+          const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          return l < 1e-6
+            ? 0
+            : Math.abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / l;
+        };
+        for (let i = 0; i < out.length && out.length > 3; i++) {
+          if (
+            dev(out[i], out[(i - 1 + out.length) % out.length], out[(i + 1) % out.length]) < 0.2
+          ) {
+            out.splice(i, 1);
+            i = Math.max(-1, i - 2);
+          }
+        }
+        return out.length >= 3 ? out : null;
+      }
+      function centroid(P) {
+        let A = 0,
+          cx = 0,
+          cy = 0;
+        for (let i = 0; i < P.length; i++) {
+          const [x0, y0] = P[i],
+            [x1, y1] = P[(i + 1) % P.length],
+            c = x0 * y1 - x1 * y0;
+          A += c;
+          cx += (x0 + x1) * c;
+          cy += (y0 + y1) * c;
+        }
+        return Math.abs(A) > 1e-6 ? [cx / (3 * A), cy / (3 * A), Math.abs(A) / 2] : null;
+      }
+      // Even the tiles out: move each seed to the middle of its tile, three times (Lloyd's method).
+      // Outline rows are nudged back onto their contour, so they keep following the shape.
+      for (let it = 0; it < 3; it++) {
+        const nx = SX.slice(),
+          ny = SY.slice();
+        for (let s = 0; s < SX.length; s++) {
+          const P = cell(s, 0),
+            c = P && centroid(P);
+          if (!c) continue;
+          let [x, y] = c;
+          if (SK[s] < 2) {
+            const t = (SK[s] + 0.5) * regs[SR[s]].size;
+            for (let k = 0; k < 3; k++) {
+              const gx = (Dat(x + 1.5, y) - Dat(x - 1.5, y)) / 3,
+                gy = (Dat(x, y + 1.5) - Dat(x, y - 1.5)) / 3,
+                g2 = gx * gx + gy * gy;
+              if (g2 < 0.05) break;
+              const e = Math.max(-3, Math.min(3, t - Dat(x, y)));
+              x += ((e * gx) / g2) * 0.8;
+              y += ((e * gy) / g2) * 0.8;
+            }
+          }
+          if (inR(x, y, SR[s], 1.2)) {
+            nx[s] = x;
+            ny[s] = y;
+          }
+        }
+        SX = nx;
+        SY = ny;
+        rebucket();
+      }
 
       const tiles = [];
-      // The frame is a plain grid of square tiles, as frames usually are.
-      for (let y = 0; y < H; y += 25)
-        for (let x = 0; x < W; x += 25) {
-          const id = lab[(y + 12) * W + x + 12];
-          if (regs[id].slot === "frame")
-            tiles.push({ x: x + 12.5, y: y + 12.5, s: 25, side: 22.5, rot: 0, id, frame: true });
-        }
+      // The frame: four rows of small square tiles, ink outside and cornflower in.
       {
-        const CELL = 16,
-          grid = new Map(),
-          J = rng(9),
-          cand = [];
-        const near = (r, x, y) => {
-          let best = Infinity;
-          const cx = Math.floor(x / CELL),
-            cy = Math.floor(y / CELL);
-          for (let j = -1; j <= 1; j++)
-            for (let i = -1; i <= 1; i++) {
-              const b = grid.get(r * 1e6 + (cy + j) * 1000 + cx + i);
-              if (b) for (const t of b) best = Math.min(best, Math.hypot(t.x - x, t.y - y));
-            }
-          return best;
-        };
-        const lay = (c, side) => {
-          if (side < 2.6) return;
-          const p = c.y * W + c.x,
-            gx = D[p + 2] - D[p - 2],
-            gy = D[p + 2 * W] - D[p - 2 * W];
-          const t = {
-            x: c.x,
-            y: c.y,
-            s: c.s,
-            side,
-            rot: gx || gy ? Math.atan2(gy, gx) : 0,
-            id: c.r,
-          };
-          tiles.push(t);
-          const k = c.r * 1e6 + Math.floor(c.y / CELL) * 1000 + Math.floor(c.x / CELL);
-          (grid.get(k) || grid.set(k, []).get(k)).push(t);
-        };
-        for (let y = 3; y < H - 3; y += 2)
-          for (let x = 3; x < W - 3; x += 2) {
-            const r = lab[y * W + x],
-              reg = regs[r];
-            if (reg.slot === "frame") continue;
-            const s = reg.size,
-              dd = D[y * W + x],
-              ph = (dd - s / 2) / s;
-            cand.push({ x, y, r, s, dd, off: Math.abs(ph - Math.round(ph)) * s, j: J() });
-          }
-        const fit = (c, room) => Math.min(c.s * 0.88, 2 * c.dd - 1.6, room);
-        // Rows first: candidates sitting closest to a row's centre line win.
-        const rows = cand
-          .filter((c) => c.off < c.s * 0.2)
-          .sort((a, b) => a.off + a.j * 0.6 - (b.off + b.j * 0.6));
-        for (const c of rows) if (near(c.r, c.x, c.y) >= c.s * 0.98) lay(c, fit(c, Infinity));
-        // Then fill what the rows left, the way a mosaicist trims pieces for the odd corners.
-        cand.sort((a, b) => a.j - b.j);
-        for (const [gap, k] of [
-          [0.85, 0.8],
-          [0.7, 0.74],
-        ])
-          for (const c of cand) {
-            const m = near(c.r, c.x, c.y);
-            if (m >= c.s * gap) lay(c, fit(c, m * k));
+        const RF = rng(5);
+        for (let y = 0; y < H; y += 12.5)
+          for (let x = 0; x < W; x += 12.5) {
+            const id = lab[((y + 6) | 0) * W + ((x + 6) | 0)];
+            if (!isFrame(id)) continue;
+            const j = () => (RF() - 0.5) * 0.8,
+              g = 0.8;
+            tiles.push({
+              x: x + 6.25,
+              y: y + 6.25,
+              s: 12.5,
+              id,
+              frame: true,
+              g: 1.6,
+              poly: [
+                [x + g + j(), y + g + j()],
+                [x + 12.5 - g + j(), y + g + j()],
+                [x + 12.5 - g + j(), y + 12.5 - g + j()],
+                [x + g + j(), y + 12.5 - g + j()],
+              ].reverse(),
+            });
           }
       }
+      // A seed whose tile comes out empty would still push its neighbours back and leave a hole,
+      // so drop those seeds and cut again until every seed makes a tile.
+      const seeds0 = SX.length;
+      for (let round = 0; round < 4; round++) {
+        const keep = [];
+        for (let s = 0; s < SX.length; s++) {
+          const P = cell(s, 0.9 + regs[SR[s]].size * 0.08),
+            c = P && centroid(P);
+          if (c && c[2] > 2) keep.push(s);
+        }
+        if (keep.length === SX.length) break;
+        SX = keep.map((s) => SX[s]);
+        SY = keep.map((s) => SY[s]);
+        SR = keep.map((s) => SR[s]);
+        SK = keep.map((s) => SK[s]);
+        rebucket();
+      }
+      for (let s = 0; s < SX.length; s++) {
+        const sz = regs[SR[s]].size,
+          g = 0.9 + sz * 0.08,
+          P = cell(s, g),
+          c = P && centroid(P);
+        if (c && c[2] > 2)
+          tiles.push({
+            x: SX[s],
+            y: SY[s],
+            cx: c[0],
+            cy: c[1],
+            s: sz,
+            id: SR[s],
+            g,
+            poly: P.reverse(),
+          });
+      }
+      console.info(`Seeds: ${seeds0}, kept ${SX.length}`);
+      console.info(`Cut ${tiles.length} tiles in ${Math.round(performance.now() - built)} ms`);
 
       /* ===== Which day lays which tiles ===== */
       // Lights and the moon go down first, then the tree and gifts, the land, the sky last.
@@ -1151,6 +1424,7 @@
       renderer.setPixelRatio(dpr);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = false;
       renderer.toneMapping = THREE.NeutralToneMapping;
 
       const scene = new THREE.Scene();
@@ -1169,20 +1443,20 @@
       }
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.4;
+      scene.environmentIntensity = 0.45;
       pmrem.dispose();
-      const camera = new THREE.PerspectiveCamera(28, 1, 10, 10000);
+      const camera = new THREE.PerspectiveCamera(28, 1, 10, 20000);
       const panel = new THREE.Group();
       scene.add(panel);
 
-      // The bed: grout with the drawing faintly on it, the way a mosaicist sketches before laying.
+      // The bed: dark grout with the drawing faintly on it, the way a mosaicist sketches before laying.
       const bedCanvas = document.createElement("canvas");
       bedCanvas.width = W / 2;
       bedCanvas.height = H / 2;
       {
         const g = bedCanvas.getContext("2d"),
           img = g.createImageData(W / 2, H / 2),
-          grout = hex("#3a3c4f");
+          grout = hex("#2e3042");
         for (let y = 0; y < H / 2; y++)
           for (let x = 0; x < W / 2; x++) {
             const px = x * 2 + 1,
@@ -1190,8 +1464,8 @@
               c = regs[lab[py * W + px]].color(px, py),
               l = (c[0] + c[1] + c[2]) / 3;
             const o = scl(
-              mix(grout, mix([l, l, l], c, 0.35), 0.3),
-              0.9 + 0.2 * vnoise(px / 3, py / 3),
+              mix(grout, mix([l, l, l], c, 0.35), 0.28),
+              0.92 + 0.14 * vnoise(px / 6, py / 6),
             );
             const k = (y * (W / 2) + x) * 4;
             img.data[k] = o[0];
@@ -1206,196 +1480,297 @@
       bedTex.anisotropy = 4;
       bedTex.repeat.set((W + 24) / W, (H + 24) / H);
       bedTex.offset.set(-12 / W, -12 / H);
-      const side = new THREE.MeshStandardMaterial({ color: "#16182f", roughness: 0.8 });
+      const sideMat = new THREE.MeshStandardMaterial({ color: "#16182f", roughness: 0.8 });
       const bed = new THREE.Mesh(new THREE.BoxGeometry(W + 24, H + 24, 16), [
-        side,
-        side,
-        side,
-        side,
-        new THREE.MeshStandardMaterial({ map: bedTex, roughness: 0.95 }),
-        side,
+        sideMat,
+        sideMat,
+        sideMat,
+        sideMat,
+        new THREE.MeshStandardMaterial({ map: bedTex, roughness: 0.97 }),
+        sideMat,
       ]);
       bed.position.z = -8;
       bed.receiveShadow = true;
       panel.add(bed);
 
-      // One tile: a flat top, a narrow chamfer and straight sides. 18 triangles, no bottom
-      // (nobody sees it). Flat normals, so each chamfer catches the light on its own.
-      function tileGeometry() {
-        const a = 0.5,
-          i = 0.36,
-          top = 0.5,
-          mid = 0.3,
-          bot = -0.5;
-        const T = [
-          [-i, -i, top],
-          [i, -i, top],
-          [i, i, top],
-          [-i, i, top],
-        ];
-        const M = [
-          [-a, -a, mid],
-          [a, -a, mid],
-          [a, a, mid],
-          [-a, a, mid],
-        ];
-        const B = [
-          [-a, -a, bot],
-          [a, -a, bot],
-          [a, a, bot],
-          [-a, a, bot],
-        ];
-        const pos = [],
-          quad = (p, q, r, s) => pos.push(...p, ...q, ...r, ...p, ...r, ...s);
-        quad(T[0], T[1], T[2], T[3]);
-        for (let k = 0; k < 4; k++) {
-          const n = (k + 1) % 4;
-          quad(M[k], M[n], T[n], T[k]);
-          quad(B[k], B[n], M[n], M[k]);
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-        g.computeVertexNormals();
-        return g;
-      }
-      const N = tiles.length,
-        geo = tileGeometry();
-      const glazedMat = new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0 });
-      const uTime = { value: 0 };
-      glazedMat.onBeforeCompile = (sh) => {
-        sh.uniforms.uTime = uTime;
-        sh.vertexShader =
-          "attribute vec2 aGlow;\nvarying vec2 vGlow;\n" +
-          sh.vertexShader.replace(
-            "#include <begin_vertex>",
-            "#include <begin_vertex>\nvGlow = aGlow;",
-          );
-        sh.fragmentShader =
-          "uniform float uTime;\nvarying vec2 vGlow;\n" +
-          sh.fragmentShader.replace(
-            "#include <emissivemap_fragment>",
-            "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow.x * (0.86 + 0.14 * sin(uTime * 1.1 + vGlow.y));",
-          );
+      /* ===== Per-tile data on the GPU ===== */
+      // Three small textures, one texel per tile: where it is, its colour, and its state.
+      // Animation only rewrites the state texture; the mesh itself never changes.
+      const NT = tiles.length,
+        TW = 256,
+        TH = Math.ceil(NT / TW);
+      const info = new Float32Array(TW * TH * 4),
+        colours = new Float32Array(TW * TH * 4),
+        state = new Float32Array(TW * TH * 4);
+      const tex = (a) => {
+        const t = new THREE.DataTexture(a, TW, TH, THREE.RGBAFormat, THREE.FloatType);
+        t.needsUpdate = true;
+        return t;
       };
-      const glazed = new THREE.InstancedMesh(geo, glazedMat, N);
-      const gaps = new THREE.InstancedMesh(
-        geo,
-        new THREE.MeshStandardMaterial({
-          color: new THREE.Color("#c9c3b8").multiplyScalar(0.42),
-          roughness: 0.95,
-        }),
-        N,
-      );
-      const gold = new THREE.InstancedMesh(
-        geo,
-        new THREE.MeshStandardMaterial({
-          color: "#f2b63f",
-          metalness: 1,
-          roughness: 0.28,
-          emissive: "#f2b63f",
-          emissiveIntensity: 0.08,
-        }),
-        N,
-      );
-      for (const m of [glazed, gaps, gold]) {
-        m.castShadow = m.receiveShadow = true;
-        m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        m.frustumCulled = false;
-        panel.add(m);
-      }
-      // Grey gaps and gold seams sit in the grout: they don't need to cast shadows.
-      gaps.castShadow = gold.castShadow = false;
-
-      // Every tile is a little different: size, turn, tilt and shade, like hand-cut glass.
-      const T = rng(77),
-        glow = new Float32Array(N * 2),
+      const T = rng(31),
         col = new THREE.Color(),
         halos = [];
       tiles.forEach((t, i) => {
-        const r = regs[t.id];
-        t.w = t.side * (0.95 + T() * 0.08);
-        t.h = t.side * (0.95 + T() * 0.08);
-        t.d = Math.min(7, Math.max(3.5, t.s * 0.42));
-        t.z = (T() - 0.5) * 0.6;
-        t.q = new THREE.Quaternion().setFromEuler(
-          new THREE.Euler((T() - 0.5) * 0.08, (T() - 0.5) * 0.08, -t.rot + (T() - 0.5) * 0.06),
+        const r = regs[t.id],
+          cx = t.cx ?? t.x,
+          cy = t.cy ?? t.y,
+          rr = t.s * 0.25;
+        // Average a few samples so each tile is one honest colour, then let it drift a touch,
+        // because real smalti are never perfectly even.
+        const c = [0, 0, 0];
+        for (const [dx, dy] of [
+          [0, 0],
+          [rr, 0],
+          [-rr, 0],
+          [0, rr],
+          [0, -rr],
+        ]) {
+          const v = r.color(cx + dx, cy + dy);
+          for (let k = 0; k < 3; k++) c[k] += v[k] / 5;
+        }
+        const v = 0.92 + 0.16 * T(),
+          j = (T() - 0.5) * 10,
+          j2 = (T() - 0.5) * 6;
+        col.setRGB(
+          sat((c[0] * v + j) / 255),
+          sat((c[1] * v + j2) / 255),
+          sat((c[2] * v - j) / 255),
+          THREE.SRGBColorSpace,
         );
+        colours.set([col.r, col.g, col.b, 1], i * 4);
         t.px = t.x - W / 2;
         t.py = H / 2 - t.y;
-        const c = scl(r.color(t.x, t.y), 0.93 + T() * 0.12);
-        col.setRGB(sat(c[0] / 255), sat(c[1] / 255), sat(c[2] / 255), THREE.SRGBColorSpace);
-        glazed.setColorAt(i, col);
-        glow[i * 2] = r.glow;
-        glow[i * 2 + 1] = T() * Math.PI * 2;
-        if (r.glow > 0.5) {
-          t.halo = halos.length;
-          halos.push({ t, c: col.clone(), phase: glow[i * 2 + 1] });
-        }
+        t.phase = T() * Math.PI * 2;
+        info.set([t.px, t.py, r.glow, t.phase], i * 4);
+        if (r.glow > 0.5) halos.push(i);
       });
-      geo.setAttribute("aGlow", new THREE.InstancedBufferAttribute(glow, 2));
+      const uniforms = {
+        uInfo: { value: tex(info) },
+        uColour: { value: tex(colours) },
+        uState: { value: tex(state) },
+        uTime: { value: 0 },
+      };
+
+      /* ===== The tile mesh ===== */
+      // Each tile: a low dome on top, a chamfer round the edge and straight sides down to the bed.
+      // Every tile leans a little its own way, so the lamp catches them one by one.
+      let nv = 0,
+        ni = 0,
+        gv = 0,
+        gi = 0;
+      for (const t of tiles) {
+        const n = t.poly.length;
+        nv += 1 + 3 * n;
+        ni += 15 * n;
+        gv += 1 + n;
+        gi += 3 * n;
+      }
+      const pos = new Float32Array(nv * 3),
+        aT = new Float32Array(nv),
+        index = new Uint32Array(ni);
+      const gpos = new Float32Array(gv * 3),
+        gT = new Float32Array(gv),
+        gindex = new Uint32Array(gi);
+      {
+        let v = 0,
+          k = 0,
+          w = 0,
+          q = 0;
+        const put = (x, y, z, i) => {
+          pos.set([x, y, z], v * 3);
+          aT[v] = i;
+          return v++;
+        };
+        tiles.forEach((t, i) => {
+          const n = t.poly.length,
+            h = Math.min(5.5, Math.max(2.6, t.s * 0.42)) * (0.92 + T() * 0.16),
+            b = Math.min(2.4, Math.max(0.9, t.s * 0.16));
+          const tx = (T() - 0.5) * 0.09,
+            ty = (T() - 0.5) * 0.09,
+            dome = t.frame ? 0 : T() * 0.12 * b;
+          const Z = (x, y, z) => z + tx * (x - t.px) + ty * (y - t.py);
+          const c = put(t.px, t.py, Z(t.px, t.py, h + dome), i),
+            ring = [];
+          for (const [ix, iy] of t.poly) {
+            const X = ix - W / 2,
+              Y = H / 2 - iy,
+              dx = X - t.px,
+              dy = Y - t.py,
+              len = Math.hypot(dx, dy) || 1,
+              f = Math.max(0.3, 1 - b / len);
+            const ax = t.px + dx * f,
+              ay = t.py + dy * f;
+            ring.push([
+              put(ax, ay, Z(ax, ay, h), i),
+              put(X, Y, Z(X, Y, h - b * 0.8), i),
+              put(X, Y, 0.3, i),
+            ]);
+          }
+          for (let j = 0; j < n; j++) {
+            const [a0, o0, b0] = ring[j],
+              [a1, o1, b1] = ring[(j + 1) % n];
+            index.set([c, a0, a1, a0, o0, o1, a0, o1, a1, o0, b0, b1, o0, b1, o1], k);
+            k += 15;
+          }
+          // The gold under a mend: the whole cell, grout included, laid flat on the bed.
+          const gc = w;
+          gpos.set([t.px, t.py, 0.7], w * 3);
+          gT[w++] = i;
+          for (const [ix, iy] of t.poly) {
+            const X = ix - W / 2,
+              Y = H / 2 - iy,
+              dx = X - t.px,
+              dy = Y - t.py,
+              len = Math.hypot(dx, dy) || 1,
+              f = (len + t.g / 2 + 0.7) / len;
+            gpos.set([t.px + dx * f, t.py + dy * f, 0.7], w * 3);
+            gT[w++] = i;
+          }
+          for (let j = 0; j < n; j++) {
+            gindex.set([gc, gc + 1 + j, gc + 1 + ((j + 1) % n)], q);
+            q += 3;
+          }
+        });
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("aTile", new THREE.BufferAttribute(aT, 1));
+      geo.setIndex(new THREE.BufferAttribute(index, 1));
+      const goldGeo = new THREE.BufferGeometry();
+      goldGeo.setAttribute("position", new THREE.BufferAttribute(gpos, 3));
+      goldGeo.setAttribute("aTile", new THREE.BufferAttribute(gT, 1));
+      goldGeo.setIndex(new THREE.BufferAttribute(gindex, 1));
+
+      const HEAD = `uniform sampler2D uInfo, uColour, uState; uniform float uTime; attribute float aTile;
+        ivec2 tileAt(float t) { int i = int(t + .5); return ivec2(i % ${TW}, i / ${TW}); }\n`;
+      // Laid: grow from the tile's middle and drop in. A gap: the same shape, low, grey and matte.
+      const GLASS_MOVE = `
+        ivec2 tc = tileAt(aTile);
+        vec4 st = texelFetch(uState, tc, 0), inf = texelFetch(uInfo, tc, 0);
+        float laid = step(.001, st.x), vis = laid > .5 ? st.x : (st.z > .001 ? .6 + .4 * st.z : 0.);
+        transformed.xy = inf.xy + (transformed.xy - inf.xy) * vis;
+        transformed.z = laid > .5 ? transformed.z + st.y : transformed.z * .4 * st.z;`;
+      const GOLD_MOVE = `
+        ivec2 tc = tileAt(aTile);
+        vec4 st = texelFetch(uState, tc, 0), inf = texelFetch(uInfo, tc, 0);
+        transformed.xy = inf.xy + (transformed.xy - inf.xy) * (st.w > .001 ? .6 + .4 * st.w : 0.);`;
+      const hook = (mat, move, extra) => {
+        mat.onBeforeCompile = (sh) => {
+          Object.assign(sh.uniforms, uniforms);
+          sh.vertexShader =
+            HEAD +
+            (extra?.vh ?? "") +
+            sh.vertexShader.replace(
+              "#include <begin_vertex>",
+              "#include <begin_vertex>\n" + move + (extra?.vb ?? ""),
+            );
+          if (extra?.frag) sh.fragmentShader = extra.frag(sh.fragmentShader);
+        };
+        return mat;
+      };
+      const glassMat = hook(
+        new THREE.MeshStandardMaterial({
+          roughness: 0.2,
+          metalness: 0,
+          flatShading: true,
+          side: THREE.DoubleSide,
+        }),
+        GLASS_MOVE,
+        {
+          vh: "\nvarying vec3 vCol; varying float vGap; varying vec2 vGlow;\n",
+          vb: "\nvCol = texelFetch(uColour, tc, 0).rgb; vGap = 1. - laid; vGlow = inf.zw;",
+          frag: (f) =>
+            "uniform float uTime; varying vec3 vCol; varying float vGap; varying vec2 vGlow;\n" +
+            f
+              .replace(
+                "#include <color_fragment>",
+                "#include <color_fragment>\ndiffuseColor.rgb = mix(vCol, vec3(.3, .29, .27), vGap);",
+              )
+              .replace(
+                "#include <roughnessmap_fragment>",
+                "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .95, vGap);",
+              )
+              .replace(
+                "#include <emissivemap_fragment>",
+                "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow.x * (1. - vGap) * (.86 + .14 * sin(uTime * 1.1 + vGlow.y));",
+              ),
+        },
+      );
+      const glass = new THREE.Mesh(geo, glassMat);
+      glass.customDepthMaterial = hook(
+        new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }),
+        GLASS_MOVE,
+      );
+      glass.castShadow = glass.receiveShadow = true;
+      glass.frustumCulled = false;
+      panel.add(glass);
+      const gold = new THREE.Mesh(
+        goldGeo,
+        hook(
+          new THREE.MeshStandardMaterial({
+            color: "#f2b63f",
+            metalness: 1,
+            roughness: 0.3,
+            emissive: "#f2b63f",
+            emissiveIntensity: 0.1,
+            flatShading: true,
+          }),
+          GOLD_MOVE,
+        ),
+      );
+      gold.receiveShadow = true;
+      gold.frustumCulled = false;
+      panel.add(gold);
 
       // Light tiles get a soft halo: a few hundred additive sprites instead of a full-screen bloom pass.
-      const haloOn = new Float32Array(halos.length);
       const haloGeo = new THREE.BufferGeometry();
       haloGeo.setAttribute(
         "position",
         new THREE.Float32BufferAttribute(
-          halos.flatMap((h) => [h.t.px, h.t.py, h.t.d + 2]),
+          halos.flatMap((i) => [tiles[i].px, tiles[i].py, 8]),
           3,
         ),
       );
-      haloGeo.setAttribute(
-        "aColor",
-        new THREE.Float32BufferAttribute(
-          halos.flatMap((h) => [h.c.r, h.c.g, h.c.b]),
-          3,
-        ),
-      );
+      haloGeo.setAttribute("aTile", new THREE.Float32BufferAttribute(halos, 1));
       haloGeo.setAttribute(
         "aSize",
         new THREE.Float32BufferAttribute(
-          halos.map((h) => h.t.side * 3.4),
+          halos.map((i) => tiles[i].s * 3.6),
           1,
         ),
-      );
-      haloGeo.setAttribute(
-        "aPhase",
-        new THREE.Float32BufferAttribute(
-          halos.map((h) => h.phase),
-          1,
-        ),
-      );
-      haloGeo.setAttribute(
-        "aOn",
-        new THREE.BufferAttribute(haloOn, 1).setUsage(THREE.DynamicDrawUsage),
       );
       const haloMat = new THREE.ShaderMaterial({
-        uniforms: { uScale: { value: 1 }, uTime },
+        uniforms: { ...uniforms, uScale: { value: 1 } },
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        vertexShader: `attribute vec3 aColor; attribute float aSize, aPhase, aOn; uniform float uScale, uTime; varying vec3 vC; varying float vA;
-          void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * uScale / -mv.z;
-            vC = aColor; vA = aOn * (0.75 + 0.25 * sin(uTime * 1.1 + aPhase)); }`,
+        vertexShader: `${HEAD} attribute float aSize; uniform float uScale; varying vec3 vC; varying float vA;
+          void main() {
+            ivec2 tc = tileAt(aTile); vec4 st = texelFetch(uState, tc, 0), inf = texelFetch(uInfo, tc, 0);
+            vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = aSize * uScale / -mv.z;
+            vC = texelFetch(uColour, tc, 0).rgb; vA = st.x * (1. - smoothstep(2., 30., st.y)) * (.75 + .25 * sin(uTime * 1.1 + inf.w));
+          }`,
         fragmentShader: `varying vec3 vC; varying float vA;
-          void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard; float a = exp(-d * d * 5.) * (1. - d) * vA * .55;
-            gl_FragColor = vec4(vC * a, 1.);
-#include <colorspace_fragment>
-}`,
+          void main() {
+            float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard;
+            gl_FragColor = vec4(vC * exp(-d * d * 5.) * (1. - d) * vA * .5, 1.);
+            #include <colorspace_fragment>
+          }`,
       });
       const haloPoints = new THREE.Points(haloGeo, haloMat);
       haloPoints.frustumCulled = false;
       panel.add(haloPoints);
 
       /* ===== Tile state and motion ===== */
-      // Three values per tile, each tweened: lay (glass in place), gap (grey stand-in), gold (the seam under a mend).
+      // Three values per tile, each tweened on the CPU: lay (glass in place), gap (grey stand-in),
+      // gold (the seam under a mend). Each frame, the tiles in motion write their texel.
       const now = () => performance.now();
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const ch = [0, 1, 2].map(() => ({
-        from: new Float32Array(N),
-        to: new Float32Array(N),
-        start: new Float32Array(N),
-        dur: new Float32Array(N).fill(1),
+        from: new Float32Array(NT),
+        to: new Float32Array(NT),
+        start: new Float32Array(NT),
+        dur: new Float32Array(NT).fill(1),
       }));
       const active = new Set();
       const val = (c, i, t) => c.from[i] + (c.to[i] - c.from[i]) * sat((t - c.start[i]) / c.dur[i]);
@@ -1410,51 +1785,25 @@
         c.dur[i] = calm ? 1 : dur;
         active.add(i);
       }
-      const m4 = new THREE.Matrix4(),
-        v3 = new THREE.Vector3(),
-        s3 = new THREE.Vector3(),
-        HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
       const easeOut = (p) => 1 - (1 - p) ** 3;
       function place(i, t) {
-        const tl = tiles[i],
-          c0 = ch[0],
+        const c0 = ch[0],
           pl = sat((t - c0.start[i]) / c0.dur[i]),
           L = val(c0, i, t),
           rising = c0.to[i] > c0.from[i];
-        if (L <= 0.001) glazed.setMatrixAt(i, HIDDEN);
-        else {
-          // Laying: the tile drops in from above and lands with a tiny settle.
-          const drop = rising
-            ? 220 * (1 - easeOut(pl)) - Math.sin(Math.min(1, pl * 1.25) * Math.PI) * 3 * pl
-            : 0;
-          const k = rising ? Math.min(1, 0.55 + pl * 1.4) : L;
-          glazed.setMatrixAt(
-            i,
-            m4.compose(
-              v3.set(tl.px, tl.py, tl.d / 2 + 1 + tl.z + drop + (tl.mend ? 2 : 0)),
-              tl.q,
-              s3.set(tl.w * k, tl.h * k, tl.d),
-            ),
-          );
+        let k = 0,
+          drop = 0;
+        if (L > 0.001) {
+          k = rising ? Math.min(1, 0.55 + pl * 1.4) : L;
+          drop =
+            (rising
+              ? 160 * (1 - easeOut(pl)) - Math.sin(Math.min(1, pl * 1.25) * Math.PI) * 2 * pl
+              : 0) + (tiles[i].mend ? 1.2 : 0);
         }
-        if (tl.halo !== undefined) haloOn[tl.halo] = rising ? (pl > 0.8 ? (pl - 0.8) * 5 : 0) : L;
-        const G = val(ch[1], i, t);
-        gaps.setMatrixAt(
-          i,
-          G <= 0.001
-            ? HIDDEN
-            : m4.compose(
-                v3.set(tl.px, tl.py, 1.2),
-                tl.q,
-                s3.set(tl.w * (0.6 + 0.4 * G), tl.h * (0.6 + 0.4 * G), 2.4 * G),
-              ),
-        );
-        const Au = val(ch[2], i, t),
-          k = (tl.side + Math.max(1.3, tl.s * 0.1)) * (0.6 + 0.4 * easeOut(Au));
-        gold.setMatrixAt(
-          i,
-          Au <= 0.001 ? HIDDEN : m4.compose(v3.set(tl.px, tl.py, 1.6), tl.q, s3.set(k, k, 3.2)),
-        );
+        state[i * 4] = k;
+        state[i * 4 + 1] = drop;
+        state[i * 4 + 2] = val(ch[1], i, t);
+        state[i * 4 + 3] = val(ch[2], i, t);
       }
 
       /* ===== The month ===== */
@@ -1568,11 +1917,11 @@
         playTimer = setTimeout(step, 500);
       };
 
-      /* ===== Light, tilt and framing ===== */
+      /* ===== Light ===== */
       scene.add(new THREE.HemisphereLight("#c8d0ff", "#20223a", 0.5));
       const sun = new THREE.DirectionalLight("#fff1dc", 2.6);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.mapSize.set(2048, 2048);
       Object.assign(sun.shadow.camera, {
         left: -700,
         right: 700,
@@ -1582,74 +1931,153 @@
         far: 4000,
       });
       sun.shadow.bias = -0.0004;
-      sun.shadow.normalBias = 0.6;
+      sun.shadow.normalBias = 0.4;
       panel.add(sun, sun.target);
 
-      const REST = [-0.16, 0.1];
+      /* ===== Looking: tilt, zoom, pan ===== */
+      // One finger or the mouse tilts. Two fingers pinch to zoom and move. The wheel zooms to the pointer.
+      // Double-tap puts everything back.
+      const REST = [-0.16, 0.1],
+        ZMAX = 6;
       let tiltX = REST[0],
         tiltY = REST[1],
         aimX = tiltX,
         aimY = tiltY,
-        drag = null,
         lastTouch = 0,
         lastTap = 0;
+      let zoom = 1,
+        aimZoom = 1,
+        panX = 0,
+        panY = 0,
+        aimPX = 0,
+        aimPY = 0,
+        view = { cx: 0, cy: 0, ppu: 1 };
+      const pts = new Map();
+      let gesture = null;
+      const toWorld = (sx, sy) => [(sx - view.cx) / view.ppu, -(sy - view.cy) / view.ppu];
+      const clampPan = () => {
+        const mx = (W / 2) * aimZoom,
+          my = (H / 2) * aimZoom;
+        aimPX = Math.max(-mx, Math.min(mx, aimPX));
+        aimPY = Math.max(-my, Math.min(my, aimPY));
+      };
+      function zoomAbout(sx, sy, z1, z0 = aimZoom, px = aimPX, py = aimPY) {
+        z1 = Math.max(1, Math.min(ZMAX, z1));
+        const [u, v] = toWorld(sx, sy);
+        aimPX = u - (u - px) * (z1 / z0);
+        aimPY = v - (v - py) * (z1 / z0);
+        aimZoom = z1;
+        if (z1 === 1) aimPX = aimPY = 0;
+        clampPan();
+      }
+      const startGesture = () => {
+        const p = [...pts.values()];
+        if (p.length === 1)
+          gesture = { kind: "tilt", x: p[0].x, y: p[0].y, ax: aimX, ay: aimY, moved: 0 };
+        else if (p.length >= 2) {
+          const [a, b] = p;
+          gesture = {
+            kind: "pinch",
+            d: Math.hypot(a.x - b.x, a.y - b.y),
+            mx: (a.x + b.x) / 2,
+            my: (a.y + b.y) / 2,
+            z: aimZoom,
+            px: aimPX,
+            py: aimPY,
+          };
+        }
+      };
       canvas.addEventListener("pointerdown", (e) => {
-        drag = { x: e.clientX, y: e.clientY, ax: aimX, ay: aimY, moved: 0 };
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch {}
+        startGesture();
       });
       canvas.addEventListener("pointermove", (e) => {
-        if (!drag) return;
-        drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
-        aimY = Math.max(-0.6, Math.min(0.6, drag.ay + (e.clientX - drag.x) * 0.004));
-        aimX = Math.max(-0.6, Math.min(0.5, drag.ax + (e.clientY - drag.y) * 0.004));
+        if (!pts.has(e.pointerId)) return;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const g = gesture;
+        if (!g) return;
+        if (g.kind === "tilt") {
+          g.moved = Math.max(g.moved, Math.hypot(e.clientX - g.x, e.clientY - g.y));
+          aimY = Math.max(-0.6, Math.min(0.6, g.ay + (e.clientX - g.x) * 0.004));
+          aimX = Math.max(-0.6, Math.min(0.5, g.ax + (e.clientY - g.y) * 0.004));
+        } else {
+          const [a, b] = [...pts.values()],
+            d = Math.hypot(a.x - b.x, a.y - b.y),
+            mx = (a.x + b.x) / 2,
+            my = (a.y + b.y) / 2;
+          zoomAbout(g.mx, g.my, (g.z * d) / g.d, g.z, g.px, g.py);
+          aimPX += (mx - g.mx) / view.ppu;
+          aimPY -= (my - g.my) / view.ppu;
+          clampPan();
+        }
       });
-      const end = () => {
-        // A second tap within a third of a second straightens the panel, on touch and mouse alike.
-        if (drag && drag.moved < 8) {
+      const lift = (e) => {
+        if (!pts.has(e.pointerId)) return;
+        const g = gesture;
+        pts.delete(e.pointerId);
+        if (g?.kind === "tilt" && g.moved < 8 && e.type === "pointerup") {
           if (now() - lastTap < 320) {
             [aimX, aimY] = REST;
+            aimZoom = 1;
+            aimPX = aimPY = 0;
             lastTap = 0;
           } else lastTap = now();
         }
-        drag = null;
         lastTouch = now();
+        gesture = null;
+        if (pts.size && g?.kind !== "pinch") startGesture();
       };
-      canvas.addEventListener("pointerup", end);
-      canvas.addEventListener("pointercancel", end);
+      canvas.addEventListener("pointerup", lift);
+      canvas.addEventListener("pointercancel", lift);
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          zoomAbout(e.clientX, e.clientY, aimZoom * Math.exp(-e.deltaY * 0.0018));
+          lastTouch = now();
+        },
+        { passive: false },
+      );
 
+      /* ===== Framing ===== */
       // Portrait screens stack title, panel and month; short screens show the month as a strip.
+      // Full view hides the words and gives the panel the whole screen.
       const head = document.querySelector(".head"),
-        card = document.querySelector(".card");
+        card = document.querySelector(".card"),
+        viewBtn = document.getElementById("view");
+      viewBtn.onclick = () => {
+        const on = document.body.classList.toggle("viewing");
+        viewBtn.textContent = on ? "Show month" : "Full view";
+        frame();
+      };
       function frame() {
         const w = innerWidth,
           h = innerHeight,
-          stack = w < 760 || w / h < 0.95;
+          stack = w < 760 || w / h < 0.95,
+          viewing = document.body.classList.contains("viewing");
         document.body.classList.toggle("stack", stack);
         document.body.classList.toggle("strip", stack || h < 640);
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         const hr = head.getBoundingClientRect(),
           cr = card.getBoundingClientRect();
-        const box = stack
-          ? { x0: 8, y0: hr.bottom + 8, x1: w - 8, y1: cr.top - 8 }
-          : { x0: Math.max(hr.right, cr.right) + 24, y0: 20, x1: w - 20, y1: h - 20 };
+        const box = viewing
+          ? { x0: stack ? 4 : 12, y0: stack ? 60 : 12, x1: w - (stack ? 4 : 12), y1: h - 12 }
+          : stack
+            ? { x0: 8, y0: hr.bottom + 8, x1: w - 8, y1: cr.top - 8 }
+            : { x0: Math.max(hr.right, cr.right) + 24, y0: 20, x1: w - 20, y1: h - 20 };
         // Leave room for the tilt, which brings one corner toward you.
         const k = Math.min(
-          (box.x1 - box.x0) / (W + (stack ? 40 : 90)),
+          (box.x1 - box.x0) / (W + (stack ? (viewing ? 10 : 40) : 90)),
           (box.y1 - box.y0) / (H + (stack ? 50 : 110)),
         );
         camera.position.set(0, 0, h / k / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
         camera.lookAt(0, 0, 0);
-        camera.setViewOffset(
-          w,
-          h,
-          -((box.x0 + box.x1) / 2 - w / 2),
-          -((box.y0 + box.y1) / 2 - h / 2),
-          w,
-          h,
-        );
+        view = { cx: (box.x0 + box.x1) / 2, cy: (box.y0 + box.y1) / 2, ppu: k };
+        camera.setViewOffset(w, h, -(view.cx - w / 2), -(view.cy - h / 2), w, h);
         camera.updateProjectionMatrix();
         haloMat.uniforms.uScale.value = h * dpr * 0.5 * camera.projectionMatrix.elements[5];
         renderCal();
@@ -1668,18 +2096,22 @@
         today = 19;
         apply({ from: 0, per: calm ? 0 : 120 });
       }
+      document.getElementById("loading").remove();
 
       // If frames run slow, draw fewer pixels: the glass reads fine at a lower ratio.
       let t0 = now(),
         last = t0,
         ft = 0,
-        fn = 0;
-      window.mosaic = { tiles: N, halos: halos.length, renderer, dpr: () => dpr };
+        fn = 0,
+        frames = 0,
+        shadowDirty = 0;
+      window.mosaic = { tiles: NT, halos: halos.length, renderer, dpr: () => dpr };
       renderer.setAnimationLoop(() => {
         const t = now(),
           secs = (t - t0) / 1000,
           dt = t - last;
         last = t;
+        frames++;
         if (dt < 250) {
           ft += dt;
           fn++;
@@ -1692,24 +2124,35 @@
           }
           ft = fn = 0;
         }
-        uTime.value = secs;
+        uniforms.uTime.value = secs;
         // A slow lamp, low and raking, so the glass catches it tile by tile.
         const a = calm ? 0.9 : 0.9 + Math.sin(secs * 0.18) * 0.75;
         sun.position.set(Math.cos(a) * 900, Math.sin(a) * 700 + 300, 950);
-        const sway = !drag && t - lastTouch > 4000 && !calm ? Math.sin(secs * 0.35) * 0.04 : 0;
+        const sway =
+          !gesture && aimZoom === 1 && t - lastTouch > 4000 && !calm
+            ? Math.sin(secs * 0.35) * 0.04
+            : 0;
         tiltX += (aimX - tiltX) * 0.12;
         tiltY += (aimY + sway - tiltY) * 0.12;
+        zoom += (aimZoom - zoom) * 0.2;
+        panX += (aimPX - panX) * 0.2;
+        panY += (aimPY - panY) * 0.2;
         panel.rotation.set(tiltX, tiltY, 0);
-        if (active.size) {
+        panel.scale.setScalar(zoom);
+        panel.position.set(panX, panY, 0);
+        const moving = active.size > 0;
+        if (moving) {
           for (const i of active) {
             place(i, t);
             if (ch.every((c) => t >= c.start[i] + c.dur[i])) active.delete(i);
           }
-          glazed.instanceMatrix.needsUpdate =
-            gaps.instanceMatrix.needsUpdate =
-            gold.instanceMatrix.needsUpdate =
-              true;
-          haloGeo.attributes.aOn.needsUpdate = true;
+          uniforms.uState.value.needsUpdate = true;
+        }
+        // Shadows only change when tiles move or the lamp has drifted a little.
+        if (moving) shadowDirty = 3;
+        if (shadowDirty > 0 || frames % 4 === 0) {
+          renderer.shadowMap.needsUpdate = true;
+          shadowDirty--;
         }
         renderer.render(scene, camera);
       });
