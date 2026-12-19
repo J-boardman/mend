@@ -10,19 +10,33 @@ Keep this file short. It is a map, not a manual.
 | --------- | --------------------------------------- |
 | Toolchain | Vite+ (`vp`) with pnpm. Never call npm. |
 | UI        | React + TypeScript, single-page app     |
-| Backend   | Convex (to be added)                    |
-| Auth      | WorkOS AuthKit (to be added)            |
+| Backend   | Convex (`convex/`)                      |
+| Auth      | WorkOS AuthKit via `@convex-dev/workos` |
 | Hosting   | Vercel, static files only               |
 
 ## Commands
 
 ```sh
-vp install   # dependencies
-vp dev       # frontend on http://localhost:5173
-vp check     # format, lint and type check
-vp test      # tests
-vp build     # production build into dist/
+vp install           # dependencies
+vp dev               # frontend on http://localhost:5174 (fixed: WorkOS redirects point at it)
+vp run dev:host      # the same, reachable from other devices on the tailnet
+vp run dev:backend   # Convex: pushes functions and watches convex/
+vp check             # format, lint and type check
+vp test              # tests
+vp build             # production build into dist/
 ```
+
+## Layout
+
+- `src/`: React app. `main.tsx` wires the AuthKit and Convex providers; `App.tsx` is the shell.
+- `convex/`: schema, functions and auth config. `convex/lib/` holds shared helpers.
+- `convex.json`: tells Convex how to set up WorkOS for each deployment.
+
+## Local backend and sign-in
+
+- Without a Convex login, `vp run dev:backend` runs an anonymous local backend named `anonymous-mend` (URL in `.env.local`). Never use `CONVEX_AGENT_MODE=anonymous` here: it reuses a backend shared with other projects.
+- The anonymous backend needs a placeholder for the auth config: `vp exec convex env set WORKOS_CLIENT_ID client_local_placeholder`. Sign-in can't work until WorkOS is connected; the app says so instead.
+- To connect WorkOS: `vp exec convex login`, then `vp exec convex dev --once --configure existing --team <team> --project mend --dev-deployment cloud`. WorkOS is only provisioned for cloud deployments; a local dev deployment skips it. Convex then writes `VITE_WORKOS_CLIENT_ID` and `VITE_WORKOS_REDIRECT_URI` to `.env.local`.
 
 ## Rules that matter
 
@@ -64,3 +78,24 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+<!-- BEGIN:convex-agent-rules -->
+
+## This is NOT the Convex you know
+
+<!-- prettier-ignore -->
+This version of Convex may differ from your training data: APIs, conventions and
+recommended components may all have changed. Before writing any Convex code,
+read `node_modules/convex/docs/what-to-use-when.md` first, then the relevant
+guide in `node_modules/convex/docs/`. They match the installed version.
+
+<!-- prettier-ignore -->
+If your user has no Convex account, `npx convex dev` runs a backend on this
+machine only. To put the app online without an account, follow
+`node_modules/convex/docs/auth.md`.
+
+`npx convex dev` adds this block back if it's removed, so commit it with your
+work.
+
+<!-- To turn this off, run npx convex ai-files disable. -->
+<!-- END:convex-agent-rules -->

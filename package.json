@@ -7,12 +7,16 @@
   "scripts": {
     "dev": "vp dev",
     "dev:host": "vp dev --host",
+    "dev:backend": "convex dev",
     "build": "vp build",
     "lint": "vp lint",
     "preview": "vp preview",
     "prepare": "vp config"
   },
   "dependencies": {
+    "@convex-dev/workos": "^0.0.3",
+    "@workos-inc/authkit-react": "^0.16.3",
+    "convex": "^1.52.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

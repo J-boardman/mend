@@ -25,3 +25,6 @@ dist-ssr
 
 # Private reference material: old docs and prototypes. Never commit.
 docs/internal/
+
+# Local Convex backend state
+.convex/

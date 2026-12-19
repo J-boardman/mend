@@ -6,8 +6,8 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  // Vendored agent skills stay byte-for-byte as published.
-  fmt: { ignorePatterns: [".claude/skills/**"] },
+  // Vendored skills and Convex codegen stay exactly as their tools write them.
+  fmt: { ignorePatterns: [".claude/skills/**", "convex/_generated/**"] },
   lint: {
     plugins: ["react", "typescript", "oxc"],
     rules: {
@@ -32,6 +32,7 @@ export default defineConfig({
     ],
   },
   plugins: lazyPlugins(() => [react()]),
-  // Lets phones on the tailnet open the dev server by its MagicDNS name (run with `vp run dev:host`).
-  server: { allowedHosts: [".ts.net"] },
+  // Fixed port: the WorkOS redirect URIs in convex.json point at it.
+  // `.ts.net` lets phones on the tailnet open it by MagicDNS name (run `vp run dev:host`).
+  server: { port: 5174, strictPort: true, allowedHosts: [".ts.net"] },
 });
