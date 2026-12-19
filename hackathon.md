@@ -3,21 +3,22 @@
 - **Project:** Mend
 - **Event:** Build Break
 - **What it does:** A habit tracker where each check-in lays tiles of a monthly mosaic, and a missed habit kept the next time it's due is mended in gold.
-- **Live app:** not deployed
+- **Live app:** https://trustworthy-pika-649.ap-southeast-2.convex.site
 - **Repo:** https://github.com/J-boardman/mend
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
-- **Components:** none
-- **Partner stack:** none yet
-- **Convex features:** none yet
-- **Auth:** none
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://trustworthy-pika-649.ap-southeast-2.convex.cloud
+- **Components:** @convex-dev/static-hosting
+- **Partner stack:** convex, workos
+- **Convex features:** schema, indexes, queries, mutations, realtime queries, static hosting
+- **Auth:** WorkOS
 - **AI models:** none
 - **Started:** 2026-12-18T23:34:37Z
-- **Last updated:** 2026-12-18T23:34:37Z
+- **Last updated:** 2026-12-19T00:15:52Z
 
 ## Partner evidence
 
-None yet. Convex and WorkOS AuthKit are planned but not in the code.
+- **Convex:** users table, current-user query and first-sign-in mutation; serves the site through the static hosting component (`convex/schema.ts`, `convex/users.ts`, `convex/convex.config.ts`)
+- **WorkOS:** AuthKit sign-in, with Convex verifying its tokens (`src/main.tsx`, `convex/auth.config.ts`, `convex.json`)
 
 ## Log
 
@@ -27,3 +28,14 @@ Scaffolded the app with Vite+, React and TypeScript on pnpm, under AGPL-3.0. A
 first landing screen shows the Mend mark, a bowl mended with gold, on the
 cornflower brand colour, with matching favicons (`src/App.tsx`,
 `src/BowlMark.tsx`, `src/index.css`, `public/favicon.svg`).
+
+### 2026-12-19 - cfdb30a
+
+Added WorkOS AuthKit sign-in backed by Convex. Signing in creates a user
+record and the landing screen greets you by name. Convex verifies AuthKit
+tokens, and the CLI provisions AuthKit for dev and production from
+`convex.json`. Went live on Convex static hosting at the production
+`.convex.site` URL, deployed with `vp run deploy`. Convex features: schema,
+index, query, mutation, realtime query, static hosting component
+(`convex/schema.ts`, `convex/users.ts`, `convex/auth.config.ts`,
+`convex/convex.config.ts`, `src/App.tsx`, `src/main.tsx`).
