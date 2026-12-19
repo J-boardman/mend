@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** none
 - **Started:** 2026-12-18T23:34:37Z
-- **Last updated:** 2026-12-19T05:02:46Z
+- **Last updated:** 2026-12-19T05:18:50Z
 
 ## Partner evidence
 
@@ -53,3 +53,12 @@ maskable one, iOS home-screen tags, and a service worker that opens the app
 offline without touching Convex or WorkOS traffic. The layout respects phone
 safe areas (`public/manifest.webmanifest`, `public/sw.js`, `index.html`,
 `src/main.tsx`, `src/index.css`).
+
+### 2026-12-19 - a12787c
+
+Moved the app onto TanStack Router and TanStack Query. Convex queries run
+through `@convex-dev/react-query`, so a page's data starts loading when its
+link is hovered or touched, and the sign-in mutation updates the UI
+optimistically. Restyled with Tailwind v4 and shadcn/ui themed to the Mend
+palette (`src/router.tsx`, `src/routes/`, `src/main.tsx`, `src/index.css`,
+`src/components/ui/button.tsx`).
