@@ -11,9 +11,11 @@
     "build": "vp build",
     "lint": "vp lint",
     "preview": "vp preview",
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "deploy": "convex deploy -y && static-hosting upload --prod --build-command \"vp build\""
   },
   "dependencies": {
+    "@convex-dev/static-hosting": "^0.2.2",
     "@convex-dev/workos": "^0.0.3",
     "@workos-inc/authkit-react": "^0.16.3",
     "convex": "^1.52.0",

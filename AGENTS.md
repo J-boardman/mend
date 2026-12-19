@@ -6,13 +6,13 @@ Keep this file short. It is a map, not a manual.
 
 ## Stack
 
-| Layer     | Choice                                  |
-| --------- | --------------------------------------- |
-| Toolchain | Vite+ (`vp`) with pnpm. Never call npm. |
-| UI        | React + TypeScript, single-page app     |
-| Backend   | Convex (`convex/`)                      |
-| Auth      | WorkOS AuthKit via `@convex-dev/workos` |
-| Hosting   | Vercel, static files only               |
+| Layer     | Choice                                               |
+| --------- | ---------------------------------------------------- |
+| Toolchain | Vite+ (`vp`) with pnpm. Never call npm.              |
+| UI        | React + TypeScript, single-page app                  |
+| Backend   | Convex (`convex/`)                                   |
+| Auth      | WorkOS AuthKit via `@convex-dev/workos`              |
+| Hosting   | Convex static hosting (`@convex-dev/static-hosting`) |
 
 ## Commands
 
@@ -24,6 +24,7 @@ vp run dev:backend   # Convex: pushes functions and watches convex/
 vp check             # format, lint and type check
 vp test              # tests
 vp build             # production build into dist/
+vp run deploy        # deploy the backend to production and upload the site
 ```
 
 ## Layout
@@ -31,6 +32,7 @@ vp build             # production build into dist/
 - `src/`: React app. `main.tsx` wires the AuthKit and Convex providers; `App.tsx` is the shell.
 - `convex/`: schema, functions and auth config. `convex/lib/` holds shared helpers.
 - `convex.json`: tells Convex how to set up WorkOS for each deployment.
+- `.env.production`: public build settings for the live site (production WorkOS client ID and redirect URI).
 
 ## Local backend and sign-in
 

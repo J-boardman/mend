@@ -11,6 +11,13 @@
         "VITE_WORKOS_CLIENT_ID": "${authEnv.WORKOS_CLIENT_ID}",
         "VITE_WORKOS_REDIRECT_URI": "http://localhost:5174/callback"
       }
+    },
+    "prod": {
+      "configure": {
+        "redirectUris": ["https://trustworthy-pika-649.ap-southeast-2.convex.site/callback"],
+        "appHomepageUrl": "https://trustworthy-pika-649.ap-southeast-2.convex.site",
+        "corsOrigins": ["https://trustworthy-pika-649.ap-southeast-2.convex.site"]
+      }
     }
   }
 }

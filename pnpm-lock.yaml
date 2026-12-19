@@ -197,6 +197,9 @@ importers:
 
   .:
     dependencies:
+      '@convex-dev/static-hosting':
+        specifier: ^0.2.2
+        version: 0.2.2(convex@1.52.0(react@19.3.1))(react@19.3.1)
       '@convex-dev/workos':
         specifier: ^0.0.3
         version: 0.0.3(convex@1.52.0(react@19.3.1))(react@19.3.1)
@@ -251,6 +254,13 @@ packages:
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
+
+  '@convex-dev/static-hosting@0.2.2':
+    resolution: {integrity: sha512-lLg3RIlRN3JazGrQPhGUJZm1zD986JKunnM7XFZsGcZfULN8CFByXaHzphPq7WRq3BBo8IbOxum9RhrsVrwpAA==}
+    hasBin: true
+    peerDependencies:
+      convex: ^1.37.0
+      react: ^18.3.1 || ^19.0.0
 
   '@convex-dev/workos@0.0.3':
     resolution: {integrity: sha512-2gHEm8heSpwDakP+s81tXgHuBDUtUOOvt1RjsoiUJpxUmuF4Ln7mWJt+Dr/I0gCP1wuY2r1N62YIafgOXcbx9Q==}
@@ -1557,6 +1567,11 @@ snapshots:
   '@babel/runtime@7.29.20': {}
 
   '@blazediff/core@1.10.0': {}
+
+  '@convex-dev/static-hosting@0.2.2(convex@1.52.0(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      convex: 1.52.0(react@19.3.1)
+      react: 19.3.1
 
   '@convex-dev/workos@0.0.3(convex@1.52.0(react@19.3.1))(react@19.3.1)':
     dependencies:

@@ -807,20 +807,20 @@
         </div>
         <div class="grid">
           <div class="card">
-            <span class="k">Where we are</span><span class="big">Day 0 of the build</span>
-            <p>Product rules, this doc and the brand are settled. No repo yet.</p>
+            <span class="k">Where we are</span><span class="big">Live, with sign-in</span>
+            <p>The app is public on Convex static hosting with WorkOS sign-in. No habits yet.</p>
           </div>
           <div class="card now">
-            <span class="k">Next action</span><span class="big">Scaffold and go live</span>
+            <span class="k">Next action</span><span class="big">Habits and check-ins</span>
             <p>
-              Public repo, Vite+ with pnpm, Convex, WorkOS AuthKit, deployed on Vercel. Then habits,
-              check-ins and the Today screen.
+              Habits with schedules, check-ins and the Today screen, before week 1 closes on Monday
+              21 Dec, 6:59 pm Sydney time.
             </p>
           </div>
           <div class="card">
-            <span class="k">Decide soon</span><span class="big">Licence and January's scene</span>
+            <span class="k">Decide soon</span><span class="big">January's scene</span>
             <p>
-              The licence goes in the first commit. January's scene must be ready before 1 Jan (see
+              January's scene must be ready before 1 Jan (see
               <a href="#open">Open questions</a>).
             </p>
           </div>
@@ -1141,13 +1141,31 @@
                 <td></td>
               </tr>
               <tr>
-                <td>Vite+, React, Convex, WorkOS, Vercel</td>
+                <td>Vite+, React, Convex, WorkOS</td>
                 <td>
-                  A static app with all server logic in Convex, so hosting can move later. WorkOS
-                  covers the partner rule.
+                  A static app with all server logic in Convex. WorkOS AuthKit covers the partner
+                  rule.
                 </td>
                 <td></td>
                 <td>A hard limit we can't design around.</td>
+              </tr>
+              <tr>
+                <td>Host on Convex static hosting</td>
+                <td>
+                  One deploy ships backend and site; WorkOS settings already live on the deployment;
+                  it registers a Convex component.
+                </td>
+                <td>Vercel, Cloudflare</td>
+                <td>
+                  We need per-branch previews or a CDN in front. The site is plain static files, so
+                  it can move.
+                </td>
+              </tr>
+              <tr>
+                <td>Licence: AGPL-3.0</td>
+                <td>Stops a closed hosted copy of the app.</td>
+                <td>MIT</td>
+                <td></td>
               </tr>
               <tr>
                 <td>Cut tiles ahead of time</td>
@@ -1184,7 +1202,9 @@
       <div class="in">
         <div class="head">
           <h2>Convex holds the habits; the browser draws the glass</h2>
-          <p>A static app on Vercel, all server logic in Convex, one WebGL pass for the piece.</p>
+          <p>
+            A static app served by Convex, all server logic in Convex, one WebGL pass for the piece.
+          </p>
         </div>
         <div class="grid">
           <div class="card">
@@ -1273,7 +1293,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
             <strong>Public repo</strong> on GitHub with AGENTS.md, no secrets, and
             <code>docs/internal/</code> git-ignored.
           </p>
-          <p><strong>Live URL</strong> on Vercel, static files only.</p>
+          <p><strong>Live URL</strong> on Convex static hosting: <code>vp run deploy</code>.</p>
           <p>
             <strong><code>hackathon.md</code></strong> kept by the Build Break skill, not by hand.
           </p>
@@ -1296,7 +1316,7 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
           <div>
             <h3>Real habits, live</h3>
             <ul>
-              <li>Repo, scaffold, WorkOS sign-in, Vercel</li>
+              <li>Repo, scaffold, WorkOS sign-in, live on Convex static hosting (done)</li>
               <li>Habits with schedules, check-ins, the Today screen</li>
               <li>A simple December piece showing your laid tiles (squares are fine)</li>
             </ul>
@@ -1799,15 +1819,6 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
             </p>
           </div>
         </details>
-        <details open>
-          <summary>Licence</summary>
-          <div>
-            <p>
-              AGPL-3.0 stops a closed hosted copy; MIT is simpler. Either works for Build Break. It
-              goes in the first commit.
-            </p>
-          </div>
-        </details>
         <details>
           <summary>The name after the hackathon</summary>
           <div>
@@ -1874,6 +1885,13 @@ monthly   { userId, month, checkinsDue, scale }                      // fixed on
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <td>19 Dec 2026</td>
+                <td>
+                  Scaffolded the repo (AGPL-3.0), added Convex with WorkOS AuthKit sign-in, and went
+                  live on Convex static hosting.
+                </td>
+              </tr>
               <tr>
                 <td>19 Dec 2026</td>
                 <td>
