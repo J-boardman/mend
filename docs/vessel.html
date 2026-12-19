@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Your year, mended</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="A prototype for Mend: each month's mosaic becomes a shard of a 3D bowl, and gold runs wherever you came back. Drag to turn it, tap a shard, play the year."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&display=swap"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        --cornflower: #3d5bd9;
+        --ink: #22264a;
+        --oat: #f7efe2;
+        --gold: #f2b63f;
+        --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        cursor: default;
+      }
+      body {
+        background: radial-gradient(120% 90% at 50% 38%, #4a67e0 0%, #3049b8 45%, #1d2350 100%);
+        color: #fff;
+        font:
+          15px/1.45 Figtree,
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        all: unset;
+        touch-action: manipulation;
+      }
+      :focus-visible {
+        outline: 2.5px solid #fff;
+        outline-offset: 3px;
+        border-radius: 12px;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+
+      .head {
+        position: fixed;
+        top: max(22px, env(safe-area-inset-top));
+        left: 24px;
+        right: 24px;
+        pointer-events: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 16px;
+      }
+      h1 {
+        margin: 0;
+        font:
+          400 clamp(30px, 4.4vw, 52px) / 1 "Young Serif",
+          Georgia,
+          serif;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        margin: 8px 0 0;
+        max-width: 30ch;
+        opacity: 0.8;
+        font-size: 15.5px;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        pointer-events: auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .pill {
+        padding: 9px 15px;
+        border-radius: 99px;
+        background: rgb(255 255 255 / 0.14);
+        font-weight: 600;
+        font-size: 14px;
+        transition:
+          transform 0.25s var(--spring),
+          background 0.2s;
+        white-space: nowrap;
+      }
+      .pill.solid {
+        background: #fff;
+        color: var(--ink);
+      }
+      .pill:active,
+      .month:active {
+        transform: scale(0.94);
+      }
+      .pill[hidden] {
+        display: none;
+      }
+
+      .foot {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: max(18px, env(safe-area-inset-bottom));
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        pointer-events: none;
+        padding: 0 12px;
+      }
+      .card {
+        pointer-events: auto;
+        min-height: 58px;
+        padding: 10px 18px 11px;
+        border-radius: 18px;
+        background: rgb(20 24 60 / 0.42);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        text-align: center;
+        transition:
+          opacity 0.3s,
+          transform 0.4s var(--spring);
+      }
+      .card.hide {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      .card b {
+        display: block;
+        font:
+          400 22px/1.1 "Young Serif",
+          Georgia,
+          serif;
+      }
+      .card span {
+        font-size: 14px;
+        opacity: 0.85;
+      }
+      .card i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        background: var(--gold);
+        margin: 0 6px 0 2px;
+        vertical-align: 0;
+      }
+      .months {
+        pointer-events: auto;
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 5px;
+        width: min(560px, 100%);
+      }
+      .month {
+        height: 46px;
+        border-radius: 12px;
+        background: rgb(255 255 255 / 0.1);
+        display: grid;
+        place-items: center;
+        grid-template-rows: 1fr auto;
+        padding: 7px 0 6px;
+        font-weight: 600;
+        font-size: 12.5px;
+        transition:
+          background 0.25s,
+          transform 0.3s var(--spring);
+      }
+      .month i {
+        width: 60%;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--c);
+        opacity: 0.25;
+        transition: opacity 0.25s;
+      }
+      .month[aria-pressed="true"] {
+        background: rgb(255 255 255 / 0.2);
+      }
+      .month[aria-pressed="true"] i {
+        opacity: 1;
+      }
+      .month.sel {
+        box-shadow: inset 0 0 0 2px #fff;
+      }
+      .hint {
+        font-size: 13px;
+        opacity: 0.65;
+        margin: -4px 0 0;
+      }
+      .fail {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+      }
+      @media (max-width: 640px) {
+        .head {
+          flex-direction: column;
+        }
+        .tools {
+          justify-content: flex-start;
+        }
+        .month {
+          height: 40px;
+          font-size: 11px;
+          border-radius: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="head">
+      <div>
+        <h1>Your year, mended</h1>
+        <p class="sub">Each month's mosaic becomes a shard. Gold runs wherever you came back.</p>
+      </div>
+      <div class="tools">
+        <button class="pill solid" type="button" id="play">Play the year</button>
+        <button class="pill" type="button" id="reroll">Another year</button>
+        <button class="pill" type="button" id="tilt" hidden>Tilt to turn</button>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="card hide" id="card" aria-live="polite"><b>&nbsp;</b><span>&nbsp;</span></div>
+      <div class="months" id="months" role="group" aria-label="Months in the bowl"></div>
+      <p class="hint">Drag to turn. Tap a shard to lift it out.</p>
+    </div>
+
+    <script type="module">
+      import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+      import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+      import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js";
+      // Full URLs: the import map above only serves the add-ons' own imports of "three".
+
+      const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const buzz = (ms = 10) => {
+        try {
+          navigator.vibrate?.(ms);
+        } catch {}
+      };
+      const TAU = Math.PI * 2,
+        N = 12;
+      const NAMES = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      // Bottom, middle, top of each month's scene, and an accent sprinkled through it.
+      const PALETTES = [
+        ["#2b3a67", "#5b78c9", "#e8c3b0", "#f7efe2"],
+        ["#3d5a45", "#8aa58a", "#dfe6ee", "#ffffff"],
+        ["#3f7f58", "#9cc28a", "#cfe3f0", "#e07a5f"],
+        ["#2f8f9d", "#7fc3c4", "#f2d4c9", "#e07a5f"],
+        ["#4f9468", "#a7cf8e", "#bcd8ef", "#8b5fbf"],
+        ["#e07a5f", "#f0a98c", "#9cc8ec", "#fbf8f3"],
+        ["#1f6f8b", "#3fa1c2", "#a9dcef", "#fbf8f3"],
+        ["#b9643d", "#e19a6b", "#f3d6b5", "#3d5bd9"],
+        ["#7e553a", "#c48d5a", "#e9d2ad", "#4f9468"],
+        ["#6b3b2e", "#c2643f", "#e9a07a", "#22264a"],
+        ["#3a3f5c", "#6c7193", "#b7b9cc", "#e07a5f"],
+        ["#22264a", "#3d5bd9", "#b5c2ef", "#f7efe2"],
+      ];
+
+      let seed = 11;
+      const rnd = () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+
+      // ===== the bowl's shape =====
+      // v runs from the foot (0) to the rim (1).
+      const R = (v) => 0.36 + 0.7 * Math.sin((v * Math.PI) / 2);
+      const Y = (v) => 0.84 * (1 - Math.cos((v * Math.PI) / 2));
+      const THICK = 0.034;
+      // The jagged line between shard i-1 and shard i. Neighbours share it, so they fit.
+      const bound = (i, v) => {
+        const k = ((i % N) + N) % N;
+        const j =
+          0.075 * Math.sin(v * 6.3 + k * 2.1) +
+          0.04 * Math.sin(v * 15.7 + k * 5.3) +
+          0.018 * Math.sin(v * 33 + k);
+        return (i * TAU) / N + j;
+      };
+      const at = (phi, v, off = 0) => {
+        const r = R(v) + off;
+        return new THREE.Vector3(r * Math.cos(phi), Y(v), r * Math.sin(phi));
+      };
+      // The outward normal of the surface, roughly: enough to sit seams on it.
+      const outward = (phi, v) => {
+        const dv = 0.001;
+        const t = at(phi, Math.min(1, v + dv)).sub(at(phi, Math.max(0, v - dv)));
+        const around = new THREE.Vector3(-Math.sin(phi), 0, Math.cos(phi));
+        return around.cross(t).normalize().negate();
+      };
+
+      // ===== a year of months =====
+      function makeYear() {
+        return PALETTES.map((p, m) => {
+          const rate = 0.7 + rnd() * 0.24;
+          const tiles = [];
+          let gaps = 0,
+            mended = 0;
+          for (let i = 0; i < 10 * 22; i++) {
+            const miss = rnd() > rate;
+            const mend = miss && rnd() < 0.62;
+            tiles.push(miss ? (mend ? 2 : 1) : 0);
+            if (miss && !mend) gaps++;
+            if (mend) mended++;
+          }
+          // A comeback is a run of mended days. Few, so the gold keeps meaning something.
+          return {
+            m,
+            rate,
+            tiles,
+            gaps,
+            mended,
+            comebacks: Math.min(3, Math.max(1, Math.round(mended / 14))),
+          };
+        });
+      }
+
+      function mosaicTextures(month) {
+        const W = 200,
+          H = 440,
+          C = 10,
+          Rw = 22,
+          tw = W / C,
+          th = H / Rw;
+        const col = document.createElement("canvas");
+        const bump = document.createElement("canvas");
+        col.width = bump.width = W;
+        col.height = bump.height = H;
+        const g = col.getContext("2d"),
+          b = bump.getContext("2d");
+        g.fillStyle = "#e9dfcd";
+        g.fillRect(0, 0, W, H);
+        b.fillStyle = "#000";
+        b.fillRect(0, 0, W, H);
+        const [lo, mid, hi, accent] = PALETTES[month.m];
+        const mix = (a, c, t) => {
+          const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+          const [x, y] = [p(a), p(c)];
+          return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`;
+        };
+        for (let r = 0; r < Rw; r++)
+          for (let c = 0; c < C; c++) {
+            const i = r * C + c;
+            const t = 1 - r / (Rw - 1); // canvas top is the rim
+            const n = rnd();
+            let fill =
+              n > 0.94
+                ? accent
+                : t < 0.5
+                  ? mix(lo, mid, t * 2 + (n - 0.5) * 0.25)
+                  : mix(mid, hi, (t - 0.5) * 2 + (n - 0.5) * 0.25);
+            const state = month.tiles[i];
+            if (state === 1) fill = "#c9c3b8";
+            const x = c * tw + 1.6,
+              y = r * th + 1.6,
+              w = tw - 3.2,
+              h = th - 3.2;
+            g.fillStyle = fill;
+            g.beginPath();
+            g.roundRect(x, y, w, h, 3);
+            g.fill();
+            if (state === 2) {
+              g.strokeStyle = "#f2b63f";
+              g.lineWidth = 2.2;
+              g.stroke();
+            }
+            b.fillStyle = state === 1 ? "#777" : "#fff";
+            b.beginPath();
+            b.roundRect(x, y, w, h, 3);
+            b.fill();
+          }
+        const map = new THREE.CanvasTexture(col);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = 8;
+        const bumpMap = new THREE.CanvasTexture(bump);
+        return { map, bumpMap };
+      }
+
+      // ===== scene =====
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      } catch {
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          '<p class="fail">This needs WebGL, which this browser has turned off.</p>',
+        );
+        throw new Error("No WebGL");
+      }
+      renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.toneMappingExposure = 1;
+      document.body.prepend(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.45;
+
+      const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 50);
+      // Back the camera off until the bowl's width fits the screen, on any shape of screen.
+      const fit = () => {
+        const aspect = innerWidth / innerHeight;
+        const halfH = Math.atan(Math.tan(THREE.MathUtils.degToRad(17)) * aspect);
+        const dist = Math.max(3.6, 1.25 / 0.92 / Math.tan(halfH));
+        camera.position.set(0, dist * 0.48, dist * 0.9);
+      };
+      fit();
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 0.32, 0);
+      controls.enableDamping = true;
+      controls.enablePan = false;
+      controls.minDistance = 2.2;
+      controls.maxDistance = 12;
+      controls.minPolarAngle = 0.25;
+      controls.maxPolarAngle = 1.75;
+      controls.autoRotate = !REDUCE;
+      controls.autoRotateSpeed = 0.6;
+
+      const key = new THREE.DirectionalLight("#fff6e8", 2.6);
+      key.position.set(2.5, 4, 2);
+      scene.add(key, new THREE.HemisphereLight("#cfd8ff", "#2a2f6a", 0.6));
+
+      // A soft shadow under the bowl
+      {
+        const c = document.createElement("canvas");
+        c.width = c.height = 128;
+        const g = c.getContext("2d");
+        const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        grad.addColorStop(0, "rgba(10,14,50,.55)");
+        grad.addColorStop(1, "rgba(10,14,50,0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 128, 128);
+        const shadow = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.8, 2.8),
+          new THREE.MeshBasicMaterial({
+            map: new THREE.CanvasTexture(c),
+            transparent: true,
+            depthWrite: false,
+          }),
+        );
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.y = -0.045;
+        scene.add(shadow);
+      }
+
+      const bowl = new THREE.Group();
+      scene.add(bowl);
+
+      const gold = new THREE.MeshStandardMaterial({
+        color: "#f2b63f",
+        metalness: 1,
+        roughness: 0.22,
+        emissive: "#6b4300",
+        emissiveIntensity: 0.25,
+      });
+      const inner = new THREE.MeshPhysicalMaterial({
+        color: "#f3eadb",
+        roughness: 0.38,
+        clearcoat: 0.6,
+        clearcoatRoughness: 0.2,
+      });
+      const body = new THREE.MeshStandardMaterial({ color: "#d6c2a2", roughness: 0.9 });
+
+      // The foot: the year's base, there from the start.
+      {
+        const foot = new THREE.Mesh(
+          new THREE.CylinderGeometry(R(0) + 0.005, R(0) - 0.05, 0.06, 72),
+          [body, inner, body],
+        );
+        foot.position.y = -0.012;
+        bowl.add(foot);
+      }
+
+      // One shard: a slab between two jagged lines, glazed mosaic outside, plain glaze inside.
+      function shardGeometry(i) {
+        const rows = 28,
+          cols = 12;
+        const pos = [],
+          uv = [],
+          idx = [];
+        const groups = [];
+        const centre = at((bound(i, 0.55) + bound(i + 1, 0.55)) / 2, 0.55);
+        const P = (u, v, off) => {
+          const phi = bound(i, v) + (bound(i + 1, v) - bound(i, v)) * u;
+          return at(phi, v, off).sub(centre);
+        };
+        const surface = (off, flip, mat) => {
+          const start = pos.length / 3,
+            first = idx.length;
+          for (let a = 0; a <= rows; a++)
+            for (let b = 0; b <= cols; b++) {
+              const p = P(b / cols, a / rows, off);
+              pos.push(p.x, p.y, p.z);
+              uv.push(b / cols, a / rows);
+            }
+          for (let a = 0; a < rows; a++)
+            for (let b = 0; b < cols; b++) {
+              const p = start + a * (cols + 1) + b,
+                q = p + cols + 1;
+              if (flip) idx.push(p, p + 1, q, p + 1, q + 1, q);
+              else idx.push(p, q, p + 1, p + 1, q, q + 1);
+            }
+          groups.push([first, idx.length - first, mat]);
+        };
+        // A strip joining the outer and inner faces along one edge.
+        const edge = (points) => {
+          const start = pos.length / 3,
+            first = idx.length;
+          points.forEach(([u, v]) => {
+            const o = P(u, v, THICK / 2),
+              n = P(u, v, -THICK / 2);
+            pos.push(o.x, o.y, o.z, n.x, n.y, n.z);
+            uv.push(0, 0, 0, 1);
+          });
+          for (let k = 0; k < points.length - 1; k++) {
+            const a = start + k * 2;
+            idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+          }
+          groups.push([first, idx.length - first, 2]);
+        };
+        surface(THICK / 2, false, 0);
+        surface(-THICK / 2, true, 1);
+        const line = (n, f) => Array.from({ length: n + 1 }, (_, k) => f(k / n));
+        edge(line(rows, (t) => [0, t]).reverse());
+        edge(line(rows, (t) => [1, t]));
+        edge(line(cols, (t) => [t, 1]).reverse());
+        edge(line(cols, (t) => [t, 0]));
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        geo.setIndex(idx);
+        groups.forEach(([s, c, m]) => geo.addGroup(s, c, m));
+        geo.computeVertexNormals();
+        return { geo, centre, P };
+      }
+
+      // A gold line along points on the surface, as a thin tube.
+      const tube = (points, radius) =>
+        new THREE.Mesh(
+          new THREE.TubeGeometry(
+            new THREE.CatmullRomCurve3(points),
+            points.length * 4,
+            radius,
+            6,
+            false,
+          ),
+          gold,
+        );
+
+      let year, shards, seams;
+      const state = { present: new Array(N).fill(false), selected: -1 };
+
+      function build() {
+        if (shards) {
+          shards.forEach(
+            (s) => (bowl.remove(s.group), s.group.traverse((o) => o.geometry?.dispose())),
+          );
+          seams.forEach((s) => (bowl.remove(s), s.geometry.dispose()));
+        }
+        year = makeYear();
+        shards = year.map((month, i) => {
+          const { geo, centre, P } = shardGeometry(i);
+          const { map, bumpMap } = mosaicTextures(month);
+          const outer = new THREE.MeshPhysicalMaterial({
+            map,
+            bumpMap,
+            bumpScale: 1.2,
+            roughness: 0.32,
+            clearcoat: 0.9,
+            clearcoatRoughness: 0.12,
+          });
+          const mesh = new THREE.Mesh(geo, [outer, inner, body]);
+          mesh.userData.month = i;
+          const group = new THREE.Group();
+          group.add(mesh);
+          group.position.copy(centre);
+          // Cracks mended in gold: one for each comeback that month.
+          for (let c = 0; c < month.comebacks; c++) {
+            let u = 0.2 + rnd() * 0.6,
+              v = 0.18 + rnd() * 0.6;
+            const pts = [];
+            const steps = 4 + Math.floor(rnd() * 3);
+            const du = (rnd() - 0.5) * 0.2;
+            for (let s = 0; s < steps; s++) {
+              pts.push(P(u, v, THICK / 2 + 0.004));
+              u = Math.min(0.95, Math.max(0.05, u + du + (rnd() - 0.5) * 0.22));
+              v = Math.min(0.96, Math.max(0.04, v + 0.05 + rnd() * 0.05));
+            }
+            group.add(tube(pts, 0.005));
+          }
+          // Where it flies in from: out and up, turned.
+          const dir = centre.clone().setY(0).normalize();
+          const from = centre
+            .clone()
+            .add(dir.multiplyScalar(1.9))
+            .add(new THREE.Vector3(0, 0.9 + rnd() * 0.6, 0));
+          const spin = new THREE.Euler(
+            (rnd() - 0.5) * 2.4,
+            (rnd() - 0.5) * 2.4,
+            (rnd() - 0.5) * 2.4,
+          );
+          group.visible = false;
+          bowl.add(group);
+          return { group, mesh, centre, from, spin, t: 0, target: 0, lift: 0 };
+        });
+        // The seam between shard i-1 and i, outside and in. Shown when both are in.
+        seams = Array.from({ length: N }, (_, i) => {
+          const s = new THREE.Group();
+          for (const off of [THICK / 2 + 0.003, -THICK / 2 - 0.003]) {
+            const pts = Array.from({ length: 30 }, (_, k) => at(bound(i, k / 29), k / 29, off));
+            s.add(tube(pts, 0.0085));
+          }
+          s.scale.setScalar(0.0001);
+          bowl.add(s);
+          s.userData.show = 0;
+          return s;
+        });
+        state.selected = -1;
+        renderMonths();
+        showCard();
+      }
+
+      // ===== months strip and card =====
+      const monthsEl = document.getElementById("months");
+      function renderMonths() {
+        monthsEl.innerHTML = NAMES.map(
+          (n, i) =>
+            `<button type="button" class="month${state.selected === i ? " sel" : ""}" aria-pressed="${state.present[i]}" aria-label="${n}" style="--c:${PALETTES[i][1]}">${n[0]}<i></i></button>`,
+        ).join("");
+      }
+      monthsEl.addEventListener("click", (e) => {
+        const b = e.target.closest(".month");
+        if (!b) return;
+        const i = [...monthsEl.children].indexOf(b);
+        setPresent(i, !state.present[i]);
+        if (state.present[i]) select(i);
+        else if (state.selected === i) select(-1);
+      });
+      const card = document.getElementById("card");
+      function showCard() {
+        const i = state.selected;
+        if (i < 0) {
+          const inYear = year.filter((_, k) => state.present[k]);
+          if (!inYear.length) return card.classList.add("hide");
+          const comebacks = inYear.reduce((n, m) => n + m.comebacks, 0);
+          const rate = Math.round((inYear.reduce((n, m) => n + m.rate, 0) / inYear.length) * 100);
+          card.innerHTML = `<b>${inYear.length === N ? "The year" : `${inYear.length} of 12 months`}</b><span>${rate}% done · <i></i>${comebacks} comebacks in gold</span>`;
+        } else {
+          const m = year[i];
+          card.innerHTML = `<b>${NAMES[i]}</b><span>${Math.round(m.rate * 100)}% done · <i></i>${m.comebacks} ${m.comebacks === 1 ? "comeback" : "comebacks"} · ${m.gaps} gaps left</span>`;
+        }
+        card.classList.remove("hide");
+      }
+      function select(i) {
+        state.selected = i;
+        shards.forEach((s, k) => (s.lift = k === i ? 1 : 0));
+        renderMonths();
+        showCard();
+        if (i >= 0) buzz(8);
+      }
+      function setPresent(i, on) {
+        state.present[i] = on;
+        shards[i].target = on ? 1 : 0;
+        if (on) shards[i].group.visible = true;
+        if (REDUCE) shards[i].t = shards[i].target;
+        renderMonths();
+        showCard();
+      }
+
+      // ===== play the year =====
+      let timers = [];
+      function play() {
+        timers.forEach(clearTimeout);
+        select(-1);
+        for (let i = 0; i < N; i++) setPresent(i, false);
+        if (REDUCE) {
+          for (let i = 0; i < N; i++) setPresent(i, true);
+          return;
+        }
+        timers = Array.from({ length: N }, (_, i) =>
+          setTimeout(() => setPresent(i, true), 700 + i * 380),
+        );
+      }
+      document.getElementById("play").onclick = play;
+      document.getElementById("reroll").onclick = () => {
+        seed = (Math.random() * 1e9) | 0;
+        build();
+        play();
+      };
+
+      // ===== tap a shard =====
+      const ray = new THREE.Raycaster(),
+        ptr = new THREE.Vector2();
+      let down = null;
+      renderer.domElement.addEventListener(
+        "pointerdown",
+        (e) => (down = { x: e.clientX, y: e.clientY }),
+      );
+      renderer.domElement.addEventListener("pointerup", (e) => {
+        if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+        ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+        ray.setFromCamera(ptr, camera);
+        const hit = ray.intersectObjects(
+          shards.filter((s) => s.group.visible).map((s) => s.mesh),
+        )[0];
+        const i = hit ? hit.object.userData.month : -1;
+        select(i === state.selected ? -1 : i);
+      });
+
+      // ===== tilt to turn (phones) =====
+      const tiltBtn = document.getElementById("tilt");
+      let tilt = null;
+      if ("DeviceOrientationEvent" in window && matchMedia("(pointer: coarse)").matches)
+        tiltBtn.hidden = false;
+      tiltBtn.onclick = async () => {
+        if (tilt) {
+          tilt = null;
+          tiltBtn.textContent = "Tilt to turn";
+          controls.autoRotate = !REDUCE;
+          return;
+        }
+        try {
+          if (
+            typeof DeviceOrientationEvent.requestPermission === "function" &&
+            (await DeviceOrientationEvent.requestPermission()) !== "granted"
+          )
+            return;
+        } catch {
+          return;
+        }
+        tilt = { x: 0, y: 0 };
+        controls.autoRotate = false;
+        tiltBtn.textContent = "Stop tilting";
+      };
+      addEventListener("deviceorientation", (e) => {
+        if (!tilt || e.gamma == null) return;
+        tilt.y = ((e.gamma ?? 0) / 45) * 0.9;
+        tilt.x = (((e.beta ?? 45) - 45) / 45) * 0.25;
+      });
+
+      // ===== loop =====
+      const easeOutBack = (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+      const clock = new THREE.Clock();
+      const q0 = new THREE.Quaternion(),
+        q = new THREE.Quaternion();
+      function frame() {
+        const dt = Math.min(0.05, clock.getDelta()),
+          time = clock.elapsedTime;
+        shards.forEach((s, i) => {
+          const before = s.t;
+          s.t += Math.sign(s.target - s.t) * Math.min(Math.abs(s.target - s.t), dt / 0.9);
+          if (before < 1 && s.t === 1) buzz(12);
+          if (s.t === 0 && s.target === 0) s.group.visible = false;
+          const e = s.target === 1 ? easeOutBack(s.t) : s.t * s.t;
+          const lift = (s.lift ? 1 : 0) * 0.14;
+          s.liftNow = (s.liftNow ?? 0) + (lift - (s.liftNow ?? 0)) * Math.min(1, dt * 10);
+          const outward = s.centre.clone().setY(0).normalize().multiplyScalar(s.liftNow);
+          s.group.position
+            .copy(s.from)
+            .lerp(s.centre, e)
+            .add(outward)
+            .add(new THREE.Vector3(0, s.liftNow * 0.25, 0));
+          q.setFromEuler(s.spin);
+          s.group.quaternion.copy(q).slerp(q0, Math.min(1, Math.max(0, e)));
+        });
+        seams.forEach((s, i) => {
+          const a = shards[(i - 1 + N) % N],
+            b = shards[i];
+          const want = a.t === 1 && b.t === 1 && !(a.liftNow > 0.02) && !(b.liftNow > 0.02) ? 1 : 0;
+          s.userData.show += (want - s.userData.show) * Math.min(1, dt * 6);
+          s.scale.setScalar(Math.max(0.0001, s.userData.show));
+          s.visible = s.userData.show > 0.01;
+        });
+        // A light that drifts slowly, so the gold catches it.
+        key.position.set(Math.cos(time * 0.15) * 3, 4, Math.sin(time * 0.15) * 3);
+        if (tilt) {
+          bowl.rotation.y += (tilt.y - bowl.rotation.y) * 0.08;
+          bowl.rotation.x += (tilt.x - bowl.rotation.x) * 0.08;
+        }
+        controls.update();
+        renderer.render(scene, camera);
+        requestAnimationFrame(frame);
+      }
+
+      addEventListener("resize", () => {
+        renderer.setSize(innerWidth, innerHeight);
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        fit();
+      });
+
+      build();
+      frame();
+      play();
+    </script>
+  </body>
+</html>
