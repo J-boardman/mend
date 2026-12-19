@@ -1,12 +1,19 @@
 import { useId } from "react";
 
-type Props = { size?: number | string; tile?: boolean; title?: string };
+type Props = { size?: number | string; tile?: boolean; title?: string; className?: string };
 
 // The Mend mark: a bowl mended with gold. `tile` adds the cornflower app-icon square.
-export function BowlMark({ size = 120, tile = false, title = "Mend" }: Props) {
+export function BowlMark({ size = 120, tile = false, title = "Mend", className }: Props) {
   const clip = useId();
   return (
-    <svg viewBox="0 0 120 120" width={size} height={size} role="img" aria-label={title}>
+    <svg
+      viewBox="0 0 120 120"
+      width={size}
+      height={size}
+      role="img"
+      aria-label={title}
+      className={className}
+    >
       {tile && <rect width="120" height="120" rx="27" fill="var(--cornflower)" />}
       <ellipse cx="61" cy="92" rx="31" ry="5" fill="#00000026" />
       <g transform="rotate(-7 60 62)">

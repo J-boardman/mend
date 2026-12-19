@@ -9,7 +9,10 @@ Keep this file short. It is a map, not a manual.
 | Layer     | Choice                                               |
 | --------- | ---------------------------------------------------- |
 | Toolchain | Vite+ (`vp`) with pnpm. Never call npm.              |
-| UI        | React + TypeScript, single-page app                  |
+| UI        | React + TypeScript, single-page app, installable PWA |
+| Routing   | TanStack Router, file-based (`src/routes/`)          |
+| Data      | TanStack Query via `@convex-dev/react-query`         |
+| Styling   | Tailwind v4 + shadcn/ui (`src/components/ui/`)       |
 | Backend   | Convex (`convex/`)                                   |
 | Auth      | WorkOS AuthKit via `@convex-dev/workos`              |
 | Hosting   | Convex static hosting (`@convex-dev/static-hosting`) |
@@ -29,7 +32,9 @@ vp run deploy        # deploy the backend to production and upload the site
 
 ## Layout
 
-- `src/`: React app. `main.tsx` wires the AuthKit and Convex providers; `App.tsx` is the shell.
+- `src/`: React app. `main.tsx` wires AuthKit, Convex, TanStack Query and the router; `router.tsx` builds the router and query clients; `routes/` holds one file per page (`routeTree.gen.ts` is generated, never edit it).
+- `src/components/ui/`: shadcn components. Add more with `vp dlx shadcn@latest add <name>`, then check the `cn` import points at `@/lib/utils`.
+- `public/`: PWA manifest, icons and `sw.js` (registered in production builds only).
 - `convex/`: schema, functions and auth config. `convex/lib/` holds shared helpers.
 - `convex.json`: tells Convex how to set up WorkOS for each deployment.
 - `.env.production`: public build settings for the live site (production WorkOS client ID and redirect URI).
@@ -48,6 +53,9 @@ vp run deploy        # deploy the backend to production and upload the site
 4. **Honesty in the product.** Gaps stay visible, mends are gold, and mends are never sold.
 5. **Voice.** Plain, warm, specific. British spelling, sentence case, no exclamation marks, no guilt.
 6. **Licence.** AGPL-3.0-only.
+7. **Every mutation has an optimistic update.** Call mutations through `useConvexMutation(...).withOptimisticUpdate(...)`, memoised with `useMemo` (it returns a new function each render). The UI changes on tap; Convex rolls it back if the mutation fails.
+8. **Routes preload their data.** A route's `loader` starts its Convex queries with `context.queryClient.prefetchQuery(convexQuery(...))`, so hovering or touching a link warms the page (`defaultPreload: "intent"`; use `preload="viewport"` on links that should warm when visible). Don't await auth-dependent queries in a loader: they wait on sign-in and would hold the page.
+9. **No first-person names.** `users.current`, not `users.me`; `user`, not `me`.
 
 <!--VITE PLUS START-->
 
