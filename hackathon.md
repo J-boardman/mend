@@ -8,17 +8,18 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://trustworthy-pika-649.ap-southeast-2.convex.cloud
 - **Components:** @convex-dev/static-hosting
-- **Partner stack:** convex, workos
+- **Partner stack:** convex, workos, sentry
 - **Convex features:** schema, indexes, queries, mutations, optimistic updates, realtime queries, static hosting
 - **Auth:** WorkOS
 - **AI models:** none
 - **Started:** 2026-12-18T23:34:37Z
-- **Last updated:** 2026-12-19T08:00:00Z
+- **Last updated:** 2026-12-19T10:17:54Z
 
 ## Partner evidence
 
 - **Convex:** users, habits and check-ins tables with indexes; queries for habits and a month of check-ins; mutations to create, edit and stop habits and to log days; serves the site through the static hosting component (`convex/schema.ts`, `convex/users.ts`, `convex/habits.ts`, `convex/checkIns.ts`, `convex/convex.config.ts`)
 - **WorkOS:** AuthKit sign-in, with Convex verifying its tokens (`src/main.tsx`, `convex/auth.config.ts`, `convex.json`)
+- **Sentry:** `@sentry/react` reports errors through React 19's error hooks and traces page loads by route, with the WorkOS user id as the only user field; the build uploads source maps with `@sentry/vite-plugin` when an upload token is present (`src/lib/sentry.ts`, `src/main.tsx`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `vite.config.ts`)
 
 ## Log
 
@@ -75,3 +76,12 @@ today, and tiles fly into the piece. Every write updates the screen
 optimistically (`convex/habits.ts`, `convex/checkIns.ts`,
 `convex/lib/rules.ts`, `src/components/today/`, `src/lib/piece.ts`,
 `src/lib/actions.ts`).
+
+### 2026-12-19 - 470c822, d0737b6
+
+Added Sentry to the live app. Crashes, failed page loads and unhandled errors
+are reported with readable stack traces: deploys upload hidden source maps to
+Sentry and delete them before the site goes up. Page loads are traced by route.
+No session replay, cookies, headers or request bodies are sent, and people see
+a calm error page instead of a raw one (`src/lib/sentry.ts`, `src/main.tsx`,
+`src/routes/__root.tsx`, `vite.config.ts`).
