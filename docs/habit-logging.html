@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <title>Ways to log a habit</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       name="description"
-      content="A thinking session on the different ways Mend could let people create and log habits: taps, holds, counts, dials, bands, timers, routines, weekly grids, avoid habits and swipes, each as a working demo, with the habit model, animation principles and a build recommendation."
+      content="Twelve ways to log a habit in Mend, each one playable. Every habit you keep lays tiles in a shared December mosaic; slip on the avoid habit to leave a gap, then mend it in gold."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,555 +17,576 @@
     <style>
       :root {
         color-scheme: light dark;
-        --bg: light-dark(#fbf8f3, #15172a);
-        --panel: light-dark(#f4ece0, #1d2036);
-        --card: light-dark(#fffdf9, #22253f);
-        --line: light-dark(#e6dccb, #30345a);
+        --ground: light-dark(#fbf8f3, #15172a);
+        --card: light-dark(#fffdf9, #1f2238);
+        --well: light-dark(#f4ece0, #282b47);
+        --line: light-dark(#e6dccb, #343858);
         --ink: light-dark(#22264a, #eeeef5);
-        --mute: light-dark(#5b5f78, #a9acc4);
-        --blue: #3d5bd9;
-        --blue-ink: light-dark(#3d5bd9, #8299f2);
+        --mute: light-dark(#6a6e86, #a3a7c2);
+        --cornflower: #3d5bd9;
         --gold: #f2b63f;
         --clay: #e07a5f;
         --oat: #f7efe2;
-        --oat2: #e6dccb;
+        --oat-shade: #e6dccb;
         --gap: #c9c3b8;
-        --leaf: #6fae7e;
+        --leaf: #4f9468;
+        --night: light-dark(#22264a, #b9c3f5);
+        --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
         --f-d: "Young Serif", Georgia, serif;
         --f-b: Figtree, "Helvetica Neue", system-ui, sans-serif;
       }
-      :root[data-theme="light"] {
-        color-scheme: light;
-      }
-      :root[data-theme="dark"] {
-        color-scheme: dark;
-      }
+
+      /* Feels like an app, not a page: no selection, no callouts, no tap flashes, no stray drags. */
       * {
         box-sizing: border-box;
         min-width: 0;
+        -webkit-tap-highlight-color: transparent;
       }
-      html {
-        scroll-padding-top: 72px;
-        scroll-behavior: smooth;
+      html,
+      body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        overscroll-behavior: none;
       }
+      img,
+      svg {
+        -webkit-user-drag: none;
+      }
+      button {
+        all: unset;
+        touch-action: manipulation;
+      }
+      :focus {
+        outline: none;
+      }
+      :focus-visible {
+        outline: 2.5px solid var(--cornflower);
+        outline-offset: 3px;
+        border-radius: 10px;
+      }
+
       body {
         margin: 0;
-        background: var(--bg);
+        background: var(--ground);
         color: var(--ink);
-        font: 16.5px/1.6 var(--f-b);
-        overflow-x: clip;
+        font: 16px/1.5 var(--f-b);
         -webkit-font-smoothing: antialiased;
+        cursor: default;
       }
       h1,
       h2,
       h3 {
         font-family: var(--f-d);
         font-weight: 400;
-        line-height: 1.06;
         margin: 0;
+        line-height: 1.05;
         text-wrap: balance;
       }
-      h1 {
-        font-size: clamp(36px, 5vw, 54px);
-      }
-      h2 {
-        font-size: clamp(30px, 3.4vw, 42px);
-      }
-      h3 {
-        font-size: 23px;
-        margin: 0 0 4px;
-      }
-      p {
-        margin: 0 0 0.8em;
-        max-width: 68ch;
-      }
-      ul {
-        margin: 0;
-        padding-left: 1.2em;
-      }
-      li + li {
-        margin-top: 0.35em;
-      }
-      strong {
-        font-weight: 600;
-      }
-      code {
-        font:
-          0.86em ui-monospace,
-          Menlo,
-          monospace;
-        background: var(--card);
-        border: 1px solid var(--line);
-        padding: 0.05em 0.35em;
-        border-radius: 5px;
-        overflow-wrap: anywhere;
-      }
-      pre {
-        overflow-x: auto;
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        padding: 14px 16px;
-        font:
-          13.5px/1.6 ui-monospace,
-          Menlo,
-          monospace;
-        margin: 0;
-      }
-      pre code {
-        border: 0;
-        padding: 0;
-        background: none;
-      }
-      .band {
-        padding-block: clamp(32px, 4.5vw, 64px);
-        padding-left: max(5vw, 16px);
-        padding-right: max(5vw, 16px);
-      }
-      .alt {
-        background: var(--panel);
-      }
-      .in {
-        max-width: 1240px;
-        margin: 0 auto;
-      }
-      .muted {
-        color: var(--mute);
-      }
-      .small {
-        font-size: 14px;
-      }
-      :focus-visible {
-        outline: 2px solid var(--blue-ink);
-        outline-offset: 3px;
-        border-radius: 8px;
-      }
-      button {
-        font: inherit;
-        color: inherit;
-        touch-action: manipulation;
-        -webkit-tap-highlight-color: transparent;
-      }
 
-      /* hero */
-      .hero {
+      /* ===== the table: piece on the left, things to play with on the right ===== */
+      .app {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: clamp(24px, 4vw, 56px);
-        align-items: center;
+        grid-template-columns: minmax(340px, 38%) minmax(0, 1fr);
+        min-height: 100dvh;
       }
-      .meta {
-        font-size: 15px;
-        color: var(--mute);
-        margin-bottom: 16px;
-      }
-      .dek {
-        font-size: 18px;
-        color: var(--mute);
-        margin-top: 16px;
-      }
-      .pick {
-        margin-top: 22px;
-        border-left: 3px solid var(--gold);
-        padding: 4px 0 4px 16px;
-      }
-      .wall {
-        background: var(--blue);
-        border-radius: 28px;
-        padding: 22px;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        box-shadow: 0 22px 50px #22264a33;
-      }
-      .wall i {
-        aspect-ratio: 1;
-        border-radius: 12px;
-        display: grid;
-        place-items: center;
-        background: #ffffff1c;
+      .table {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        background: var(--cornflower);
         color: #fff;
-        font-style: normal;
-        font-size: 13px;
-        font-weight: 600;
-        text-align: center;
-        line-height: 1.2;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: 28px clamp(20px, 3vw, 40px);
+        gap: 20px;
+      }
+      .table .month {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      .table .month h2 {
+        font-size: 30px;
+      }
+      .table .month span {
+        font-size: 14px;
+        opacity: 0.75;
+      }
+      .frame {
+        align-self: center;
+        background: #1b1f45;
         padding: 6px;
-        transition:
-          transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4),
-          background 0.4s;
+        border-radius: 14px;
+        box-shadow:
+          0 1px 0 rgb(255 255 255 / 0.25) inset,
+          0 24px 50px -20px rgb(12 18 60 / 0.6);
       }
-      .wall i.on {
-        background: var(--oat);
-        color: #22264a;
-        transform: scale(1.04);
-      }
-      .wall i.gold {
-        box-shadow: inset 0 0 0 3px var(--gold);
-      }
-
-      .links {
-        position: relative;
-        z-index: 5;
-        background: color-mix(in srgb, var(--bg) 92%, transparent);
-        backdrop-filter: blur(10px);
-        border-block: 1px solid var(--line);
-      }
-      @media (min-width: 900px) {
-        .links {
-          position: sticky;
-          top: 0;
-        }
-      }
-      .links .in {
-        display: flex;
-        gap: 4px;
-        overflow-x: auto;
-        padding: 8px 0;
-        scrollbar-width: none;
-      }
-      .links a {
-        flex: none;
-        text-decoration: none;
-        padding: 10px 14px;
-        border-radius: 999px;
-        font-size: 15px;
-        color: var(--mute);
-      }
-      .links a:hover {
-        color: var(--ink);
-        background: var(--panel);
-      }
-
-      .head {
-        margin-bottom: 24px;
-      }
-      .head p {
-        margin-top: 10px;
-        font-size: 18px;
-        color: var(--mute);
-      }
-      .grid {
+      #piece {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-        gap: 16px;
+        grid-template-columns: repeat(24, 1fr);
+        gap: 2px;
+        aspect-ratio: 3 / 2;
       }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        padding: 18px 20px;
+      #piece i {
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--c) 16%, #d8cebd);
+        transition: background 0.5s var(--settle);
       }
-      .card .k {
-        font-size: 14px;
-        color: var(--mute);
-        display: block;
-        margin-bottom: 2px;
+      #piece i.on {
+        background: var(--c);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
       }
-      .scroll {
-        overflow-x: auto;
+      #piece i.gap {
+        background: var(--gap);
+        box-shadow: inset 0 0 0 1px rgb(34 38 74 / 0.12);
       }
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        font-size: 15px;
+      #piece i.mend {
+        background: var(--c);
+        box-shadow:
+          inset 0 0 0 1px var(--gold),
+          0 0 0 0.5px var(--gold);
       }
-      th,
-      td {
-        text-align: left;
-        vertical-align: top;
-        padding: 11px 14px 11px 0;
-        border-bottom: 1px solid var(--line);
+      #piece i.pop {
+        animation: pop 0.45s var(--spring);
       }
-      th {
-        font-weight: 500;
-        color: var(--mute);
-        font-size: 14px;
-      }
-      td:first-child {
-        font-weight: 600;
-      }
-      .tag {
-        display: inline-block;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 2px 10px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--gold) 28%, transparent);
-      }
-      .tag.b {
-        background: color-mix(in srgb, var(--blue) 18%, transparent);
-      }
-      .tag.c {
-        background: color-mix(in srgb, var(--clay) 22%, transparent);
-      }
-
-      /* gallery */
-      .gallery {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-        gap: 18px;
-      }
-      .demo {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 22px;
-        overflow: hidden;
-        display: grid;
-        grid-template-rows: auto 1fr;
-      }
-      .stage {
-        background: var(--blue);
-        color: #fff;
-        min-height: 250px;
-        padding: 52px 20px 20px;
-        display: grid;
-        place-items: center;
-        position: relative;
-        overflow: hidden;
-        user-select: none;
-        -webkit-user-select: none;
-      }
-      .about {
-        padding: 16px 20px 18px;
-      }
-      .about .use {
-        font-size: 14px;
-        color: var(--mute);
-        margin-bottom: 6px;
-      }
-      .about p {
-        font-size: 15px;
-        margin: 6px 0 0;
-      }
-      .about .fit {
-        margin-top: 10px;
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-      }
-      .read {
-        font-family: var(--f-d);
-        font-size: 34px;
-        line-height: 1;
-      }
-      .sub {
-        font-size: 14px;
-        opacity: 0.8;
-      }
-      .pill {
-        height: 44px;
-        padding: 0 20px;
-        border-radius: 999px;
-        border: 0;
-        background: var(--oat);
-        color: #22264a;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      .pill.ghost {
-        background: transparent;
-        color: #fff;
-        box-shadow: inset 0 0 0 1.5px #ffffff99;
-      }
-      .reset {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        height: 32px;
-        padding: 0 12px;
-        border-radius: 999px;
-        border: 0;
-        background: #ffffff22;
-        color: #fff;
-        font-size: 13px;
-        cursor: pointer;
-      }
-
-      /* mini piece shared by demos: tiles that lay as you log */
-      .piece {
-        display: grid;
-        grid-template-columns: repeat(12, 1fr);
-        gap: 3px;
-        width: 100%;
-        max-width: 260px;
-      }
-      .piece b {
-        aspect-ratio: 1;
-        border-radius: 3px;
-        background: #ffffff26;
-        transition:
-          background 0.35s,
-          transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5),
-          box-shadow 0.3s;
-      }
-      .piece b.on {
-        background: var(--oat);
-        transform: scale(1.08);
-      }
-      .piece b.pre {
-        background: #ffffff55;
-      }
-      .piece b.mend {
-        background: var(--oat);
-        box-shadow: inset 0 0 0 1.5px var(--gold);
-      }
-
-      /* 1 tap */
-      .tapTile {
-        width: 132px;
-        height: 132px;
-        border-radius: 30px;
-        border: 0;
-        background: #ffffff26;
-        color: #fff;
-        font-weight: 700;
-        font-size: 17px;
-        cursor: pointer;
-        display: grid;
-        place-items: center;
-        transition:
-          transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5),
-          background 0.3s;
-        position: relative;
-      }
-      .tapTile:active {
-        transform: scale(0.94);
-      }
-      .tapTile.on {
-        background: var(--oat);
-        color: #22264a;
-        transform: rotate(-4deg) scale(1.04);
-      }
-      .spark {
-        position: absolute;
-        width: 10px;
-        height: 10px;
-        border-radius: 3px;
-        background: var(--oat);
-        pointer-events: none;
-        animation: fly 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
-      }
-      @keyframes fly {
-        to {
-          transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.4);
-          opacity: 0;
-        }
-      }
-
-      /* 2 hold */
-      .hold {
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        border: 0;
-        background: none;
-        cursor: pointer;
-        position: relative;
-        display: grid;
-        place-items: center;
-      }
-      .hold svg {
-        position: absolute;
-        inset: 0;
-        transform: rotate(-90deg);
-      }
-      .hold circle {
-        fill: none;
-        stroke-width: 10;
-        stroke-linecap: round;
-      }
-      .hold .tr {
-        stroke: #ffffff2b;
-      }
-      .hold .fg {
-        stroke: var(--oat);
-        stroke-dasharray: 440;
-        stroke-dashoffset: 440;
-      }
-      .hold span {
-        font-weight: 700;
-        font-size: 16px;
-        color: #fff;
-      }
-      .hold.done .fg {
-        stroke: var(--oat);
-      }
-      .hold.done {
-        animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+      #piece i.glint {
+        animation: glint 1.4s ease-out;
       }
       @keyframes pop {
+        from {
+          transform: scale(1.6);
+        }
+      }
+      @keyframes glint {
+        30% {
+          box-shadow:
+            inset 0 0 0 1px var(--gold),
+            0 0 10px 2px var(--gold);
+        }
+      }
+      .tally {
+        display: flex;
+        gap: 18px;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        align-items: center;
+      }
+      .tally b {
+        font-size: 22px;
+        font-weight: 600;
+        margin-right: 6px;
+      }
+      .tally i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 2px;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      .tally .t-on i {
+        background: var(--oat);
+      }
+      .tally .t-gap i {
+        background: var(--gap);
+      }
+      .tally .t-mend i {
+        background: var(--cornflower);
+        box-shadow: inset 0 0 0 1.5px var(--gold);
+        outline: 1px solid rgb(255 255 255 / 0.5);
+      }
+      .tally .clear {
+        margin-left: auto;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: rgb(255 255 255 / 0.14);
+        transition: transform 0.2s var(--spring);
+      }
+      .tally .clear:active {
+        transform: scale(0.94);
+      }
+
+      main {
+        padding: 56px clamp(20px, 4vw, 56px) 120px;
+        max-width: 920px;
+      }
+      .hero h1 {
+        font-size: clamp(40px, 5.4vw, 68px);
+        letter-spacing: -0.01em;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: var(--cornflower);
+      }
+      .hero p {
+        margin: 16px 0 0;
+        font-size: 18px;
+        color: var(--mute);
+        max-width: 34ch;
+      }
+
+      /* ===== cards ===== */
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 44px;
+      }
+      .card {
+        --h: var(--cornflower);
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        padding: 18px 18px 16px;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 300px;
+        overflow: hidden;
+        transition:
+          border-color 0.4s,
+          box-shadow 0.4s;
+      }
+      .card.wide {
+        grid-column: span 2;
+        min-height: 260px;
+      }
+      .card.kept {
+        border-color: color-mix(in srgb, var(--h) 45%, var(--line));
+        box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--h) 70%, transparent);
+      }
+      .card.nudge {
+        animation: nudge 0.9s var(--spring);
+      }
+      @keyframes nudge {
+        30% {
+          transform: scale(1.025);
+          box-shadow: 0 0 0 4px color-mix(in srgb, var(--h) 40%, transparent);
+        }
+      }
+      .card .top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: start;
+      }
+      .card h3 {
+        font-size: 21px;
+      }
+      .rule {
+        flex: none;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 4px 10px 4px 9px;
+        border-radius: 99px;
+        color: var(--h);
+        background: color-mix(in srgb, var(--h) 11%, transparent);
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        transition:
+          background 0.35s,
+          color 0.35s;
+        white-space: nowrap;
+      }
+      .rule svg {
+        width: 0;
+        height: 12px;
+        transition: width 0.35s var(--spring);
+      }
+      .card.kept .rule {
+        background: var(--h);
+        color: var(--card);
+      }
+      .card.kept .rule svg {
+        width: 12px;
+      }
+      .stage {
+        display: grid;
+        place-items: center;
+        position: relative;
+        padding: 12px 0;
+      }
+      .card .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-size: 13.5px;
+        color: var(--mute);
+      }
+      .w1 {
+        flex: none;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--mute);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .w1::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 2px;
+        background: var(--cornflower);
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--well);
+        border-radius: 99px;
+        padding: 3px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .seg button {
+        padding: 4px 11px;
+        border-radius: 99px;
+        color: var(--mute);
+        transition:
+          background 0.25s,
+          transform 0.25s var(--spring);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--card);
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+      }
+      .pill {
+        display: inline-block;
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 9px 16px;
+        border-radius: 99px;
+        background: var(--well);
+        color: var(--ink);
+        transition: transform 0.25s var(--spring);
+      }
+      .pill:active,
+      .seg button:active {
+        transform: scale(0.94);
+      }
+      .pill.solid {
+        background: var(--ink);
+        color: var(--ground);
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* flip */
+      .flip {
+        display: block;
+        position: relative;
+        width: 112px;
+        aspect-ratio: 1;
+        perspective: 600px;
+      }
+      .flip .in {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transition:
+          transform 0.7s var(--spring),
+          scale 0.2s;
+      }
+      .flip.on .in {
+        transform: rotateY(180deg);
+      }
+      .flip:active .in {
+        scale: 0.94;
+      }
+      .flip .face {
+        position: absolute;
+        inset: 0;
+        border-radius: 24px;
+        backface-visibility: hidden;
+        display: grid;
+        place-items: center;
+      }
+      .flip .front {
+        background: color-mix(in srgb, var(--h) 9%, var(--card));
+        border: 2px dashed color-mix(in srgb, var(--h) 35%, transparent);
+      }
+      .flip .front i {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 2px solid color-mix(in srgb, var(--h) 50%, transparent);
+      }
+      .flip .back {
+        background: var(--h);
+        transform: rotateY(180deg);
+        box-shadow: 0 14px 28px -14px var(--h);
+      }
+
+      /* halves */
+      .halves {
+        width: 150px;
+        aspect-ratio: 1;
+        display: block;
+        overflow: visible;
+      }
+      .halves g.p {
+        transition: transform 0.55s var(--spring);
+      }
+      .halves .p path.f {
+        fill: color-mix(in srgb, var(--h) 13%, var(--card));
+        transition: fill 0.35s;
+      }
+      .halves .p.on path.f {
+        fill: var(--h);
+      }
+      .halves .p .ic {
+        fill: none;
+        stroke: color-mix(in srgb, var(--h) 60%, transparent);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: stroke 0.35s;
+      }
+      .halves .p.on .ic {
+        stroke: #fff;
+      }
+      .halves.whole {
+        animation: whole 0.6s var(--spring);
+      }
+      @keyframes whole {
         40% {
-          transform: scale(1.12);
+          transform: scale(1.07);
         }
       }
 
-      /* 3 count */
-      .glasses {
-        display: flex;
-        gap: 7px;
-        justify-content: center;
-        max-width: 300px;
+      /* hold */
+      .holdbowl {
+        width: 180px;
+        touch-action: none;
+        display: block;
+        transition: transform 0.25s var(--spring);
       }
-      .glass {
-        width: 28px;
-        height: 40px;
-        border-radius: 5px 5px 9px 9px;
-        box-shadow: inset 0 0 0 2px #ffffff66;
-        position: relative;
-        overflow: hidden;
+      .holdbowl .body {
+        fill: color-mix(in srgb, var(--h) 7%, var(--card));
+        stroke: var(--line);
+        stroke-width: 1.5;
       }
-      .glass::after {
-        content: "";
-        position: absolute;
-        inset: auto 0 0;
-        height: 0;
-        background: #bcd3ff;
-        transition: height 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+      .holdbowl .glaze {
+        fill: var(--h);
       }
-      .glass.full::after {
-        height: 85%;
+      .holdbowl .rim {
+        fill: none;
+        stroke: color-mix(in srgb, var(--h) 30%, var(--line));
+        stroke-width: 3;
+        stroke-linecap: round;
       }
-      .glass.target {
-        box-shadow: inset 0 0 0 2px var(--oat);
-      }
-      .stepper {
-        display: flex;
-        gap: 14px;
-        align-items: center;
-        margin-top: 16px;
-      }
-      .round {
-        width: 52px;
-        height: 52px;
-        border-radius: 50%;
-        border: 0;
-        background: var(--oat);
-        color: #22264a;
-        font-size: 26px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: transform 0.2s;
-      }
-      .round:active {
-        transform: scale(0.88);
-      }
-      .round.ghost {
-        background: #ffffff22;
-        color: #fff;
+      .holdbowl:active {
+        transform: scale(0.96);
       }
 
-      /* 4/5 tape dial */
-      .tape {
+      /* cairn */
+      .cairn {
         width: 100%;
-        height: 92px;
+        max-width: 240px;
+        height: 170px;
         position: relative;
+      }
+      .cairn .ground {
+        position: absolute;
+        left: 16%;
+        right: 16%;
+        bottom: 0;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--line);
+      }
+      .cairn .goal {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-top: 1.5px dashed color-mix(in srgb, var(--h) 45%, transparent);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--h);
+        text-align: right;
+      }
+      .cairn .goal span {
+        position: relative;
+        top: -19px;
+      }
+      .cairn .stone {
+        position: absolute;
+        left: 50%;
+        height: 20px;
+        border-radius: 12px 14px 10px 12px / 10px 12px 9px 11px;
+        background: color-mix(in srgb, var(--h) 30%, var(--oat-shade));
+        transition: background 0.4s;
+        pointer-events: none;
+      }
+      .card.kept .cairn .stone {
+        background: var(--h);
+      }
+      .cairn .add {
+        position: absolute;
+        inset: 0 44px;
+      }
+      .cairn .minus {
+        position: absolute;
+        left: 0;
+        bottom: 6px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--well);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        color: var(--mute);
+        transition: transform 0.25s var(--spring);
+      }
+      .cairn .minus:active {
+        transform: scale(0.88);
+      }
+      .cairn .count {
+        position: absolute;
+        right: 0;
+        bottom: 4px;
+        font-size: 30px;
+        font-family: var(--f-d);
+        line-height: 1;
+      }
+
+      /* tape */
+      .tapewrap {
+        width: 100%;
+        display: grid;
+        gap: 12px;
+        justify-items: center;
+      }
+      .tapeval {
+        font-family: var(--f-d);
+        font-size: 48px;
+        line-height: 1;
+      }
+      .tapeval small {
+        font-family: var(--f-b);
+        font-size: 14px;
+        color: var(--mute);
+        margin-left: 6px;
+      }
+      .tape {
+        position: relative;
+        width: 100%;
+        height: 64px;
         overflow: hidden;
+        border-radius: 16px;
+        background: var(--well);
         cursor: grab;
         touch-action: pan-y;
-        border-radius: 14px;
-        background: #ffffff14;
-        mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
       }
       .tape:active {
         cursor: grabbing;
@@ -574,1649 +595,2319 @@
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 0;
+        left: 50%;
+        width: 1600px;
         will-change: transform;
+        background-image:
+          repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 80px),
+          repeating-linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--ink) 35%, transparent) 0 1px,
+            transparent 1px 8px
+          );
+        background-size:
+          100% 20px,
+          100% 10px;
+        background-position: 0 100%;
+        background-repeat: no-repeat;
       }
-      .tick {
+      .strip .band {
         position: absolute;
-        bottom: 22px;
-        width: 2px;
-        background: #ffffff70;
-        border-radius: 1px;
+        top: 0;
+        bottom: 0;
+        left: 640px;
+        right: 0;
+        background: color-mix(in srgb, var(--h) 13%, transparent);
+        border-left: 2px solid var(--h);
       }
-      .tick.maj {
-        background: #fff;
-        height: 30px;
-      }
-      .tick.min {
-        height: 14px;
-      }
-      .tl {
+      .strip span {
         position: absolute;
-        bottom: 2px;
-        font-size: 12px;
+        top: 10px;
         transform: translateX(-50%);
-        opacity: 0.85;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--mute);
       }
       .needle {
         position: absolute;
         left: 50%;
         top: 6px;
-        bottom: 6px;
-        width: 4px;
-        margin-left: -2px;
-        border-radius: 2px;
-        background: var(--gold);
-        box-shadow: 0 0 0 3px #3d5bd9;
-      }
-      .bandz {
-        position: absolute;
-        top: 8px;
-        bottom: 20px;
-        background: #ffffff26;
-        border-radius: 8px;
-        box-shadow: inset 0 0 0 1.5px var(--oat);
-      }
-      .tgt {
-        position: absolute;
-        top: 8px;
-        bottom: 20px;
-        width: 2px;
-        background: var(--oat);
+        bottom: 0;
+        width: 3px;
+        margin-left: -1.5px;
+        border-radius: 3px;
+        background: var(--h);
       }
 
-      /* 6 timer */
-      .timer {
-        width: 150px;
-        height: 150px;
+      /* sleep ring */
+      .ring {
+        width: 210px;
+        display: block;
+        touch-action: none;
+        overflow: visible;
+      }
+      .ring .track {
+        fill: none;
+        stroke: var(--well);
+        stroke-width: 22;
+      }
+      .ring .arc {
+        fill: none;
+        stroke-width: 22;
+        stroke-linecap: round;
+        transition: stroke 0.3s;
+      }
+      .ring .tick {
+        stroke: var(--mute);
+        stroke-width: 1.5;
+        opacity: 0.5;
+      }
+      .ring text {
+        fill: var(--mute);
+        font: 600 9.5px var(--f-b);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .ring .dur {
+        fill: var(--ink);
+        font: 400 28px var(--f-d);
+      }
+      .ring .knob circle {
+        fill: #fff;
+        filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25));
+      }
+      .ring .knob path {
+        fill: none;
+        stroke: #22264a;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+      }
+      .ring .knob {
+        cursor: grab;
+      }
+
+      /* kiln */
+      .kiln {
+        width: 132px;
+        aspect-ratio: 1;
+        border-radius: 26px;
         position: relative;
+        overflow: hidden;
+        background: var(--well);
         display: grid;
         place-items: center;
+        transition: transform 0.3s var(--spring);
       }
-      .timer svg {
+      .kiln:active {
+        transform: scale(0.95);
+      }
+      .kiln .heat {
         position: absolute;
-        inset: 0;
-        transform: rotate(-90deg);
+        inset: auto 0 0 0;
+        height: calc(var(--p, 0) * 100%);
+        background: linear-gradient(to top, var(--h), color-mix(in srgb, var(--h) 70%, #fff));
       }
-      .timer circle {
-        fill: none;
-        stroke-width: 9;
-        stroke-linecap: round;
+      .kiln.firing .heat {
+        animation: ember 1.1s ease-in-out infinite alternate;
+      }
+      @keyframes ember {
+        to {
+          filter: brightness(1.12) saturate(1.15);
+        }
+      }
+      .kiln b {
+        position: relative;
+        font-family: var(--f-d);
+        font-weight: 400;
+        font-size: 30px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
       }
       .pips {
         display: flex;
         gap: 8px;
         margin-top: 14px;
+        justify-content: center;
       }
       .pips i {
-        width: 16px;
-        height: 16px;
-        border-radius: 5px;
-        background: #ffffff2b;
-        transition:
-          background 0.4s,
-          transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+        width: 26px;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--well);
+        transition: background 0.4s;
       }
       .pips i.on {
-        background: var(--oat);
-        transform: scale(1.15);
+        background: var(--h);
       }
 
-      /* 7 parts */
-      .parts {
-        display: grid;
-        gap: 8px;
-        width: 100%;
-        max-width: 280px;
-      }
-      .part {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-height: 46px;
-        padding: 0 14px;
-        border-radius: 14px;
-        border: 0;
-        background: #ffffff1c;
-        color: #fff;
-        font-weight: 600;
-        cursor: pointer;
-        text-align: left;
-        transition: background 0.3s;
-      }
-      .part .bx {
-        width: 22px;
-        height: 22px;
-        border-radius: 7px;
-        box-shadow: inset 0 0 0 2px #ffffffaa;
-        display: grid;
-        place-items: center;
-        transition:
-          background 0.3s,
-          box-shadow 0.3s;
-      }
-      .part.on {
-        background: #ffffff33;
-      }
-      .part.on .bx {
-        background: var(--oat);
-        box-shadow: none;
-      }
-      .part.on .bx::after {
-        content: "";
-        width: 10px;
-        height: 6px;
-        border: solid #22264a;
-        border-width: 0 0 2.5px 2.5px;
-        transform: rotate(-45deg) translate(1px, -1px);
-      }
-      .seg {
-        display: flex;
-        gap: 6px;
-        margin-bottom: 12px;
-      }
-      .seg button {
-        height: 36px;
-        padding: 0 14px;
-        border-radius: 999px;
-        border: 0;
-        background: #ffffff22;
-        color: #fff;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      .seg button[aria-pressed="true"] {
-        background: var(--oat);
-        color: #22264a;
-      }
-
-      /* 8 week grid */
+      /* week */
       .week {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 7px;
+        gap: 6px;
         width: 100%;
-        max-width: 300px;
+        touch-action: none;
       }
-      .day {
-        aspect-ratio: 1;
-        border-radius: 12px;
-        border: 0;
-        background: #ffffff1c;
-        color: #fff;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
+      .week button {
+        aspect-ratio: 0.72;
+        border-radius: 14px;
+        background: var(--well);
         display: grid;
-        place-items: center;
+        place-items: end center;
+        padding-bottom: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--mute);
         transition:
           background 0.3s,
-          transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+          transform 0.4s var(--spring),
+          color 0.3s;
       }
-      .day.on {
-        background: var(--oat);
-        color: #22264a;
-        transform: scale(1.06);
-      }
-      .day.today {
-        box-shadow: inset 0 0 0 2px #fff;
-      }
-      .day.rest {
-        opacity: 0.5;
-      }
-      .goal {
-        display: flex;
-        gap: 6px;
-        margin-top: 14px;
-      }
-      .goal i {
-        width: 28px;
-        height: 8px;
-        border-radius: 4px;
-        background: #ffffff2b;
-        transition: background 0.4s;
-      }
-      .goal i.on {
-        background: var(--gold);
-      }
-
-      /* 9 avoid */
-      .avoid {
-        display: grid;
-        justify-items: center;
-        gap: 14px;
-        text-align: center;
-      }
-      .shield {
-        width: 110px;
-        height: 110px;
-        border-radius: 32px;
-        background: var(--oat);
-        color: #22264a;
-        display: grid;
-        place-items: center;
-        font-weight: 700;
-        transition:
-          background 0.4s,
-          transform 0.4s;
-      }
-      .shield.slip {
-        background: #ffffff26;
+      .week button.on {
+        background: var(--h);
         color: #fff;
-        transform: rotate(3deg);
+        transform: translateY(-4px);
+      }
+      .week button.today {
+        box-shadow: inset 0 0 0 2px var(--ink);
+      }
+      .week button:disabled {
+        opacity: 0.45;
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .weekbar {
+        margin-top: 14px;
+        display: flex;
+        gap: 4px;
+        justify-content: center;
+      }
+      .weekbar i {
+        width: 36px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--well);
+        transition: background 0.3s;
+      }
+      .weekbar i.on {
+        background: var(--h);
       }
 
-      /* 10 scale */
-      .scale {
+      /* crack */
+      .crackwrap {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 26px;
+        align-items: center;
+        width: 100%;
+      }
+      .crackbowl {
+        width: 220px;
+        display: block;
+        transition: transform 0.6s var(--spring);
+      }
+      .crackbowl.slipped {
+        transform: rotate(-5deg);
+      }
+      .crackbowl .body {
+        fill: var(--oat);
+        stroke: var(--oat-shade);
+        stroke-width: 1.5;
+      }
+      .crackbowl .band {
+        fill: var(--h);
+      }
+      .crackbowl .seam {
+        fill: none;
+        stroke: #22264a;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 90;
+        stroke-dashoffset: 90;
+        transition:
+          stroke-dashoffset 0.5s cubic-bezier(0.7, 0, 0.3, 1),
+          stroke 0.9s,
+          stroke-width 0.9s;
+      }
+      .crackbowl.slipped .seam {
+        stroke-dashoffset: 0;
+      }
+      .crackbowl.mended .seam {
+        stroke: var(--gold);
+        stroke-width: 3.6;
+        filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--gold) 80%, transparent));
+      }
+      .crackstate {
+        font-family: var(--f-d);
+        font-size: 26px;
+        line-height: 1.15;
+      }
+      .crackstate small {
+        display: block;
+        font: 500 14.5px/1.4 var(--f-b);
+        color: var(--mute);
+        margin-top: 6px;
+      }
+      .crackbtns {
         display: flex;
         gap: 8px;
-        align-items: flex-end;
-        height: 110px;
-        touch-action: none;
-        cursor: pointer;
-      }
-      .scale i {
-        width: 40px;
-        border-radius: 10px;
-        background: #ffffff26;
-        transition:
-          height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4),
-          background 0.3s;
-      }
-      .scale i.on {
-        background: var(--oat);
+        margin-top: 16px;
+        flex-wrap: wrap;
       }
 
-      /* 11 swipe */
-      .rowwrap {
+      /* mood */
+      .mood {
         width: 100%;
-        max-width: 310px;
+        height: 196px;
+        position: relative;
+        touch-action: none;
+        cursor: ns-resize;
+        display: grid;
+        place-items: center;
+      }
+      .mood svg {
+        width: 140px;
+        overflow: visible;
+        margin-top: -24px;
+      }
+      .mood .word {
+        position: absolute;
+        bottom: 0;
+        font-family: var(--f-d);
+        font-size: 20px;
+      }
+      .mood .rail {
+        position: absolute;
+        right: 4px;
+        top: 10px;
+        bottom: 10px;
+        width: 4px;
+        border-radius: 2px;
+        background: var(--well);
+      }
+      .mood .rail i {
+        position: absolute;
+        left: -5px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--ink);
+        transform: translateY(-50%);
+      }
+
+      /* swipe */
+      .rows {
+        width: 100%;
         display: grid;
         gap: 8px;
       }
       .row {
         position: relative;
-        height: 60px;
-        border-radius: 16px;
+        border-radius: 18px;
         overflow: hidden;
-        background: #ffffff18;
+        height: 58px;
       }
       .row .under {
         position: absolute;
         inset: 0;
         display: flex;
-        align-items: center;
         justify-content: space-between;
-        padding: 0 18px;
-        font-weight: 700;
+        align-items: center;
+        padding: 0 20px;
         font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        background: var(--well);
+        border-radius: 18px;
       }
-      .row .under .l {
+      .row .under .skip-l {
         color: #22264a;
       }
       .row .face {
         position: absolute;
         inset: 0;
-        background: #4b67de;
-        border-radius: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        gap: 12px;
         padding: 0 16px;
-        font-weight: 600;
         touch-action: pan-y;
         cursor: grab;
         will-change: transform;
+        transition: background 0.3s;
+      }
+      .row .face i {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: var(--rc);
+        flex: none;
+        transition: transform 0.45s var(--spring);
+      }
+      .row .face b {
+        font-weight: 600;
+        flex: 1;
       }
       .row .face em {
         font-style: normal;
         font-size: 13px;
-        opacity: 0.8;
-        font-weight: 500;
+        color: var(--mute);
       }
       .row.kept .face {
-        background: var(--oat);
-        color: #22264a;
+        background: color-mix(in srgb, var(--rc) 10%, var(--card));
+      }
+      .row.kept .face i {
+        transform: scale(1.3) rotate(45deg);
+      }
+      .row.skip .face b {
+        color: var(--mute);
+        text-decoration: line-through;
+        text-decoration-color: var(--gap);
       }
 
-      /* 12 jar */
-      .jar {
-        width: 120px;
-        height: 150px;
-        border-radius: 18px 18px 28px 28px;
-        box-shadow: inset 0 0 0 3px #ffffffaa;
-        position: relative;
-        overflow: hidden;
-      }
-      .jar .fill {
-        position: absolute;
-        inset: auto 0 0;
-        background: var(--gold);
-        transition: height 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-      }
-      .coin {
-        position: absolute;
-        left: 50%;
-        top: -30px;
-        width: 26px;
-        height: 26px;
-        margin-left: -13px;
+      /* breathe */
+      .breathe {
+        width: 168px;
+        aspect-ratio: 1;
         border-radius: 50%;
-        background: var(--gold);
-        box-shadow: inset 0 -3px 0 #c88d1c;
-        animation: drop 0.6s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
-      }
-      @keyframes drop {
-        to {
-          transform: translateY(160px);
-        }
-      }
-
-      .principles {
+        position: relative;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-        gap: 0 36px;
+        place-items: center;
+        touch-action: none;
+        background: color-mix(in srgb, var(--h) 8%, var(--card));
+        box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--h) 25%, transparent);
+        margin-bottom: 26px;
       }
-      .principles p {
-        margin: 0;
-        padding: 12px 0;
-        border-bottom: 1px solid var(--line);
+      .breathe .lung {
+        position: absolute;
+        inset: 12%;
+        border-radius: 50%;
+        background: var(--h);
+        scale: 0.42;
       }
-      .road {
-        display: grid;
+      .breathe span {
+        position: relative;
+        color: #fff;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .breathe .dots {
+        position: absolute;
+        bottom: -26px;
+        display: flex;
         gap: 6px;
       }
-      .road div {
-        display: grid;
-        grid-template-columns: 2.4em minmax(0, 1fr);
-        gap: 12px;
-        align-items: baseline;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--line);
+      .breathe .dots i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--well);
+        transition: background 0.3s;
       }
-      .road b {
-        font-family: var(--f-d);
-        font-weight: 400;
-        font-size: 24px;
-        color: var(--blue-ink);
+      .breathe .dots i.on {
+        background: var(--h);
       }
 
-      @media (max-width: 860px) {
-        .hero {
+      /* tiles in flight */
+      .fly {
+        position: fixed;
+        z-index: 50;
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        pointer-events: none;
+        box-shadow: 0 4px 10px rgb(0 0 0 / 0.18);
+      }
+
+      /* ===== after the cards ===== */
+      section {
+        margin-top: 96px;
+      }
+      section > h2 {
+        font-size: clamp(30px, 3.4vw, 42px);
+      }
+      section > .sub {
+        color: var(--mute);
+        margin: 10px 0 0;
+        max-width: 46ch;
+      }
+
+      .ledger {
+        margin-top: 26px;
+        display: grid;
+        gap: 8px;
+      }
+      .ledger .lr {
+        display: grid;
+        grid-template-columns: 1.2fr 1.3fr 1fr 40px;
+        gap: 14px;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px 14px 12px 18px;
+      }
+      .ledger .lr.head {
+        background: none;
+        border: 0;
+        padding-block: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--mute);
+      }
+      .ledger .lr b {
+        font-weight: 600;
+      }
+      .ledger .val {
+        font-weight: 600;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+      }
+      .ledger .when {
+        color: var(--mute);
+        font-size: 14.5px;
+      }
+      .ledger .tile {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: var(--well);
+        justify-self: end;
+        transition:
+          background 0.4s,
+          transform 0.5s var(--spring);
+      }
+      .ledger .tile.on {
+        background: var(--lc);
+        transform: rotate(8deg);
+      }
+      .ledger .tile.gap {
+        background: var(--gap);
+      }
+      .ledger .tile.mend {
+        background: var(--lc);
+        box-shadow: inset 0 0 0 2.5px var(--gold);
+        transform: rotate(8deg);
+      }
+
+      .templates {
+        margin-top: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .templates button,
+      .templates .own {
+        padding: 11px 16px 11px 12px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        font-weight: 600;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: transform 0.3s var(--spring);
+      }
+      .templates button:active {
+        transform: scale(0.95);
+      }
+      .templates button i {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--tc);
+      }
+      .templates .own {
+        border-style: dashed;
+        background: transparent;
+        color: var(--mute);
+        font-weight: 500;
+        padding-left: 16px;
+      }
+
+      .surfaces {
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .surface {
+        border-radius: 28px;
+        padding: 18px;
+        background: linear-gradient(160deg, #3d5bd9, #22264a);
+        color: #fff;
+        min-height: 240px;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        gap: 14px;
+      }
+      .surface .cap {
+        font-size: 13.5px;
+        line-height: 1.35;
+        color: rgb(255 255 255 / 0.82);
+      }
+      .surface .cap b {
+        display: block;
+        font-family: var(--f-d);
+        font-weight: 400;
+        font-size: 19px;
+        color: #fff;
+        margin-bottom: 2px;
+      }
+      .note {
+        align-self: start;
+        background: rgb(255 255 255 / 0.92);
+        color: #22264a;
+        border-radius: 18px;
+        padding: 10px 12px;
+        font-size: 13px;
+        box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5);
+      }
+      .note .app-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: #6a6e86;
+      }
+      .note .app-row i {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: #3d5bd9;
+      }
+      .note p {
+        margin: 4px 0 8px;
+        font-weight: 600;
+      }
+      .note .acts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .note .acts button {
+        text-align: center;
+        padding: 7px;
+        border-radius: 10px;
+        background: #f4ece0;
+        font-weight: 600;
+        font-size: 12.5px;
+        transition: transform 0.25s var(--spring);
+      }
+      .note .acts button:active,
+      .sheet .sr button:active {
+        transform: scale(0.94);
+      }
+      .note .acts button.done {
+        background: #3d5bd9;
+        color: #fff;
+      }
+      .menu {
+        align-self: start;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+      }
+      .menu .icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 13px;
+        background: #3d5bd9;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.5);
+        outline: 1px solid rgb(255 255 255 / 0.25);
+      }
+      .menu ul {
+        list-style: none;
+        margin: 0;
+        padding: 4px;
+        background: rgb(255 255 255 / 0.92);
+        color: #22264a;
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .menu li {
+        padding: 7px 10px;
+      }
+      .menu li + li {
+        border-top: 1px solid #e6dccb;
+      }
+      .sheet {
+        align-self: end;
+        background: #fbf8f3;
+        color: #22264a;
+        border-radius: 18px 18px 10px 10px;
+        padding: 12px;
+        font-size: 13px;
+      }
+      .sheet .grab {
+        width: 30px;
+        height: 4px;
+        border-radius: 2px;
+        background: #c9c3b8;
+        margin: -4px auto 8px;
+      }
+      .sheet p {
+        margin: 0 0 6px;
+        font-weight: 600;
+      }
+      .sheet .sr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 0;
+        border-top: 1px solid #e6dccb;
+      }
+      .sheet .sr span {
+        display: flex;
+        gap: 4px;
+      }
+      .sheet .sr button {
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: #f4ece0;
+        transition: transform 0.25s var(--spring);
+      }
+      .sheet .sr button.on {
+        background: #3d5bd9;
+        color: #fff;
+      }
+
+      .questions {
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .q {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 18px;
+      }
+      .q h3 {
+        font-size: 19px;
+      }
+      .q p {
+        margin: 8px 0 0;
+        color: var(--mute);
+        font-size: 14.5px;
+      }
+      .q .lean {
+        margin-top: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--cornflower);
+      }
+      footer {
+        margin-top: 70px;
+        color: var(--mute);
+        font-size: 13.5px;
+      }
+
+      /* ===== phone: the piece rides along at the bottom ===== */
+      @media (max-width: 820px) {
+        .app {
+          display: block;
+        }
+        main {
+          padding: 32px 14px 150px;
+        }
+        .table {
+          position: fixed;
+          top: auto;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: auto;
+          z-index: 40;
+          grid-template-columns: 120px minmax(0, 1fr);
+          grid-template-rows: auto;
+          align-items: center;
+          padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+          gap: 14px;
+          border-radius: 22px 22px 0 0;
+          box-shadow: 0 -10px 30px -16px rgb(12 18 60 / 0.5);
+        }
+        .table .month {
+          display: none;
+        }
+        .frame {
+          padding: 3px;
+          border-radius: 8px;
+        }
+        #piece {
+          gap: 1px;
+        }
+        #piece i {
+          border-radius: 1px;
+        }
+        .tally {
+          gap: 12px;
+          font-size: 12px;
+          flex-wrap: wrap;
+        }
+        .tally b {
+          font-size: 17px;
+          margin-right: 3px;
+        }
+        .tally .clear {
+          display: none;
+        }
+        .cards {
+          gap: 10px;
+          margin-top: 28px;
+        }
+        .card {
+          min-height: 250px;
+          padding: 14px;
+          border-radius: 24px;
+        }
+        .card h3 {
+          font-size: 18px;
+        }
+        .card:not(.wide) .top {
+          flex-direction: column;
+          gap: 6px;
+        }
+        .card .foot {
+          font-size: 12.5px;
+        }
+        .card:not(.wide) .w1 {
+          display: none;
+        }
+        .flip {
+          width: 92px;
+        }
+        .halves {
+          width: 112px;
+        }
+        .holdbowl {
+          width: 140px;
+        }
+        .kiln {
+          width: 100px;
+        }
+        .kiln b {
+          font-size: 24px;
+        }
+        .breathe {
+          width: 124px;
+        }
+        .ring {
+          width: 150px;
+        }
+        .mood svg {
+          width: 104px;
+        }
+        .week {
+          gap: 3px;
+        }
+        .week button {
+          border-radius: 9px;
+          font-size: 10px;
+          padding-bottom: 5px;
+        }
+        .weekbar i {
+          width: 24px;
+        }
+        .crackwrap {
+          grid-template-columns: 120px minmax(0, 1fr);
+          gap: 14px;
+        }
+        .crackbowl {
+          width: 120px;
+        }
+        .crackstate {
+          font-size: 19px;
+        }
+        .ledger .lr {
+          grid-template-columns: 1fr 1fr 34px;
+          padding-left: 14px;
+        }
+        .ledger .when {
+          display: none;
+        }
+        .surfaces,
+        .questions {
           grid-template-columns: minmax(0, 1fr);
         }
       }
-      @media (max-width: 600px) {
-        table {
-          font-size: 13.5px;
-        }
-        .stack thead {
-          display: none;
-        }
-        .stack tr {
-          display: grid;
-          padding-block: 10px;
-          border-bottom: 1px solid var(--line);
-        }
-        .stack td {
-          display: flow-root;
-          border: 0;
-          padding: 3px 0;
-          padding-inline-start: 8em;
-        }
-        .stack td::before {
-          content: attr(data-l);
-          float: inline-start;
-          width: 7.5em;
-          margin-inline-start: -8em;
-          color: var(--mute);
-          font-weight: 400;
-        }
-      }
       @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
         *,
         *::before,
         *::after {
-          animation-duration: 0.001ms !important;
-          transition-duration: 0.001ms !important;
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
         }
       }
     </style>
-    <script>
-      new MutationObserver(() => {
-        for (const c of document.querySelectorAll(".stack td:not([data-l])")) {
-          let i = 0,
-            p = c;
-          while ((p = p.previousElementSibling)) i += p.colSpan;
-          c.dataset.l = c.closest("table").rows[0].cells[i]?.textContent || "";
-        }
-      }).observe(document, { childList: true, subtree: true });
-    </script>
   </head>
   <body>
-    <section class="band">
-      <div class="in hero">
-        <div>
-          <div class="meta">Mend · thinking session · 19 Dec 2026</div>
-          <h1>
-            Every habit gets the control that fits it, and every log lays tiles you can watch land.
-          </h1>
-          <p class="dek">
-            A glass of water is a tap. Steps are a number. Sleep is a range. A skincare routine is a
-            checklist. Twelve ways to log, each one playable below, all feeding the same rule: a
-            check-in is kept or it isn't, and kept check-ins lay the piece.
-          </p>
-          <div class="pick">
-            <strong>Recommendation:</strong> build four instruments first (tap, count, amount dial,
-            routine), with Motion for animation. They cover most real habits. Add the rest as people
-            ask for them.
-          </div>
+    <div class="app">
+      <aside class="table" aria-label="December's piece">
+        <div class="month">
+          <h2>December</h2>
+          <span>Your piece</span>
         </div>
-        <div class="wall" id="wall" aria-label="The twelve ways to log, lighting up in turn"></div>
-      </div>
-    </section>
+        <div class="frame">
+          <div
+            id="piece"
+            role="img"
+            aria-label="A December night scene in mosaic, filling as you keep habits"
+          ></div>
+        </div>
+        <div class="tally" aria-live="polite">
+          <span class="t-on"><i></i><b id="n-on">0</b>tiles</span>
+          <span class="t-gap"><i></i><b id="n-gap">0</b>gaps</span>
+          <span class="t-mend"><i></i><b id="n-mend">0</b>mended</span>
+          <button class="clear" type="button" id="clear">Start again</button>
+        </div>
+      </aside>
 
-    <nav class="links" aria-label="Sections">
-      <div class="in">
-        <a href="#model">The model</a><a href="#gallery">Twelve ways to log</a
-        ><a href="#creating">Creating a habit</a><a href="#motion">Animation and feel</a
-        ><a href="#beyond">Beyond the app</a><a href="#build">What to build first</a
-        ><a href="#open">Open questions</a>
-      </div>
-    </nav>
+      <main>
+        <header class="hero">
+          <h1>Twelve ways to <em>log a habit</em></h1>
+          <p>Play with any of them. Everything you keep lays tiles in the piece.</p>
+        </header>
 
-    <!-- ===== Model ===== -->
-    <section class="band" id="model">
-      <div class="in">
-        <div class="head">
-          <h2>Many ways to record, one way to count</h2>
-          <p>
-            What a habit records can be rich. What the mosaic sees stays simple: for each due day,
-            kept or not.
-          </p>
-        </div>
-        <div class="grid">
-          <div class="card">
-            <span class="k">1 · Shape</span>
-            <h3>What it records</h3>
-            <p>
-              Done or not, a count, an amount, a value in a range, a time, a set of parts, days in a
-              week, a slip, a rating.
-            </p>
-          </div>
-          <div class="card">
-            <span class="k">2 · Rule</span>
-            <h3>When it counts as kept</h3>
-            <p>
-              Reach the target, stay in the band, finish every part, hit three days this week, or
-              simply don't slip. Set when the habit is made.
-            </p>
-          </div>
-          <div class="card">
-            <span class="k">3 · Instrument</span>
-            <h3>How you log it</h3>
-            <p>
-              The control on the Today screen: a tile to tap, a dial to fling, glasses to fill.
-              Chosen to make logging take under two seconds.
-            </p>
-          </div>
-        </div>
-        <p class="muted" style="margin-top: 18px">
-          This keeps the product rules intact: every kept check-in lays the same run of tiles
-          whatever the habit, misses stay open, and a comeback mends in gold. Partial progress can
-          <em>preview</em> tiles (they glow as you get closer) but only a kept check-in lays them.
-        </p>
-        <h3 style="margin-top: 30px">Sketch of the data</h3>
-        <pre><code>habits   { userId, name, shape: "check" | "count" | "amount" | "range" | "timer" | "parts" | "weekly" | "avoid" | "scale",
-           rule: { target?, min?, max?, unit?, parts?: string[], perWeek? },
-           instrument: "tap" | "hold" | "stepper" | "dial" | "timer" | "checklist" | "grid" | "swipe" | "jar",
-           schedule, joinsMonth }
-entries  { userId, habitId, date, value?: number, parts?: string[], kept: boolean }   // kept is decided by the server from the rule</code></pre>
-      </div>
-    </section>
+        <div class="cards" id="cards"></div>
 
-    <!-- ===== Gallery ===== -->
-    <section class="band alt" id="gallery">
-      <div class="in">
-        <div class="head">
-          <h2>Twelve ways to log, all playable</h2>
-          <p>
-            Try them. Each one lays tiles in its little piece when the habit is kept. Demo numbers
-            and habit names are examples.
+        <section>
+          <h2>Logs vary, tiles don't</h2>
+          <p class="sub">
+            Each habit records what suits it. The piece only asks one thing: kept today or not.
           </p>
-        </div>
-        <div class="gallery" id="demos"></div>
-      </div>
-    </section>
+          <div class="ledger" id="ledger"></div>
+        </section>
 
-    <!-- ===== Creating ===== -->
-    <section class="band" id="creating">
-      <div class="in">
-        <div class="head">
-          <h2>Creating a habit starts from what you want to do, not from a form</h2>
-          <p>
-            People shouldn't have to know the word "shape". They pick something familiar and Mend
-            chooses the instrument.
+        <section>
+          <h2>Pick a habit, get its control</h2>
+          <p class="sub">
+            Starting a habit means choosing one of these. Mend sets the control and the target.
           </p>
-        </div>
-        <div class="scroll">
-          <table class="stack">
-            <thead>
-              <tr>
-                <th>You say</th>
-                <th>Mend sets up</th>
-                <th>Instrument</th>
-                <th>Kept when</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Drink water</td>
-                <td>Count, 6 glasses</td>
-                <td>Glasses you fill</td>
-                <td>6 glasses</td>
-              </tr>
-              <tr>
-                <td>Walk 8,000 steps</td>
-                <td>Amount, steps</td>
-                <td>Flick dial</td>
-                <td>8,000 or more</td>
-              </tr>
-              <tr>
-                <td>Sleep 7 to 9 hours</td>
-                <td>Range</td>
-                <td>Dial with a band</td>
-                <td>Inside the band</td>
-              </tr>
-              <tr>
-                <td>Read</td>
-                <td>Check</td>
-                <td>Tap tile</td>
-                <td>Tapped</td>
-              </tr>
-              <tr>
-                <td>Focus for 2 sessions</td>
-                <td>Timer, 25 min</td>
-                <td>Timer ring</td>
-                <td>2 sessions finished</td>
-              </tr>
-              <tr>
-                <td>Skincare, morning and night</td>
-                <td>Parts</td>
-                <td>Routine checklist</td>
-                <td>Every part done</td>
-              </tr>
-              <tr>
-                <td>Gym 3 times a week</td>
-                <td>Weekly</td>
-                <td>Week grid</td>
-                <td>3 days in the week</td>
-              </tr>
-              <tr>
-                <td>No takeaways</td>
-                <td>Avoid</td>
-                <td>Shield, "I slipped"</td>
-                <td>No slip by the end of the day</td>
-              </tr>
-              <tr>
-                <td>Save £10 a day</td>
-                <td>Amount, money</td>
-                <td>Coin jar</td>
-                <td>£10 in</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="grid" style="margin-top: 22px">
-          <div class="card">
-            <h3>Templates first</h3>
-            <p>
-              A short list of common habits, each preset with the right instrument, target and
-              schedule. Tap one and you're done; tweak only if you want.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Then "something else"</h3>
-            <p>
-              Type what you want ("stretch for 10 minutes") and Mend suggests a shape and target you
-              can accept or change. Later this can use AI to parse it; a keyword match is enough to
-              start.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Preview while you set it up</h3>
-            <p>
-              The creation sheet shows the live instrument with your numbers, so you feel how
-              logging will work before saving.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+          <div class="templates" id="templates"></div>
+        </section>
 
-    <!-- ===== Motion ===== -->
-    <section class="band alt" id="motion">
-      <div class="in">
-        <div class="head">
-          <h2>Engaging, but calm: every animation should say what happened</h2>
-          <p>
-            The piece reads first and the voice never shouts. Motion is how logging feels good
-            without confetti.
-          </p>
-        </div>
-        <div class="principles">
-          <p>
-            <strong>Tiles land where they go.</strong> A kept check-in sends its tiles flying into
-            the piece, so you see that this tap built that part of the picture.
-          </p>
-          <p>
-            <strong>Gold gets its own moment.</strong> A mend is the one special animation: a slower
-            seam drawing itself through the gap. Rare things should feel rare.
-          </p>
-          <p>
-            <strong>Springs, not timelines.</strong> Controls follow your finger and settle with a
-            spring. Flicks keep momentum. Nothing waits for an animation to finish.
-          </p>
-          <p>
-            <strong>Under two seconds to log.</strong> One tap or one flick from Today. Anything
-            more (notes, photos) is optional and comes after.
-          </p>
-          <p>
-            <strong>Forgiving.</strong> Every log can be undone from a toast or by tapping again;
-            holds exist only where a mistake would be annoying.
-          </p>
-          <p>
-            <strong>Feel it, too.</strong> A short vibration on keep and on reaching a target
-            (Android supports this on the web; iOS needs a native app or widget later).
-          </p>
-          <p>
-            <strong>Quiet by default.</strong> No sounds unless switched on, no streak alarms, no
-            exclamation marks. A day's last check-in gets a gentle frame tile, not fireworks.
-          </p>
-          <p>
-            <strong>Reduced motion respected.</strong> With it on, tiles appear in place and
-            controls jump to their value.
-          </p>
-        </div>
-        <div class="grid" style="margin-top: 26px">
-          <div class="card">
-            <span class="k">Animation library</span>
-            <h3>Motion (motion.dev)</h3>
-            <p>
-              The React successor to Framer Motion. Springs, drag with momentum and snapping, layout
-              animations for tiles moving between places, exit animations, and reduced-motion
-              support built in. One library covers every demo on this page.
-            </p>
+        <section>
+          <h2>Logging without opening the app</h2>
+          <div class="surfaces">
+            <div class="surface">
+              <div class="note">
+                <div class="app-row"><i></i>Mend · now</div>
+                <p>Water, 4 of 6 glasses</p>
+                <div class="acts">
+                  <button type="button">Add a glass</button><button type="button">Kept</button>
+                </div>
+              </div>
+              <div class="cap">
+                <b>Reminders you can answer</b>Buttons on Android. iPhone shows the reminder only.
+              </div>
+            </div>
+            <div class="surface">
+              <div class="menu">
+                <div class="icon">
+                  <svg width="34" height="34" viewBox="10 20 100 80" aria-hidden="true">
+                    <path d="M19 50h82c0 23-18 38-41 38S19 73 19 50z" fill="#f7efe2" />
+                    <path
+                      d="M45 59l6 8-3 7 7 5"
+                      fill="none"
+                      stroke="#f2b63f"
+                      stroke-width="5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <ul>
+                  <li>Log water</li>
+                  <li>Start a focus session</li>
+                  <li>Today</li>
+                </ul>
+              </div>
+              <div class="cap">
+                <b>Press and hold the icon</b>Shortcuts set in the app. Android for now.
+              </div>
+            </div>
+            <div class="surface">
+              <div class="sheet">
+                <div class="grab"></div>
+                <p>Yesterday, two not logged</p>
+                <div class="sr">
+                  Read
+                  <span
+                    ><button type="button">Kept</button><button type="button">Missed</button></span
+                  >
+                </div>
+                <div class="sr">
+                  Floss
+                  <span
+                    ><button type="button">Kept</button><button type="button">Missed</button></span
+                  >
+                </div>
+              </div>
+              <div class="cap">
+                <b>Catch-up, next morning</b>Yesterday only. Further back starts rewriting the
+                piece.
+              </div>
+            </div>
           </div>
-          <div class="card">
-            <span class="k">Gestures</span>
-            <h3>Motion's own drag and pan</h3>
-            <p>
-              Enough for dials, swipes and holds. Add a gesture library only if we need pinch or
-              multi-touch on the piece later.
-            </p>
-          </div>
-          <div class="card">
-            <span class="k">The piece</span>
-            <h3>WebGL, as planned</h3>
-            <p>
-              Motion drives the controls; the mosaic's tile laying and shimmer stay in the shader,
-              fed by tile states.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- ===== Beyond ===== -->
-    <section class="band" id="beyond">
-      <div class="in">
-        <div class="head"><h2>The fastest log is one you don't open the app for</h2></div>
-        <div class="grid">
-          <div class="card">
-            <h3>Notification actions</h3>
-            <p>
-              "Walk due today" with Kept and Not today buttons. Works for check, avoid and count
-              habits.
-            </p>
+        <section>
+          <h2>Still to decide</h2>
+          <div class="questions">
+            <div class="q">
+              <h3>A short week</h3>
+              <p>Gym twice out of three. One gap on Sunday, or three?</p>
+              <div class="lean">Leaning: one gap for each missing session</div>
+            </div>
+            <div class="q">
+              <h3>Avoid habits</h3>
+              <p>Ask "did you slip?" each night, or trust silence?</p>
+              <div class="lean">Leaning: trust silence, ask once a week</div>
+            </div>
+            <div class="q">
+              <h3>Going over</h3>
+              <p>16,000 steps against 8,000. A brighter glint, never extra tiles?</p>
+              <div class="lean">Leaning: a glint only</div>
+            </div>
+            <div class="q">
+              <h3>Mood</h3>
+              <p>A habit, or a note on the day that Insights charts?</p>
+              <div class="lean">Leaning: a note, as above</div>
+            </div>
           </div>
-          <div class="card">
-            <h3>Home screen widget</h3>
-            <p>
-              Today's habits as tiles to tap, with a corner of the piece. Needs a native shell
-              later; worth it for retention.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Catch-up sheet</h3>
-            <p>
-              Open the app after a busy day and get yesterday's unlogged habits in one sheet: tap
-              what you did, the rest stay open.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Health data</h3>
-            <p>
-              Steps, sleep and workouts filled in from the phone's health app, so those habits log
-              themselves. Native only; plan the shapes so they can accept it.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Shortcuts and voice</h3>
-            <p>
-              "Log a glass of water" from Siri or Google Assistant via a shortcut that calls Convex.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Together</h3>
-            <p>
-              In a joint piece, a friend's kept day can mend your gap. The log moment shows whose
-              tiles just landed.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- ===== Build ===== -->
-    <section class="band alt" id="build">
-      <div class="in">
-        <div class="head">
-          <h2>Build four instruments for week 1, then grow</h2>
-          <p>
-            Each new instrument is a small component plus a rule on the server; the mosaic doesn't
-            change.
-          </p>
-        </div>
-        <div class="road">
-          <div>
-            <b>1</b
-            ><span
-              ><strong>Tap and hold</strong> for check habits, with the tiles-flying animation.
-              Proves the core loop.</span
-            >
-          </div>
-          <div>
-            <b>2</b
-            ><span
-              ><strong>Count</strong> with a stepper and fillable slots (water, sets). Shows
-              progress toward a target.</span
-            >
-          </div>
-          <div>
-            <b>3</b
-            ><span
-              ><strong>Amount dial</strong> for steps, pages, minutes, money. The most fun control
-              and reused by range.</span
-            >
-          </div>
-          <div>
-            <b>4</b
-            ><span
-              ><strong>Routine checklist</strong> for parts (morning and night). Common and
-              simple.</span
-            >
-          </div>
-          <div>
-            <b>5</b
-            ><span
-              ><strong>Swipe rows on Today</strong> as the default list, so any check habit logs in
-              one gesture.</span
-            >
-          </div>
-          <div>
-            <b>6</b
-            ><span>Then range, timer, weekly grid, avoid, scale and jar, in that order.</span>
-          </div>
-        </div>
-        <p class="muted" style="margin-top: 14px">
-          Every log is a Convex mutation with an optimistic update, so tiles fly the moment you tap
-          and roll back only if the server says no.
-        </p>
-      </div>
-    </section>
-
-    <!-- ===== Open ===== -->
-    <section class="band" id="open">
-      <div class="in">
-        <div class="head"><h2>Open questions</h2></div>
-        <div class="principles">
-          <p>
-            <strong>Weekly habits and gaps.</strong> "Gym 3 times a week" has no fixed due days.
-            Does a missed week leave three gaps on Sunday, or none until the week is lost?
-          </p>
-          <p>
-            <strong>Avoid habits and honesty.</strong> They're kept by default. Do we ask at the end
-            of the day, or trust silence? Asking is more honest; silence is calmer.
-          </p>
-          <p>
-            <strong>Over-achieving.</strong> 16,000 steps against 8,000: still one check-in's tiles,
-            or a tiny bonus such as a brighter shimmer? Extra tiles would break "every check-in is
-            worth the same".
-          </p>
-          <p>
-            <strong>Scale habits.</strong> A mood rating isn't kept or missed. Is it a habit at all,
-            or a note on the day that Insights can chart?
-          </p>
-          <p>
-            <strong>Editing the past.</strong> How far back can you log? A catch-up for yesterday
-            seems fair; a week ago starts to feel like rewriting the piece.
-          </p>
-          <p>
-            <strong>Units and locales.</strong> Steps, km or miles, £ or $, ml or glasses. Store
-            numbers in one unit and display in the user's.
-          </p>
-        </div>
-      </div>
-    </section>
+        <footer>
+          In the app these are built with Motion: springs, drag with momentum, tiles flying between
+          screens.
+        </footer>
+      </main>
+    </div>
 
     <script>
       {
         const $ = (s, el = document) => el.querySelector(s);
         const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const buzz = (ms = 12) => {
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const fmt = (n) => Math.round(n).toLocaleString("en-GB");
+        const buzz = (ms = 10) => {
           try {
             navigator.vibrate?.(ms);
           } catch {}
         };
-        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-        const fmt = (n) => Math.round(n).toLocaleString("en-GB");
+        const NS = "http://www.w3.org/2000/svg";
+        const CHECK =
+          '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.4l2.4 2.4 5.2-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const BOWL = "M19 50h82c0 23-18 38-41 38S19 73 19 50z";
+        let ready = false;
 
-        /* ===== hero wall ===== */
-        const NAMES = [
-          "Tap",
-          "Hold",
-          "Count",
-          "Dial",
-          "Range",
-          "Timer",
-          "Routine",
-          "Week",
-          "Avoid",
-          "Scale",
-          "Swipe",
-          "Jar",
-        ];
-        const wall = $("#wall");
-        wall.innerHTML = NAMES.map((n) => `<i>${n}</i>`).join("");
-        let wi = 0;
-        if (!REDUCE)
-          setInterval(() => {
-            const t = wall.children[wi % 12];
-            t.classList.add("on");
-            if (wi % 5 === 4) t.classList.add("gold");
-            if (wi % 12 === 11)
-              setTimeout(
-                () => [...wall.children].forEach((x) => x.classList.remove("on", "gold")),
-                900,
-              );
-            wi++;
-          }, 700);
-        else [...wall.children].forEach((x) => x.classList.add("on"));
-
-        /* ===== demos ===== */
-        const D = [
-          {
-            id: "tap",
-            name: "Tap to keep",
-            use: "Read, meditate, take vitamins",
-            fit: ["check"],
-            p: "The simplest log. The tile flips and a burst of tiles flies into the piece. Tap again to undo.",
-          },
-          {
-            id: "hold",
-            name: "Press and hold",
-            use: "Workout, a run, a cold shower",
-            fit: ["check"],
-            p: "For habits that took effort. Holding fills a ring, so a stray tap never logs a workout you didn't do.",
-          },
-          {
-            id: "count",
-            name: "Fill the glasses",
-            use: "Water, sets, pages, cigarettes avoided",
-            fit: ["count"],
-            p: "Each tap fills one slot, with the target slot outlined. Tiles preview as you go and lay when you reach it.",
-          },
-          {
-            id: "dial",
-            name: "Flick dial",
-            use: "Steps, pages, minutes, money",
-            fit: ["amount"],
-            p: "Drag or flick the ruler; it coasts and settles. The needle is gold because the target is the goal you came back for.",
-          },
-          {
-            id: "range",
-            name: "Dial with a band",
-            use: "Sleep, calories, screen time",
-            fit: ["range"],
-            p: "The same dial with a band drawn on it. Kept means landing inside the band, not maxing out.",
-          },
-          {
-            id: "timer",
-            name: "Focus timer",
-            use: "Focus sessions, practice, reading time",
-            fit: ["timer"],
-            p: "Start a session and the ring fills. Each finished session fills a pip; enough pips keeps the habit. (Sped up here.)",
-          },
-          {
-            id: "parts",
-            name: "Routine checklist",
-            use: "Skincare, morning routine, tidy-up",
-            fit: ["parts"],
-            p: "A short list of parts, split by morning and night if needed. Every part ticked keeps it.",
-          },
-          {
-            id: "week",
-            name: "Week grid",
-            use: "Gym 3 times a week, call family twice",
-            fit: ["weekly"],
-            p: "For habits with no fixed days. Tap the days you did it; the bar fills toward the weekly goal.",
-          },
-          {
-            id: "avoid",
-            name: "Avoid, with honesty",
-            use: "No takeaways, no doom-scrolling",
-            fit: ["avoid"],
-            p: "Kept by default. If you slip, say so: the gap stays open, and keeping it tomorrow mends it.",
-          },
-          {
-            id: "scale",
-            name: "Slide a scale",
-            use: "Mood, energy, how a run felt",
-            fit: ["scale"],
-            p: "Drag across the bars to rate 1 to 5. Better as a note on the day than a habit; good for Insights.",
-          },
-          {
-            id: "swipe",
-            name: "Swipe the row",
-            use: "The Today list, any check habit",
-            fit: ["check"],
-            p: 'Swipe right to keep, left to mark "not today". The fastest way through a list of habits.',
-          },
-          {
-            id: "jar",
-            name: "Coin jar",
-            use: "Saving money, goals mode",
-            fit: ["amount"],
-            p: "Each tap drops a coin and the jar fills toward the day's amount. Natural for saving toward a goal piece.",
-          },
-        ];
-        const host = $("#demos");
-        host.innerHTML = D.map(
-          (d) => `<article class="demo" id="d-${d.id}">
-  <div class="stage"><button class="reset" type="button" aria-label="Reset ${d.name}">Reset</button><div class="box" style="display:grid;justify-items:center;gap:14px;width:100%"></div></div>
-  <div class="about"><div class="use">${d.use}</div><h3>${d.name}</h3><p>${d.p}</p><div class="fit">${d.fit.map((f) => `<span class="tag b">${f}</span>`).join("")}</div></div>
-</article>`,
-        ).join("");
-
-        /* a small piece of 36 tiles per demo; kept lays 12, previews glow */
-        const piece = (box) => {
-          const el = document.createElement("div");
-          el.className = "piece";
-          el.innerHTML = "<b></b>".repeat(36);
-          box.appendChild(el);
-          const t = [...el.children];
-          return {
-            el,
-            lay(on, mend) {
-              t.forEach((b, i) => {
-                b.classList.toggle("on", on && i < 12 && !mend);
-                b.classList.toggle("mend", on && i < 12 && !!mend);
-                b.classList.remove("pre");
-                b.style.transitionDelay = on && !REDUCE ? `${i * 28}ms` : "0ms";
-              });
-            },
-            preview(f) {
-              t.forEach((b, i) => {
-                if (!b.classList.contains("on")) b.classList.toggle("pre", i < Math.round(f * 12));
-              });
-            },
-          };
+        /* ===== the piece: a December night, 24 x 16 tiles ===== */
+        const COLS = 24,
+          ROWS = 16,
+          PER = 12;
+        const hash = (a, b) => {
+          const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+          return s - Math.floor(s);
         };
-        const burst = (from, to) => {
-          if (REDUCE) return;
-          const a = from.getBoundingClientRect(),
-            b = to.getBoundingClientRect(),
-            stage = from.closest(".stage"),
-            s = stage.getBoundingClientRect();
-          for (let i = 0; i < 12; i++) {
-            const sp = document.createElement("i");
-            sp.className = "spark";
-            sp.style.left = a.left - s.left + a.width / 2 - 5 + "px";
-            sp.style.top = a.top - s.top + a.height / 2 - 5 + "px";
-            sp.style.setProperty(
-              "--x",
-              b.left - a.left + (i % 12) * (b.width / 12) - a.width / 2 + "px",
-            );
-            sp.style.setProperty("--y", b.top - a.top - a.height / 2 + "px");
-            sp.style.setProperty("--r", Math.random() * 180 - 90 + "deg");
-            sp.style.animationDelay = i * 22 + "ms";
-            stage.appendChild(sp);
-            setTimeout(() => sp.remove(), 1100);
+        const mix = (a, b, t) => {
+          const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+          const [x, y] = [p(a), p(b)];
+          return (
+            "#" +
+            x
+              .map((v, i) =>
+                Math.round(v + (y[i] - v) * t)
+                  .toString(16)
+                  .padStart(2, "0"),
+              )
+              .join("")
+          );
+        };
+        const scene = (c, r) => {
+          const x = (c + 0.5) / COLS,
+            y = (r + 0.5) / ROWS,
+            n = hash(c, r);
+          const md = Math.hypot(c + 0.5 - 18.2, r + 0.5 - 3.6);
+          if (md < 2.2) return n > 0.5 ? "#f7efe2" : "#fbf8f3";
+          if (y > 0.74 - 0.06 * Math.cos((x - 0.28) * 6)) return n > 0.55 ? "#e6dccb" : "#f7efe2";
+          if (x > 0.58 && x < 0.73 && y > 0.6 && y < 0.76)
+            return x > 0.64 && x < 0.67 && y > 0.64 && y < 0.7 ? "#f7efe2" : "#e07a5f";
+          if (y > 0.48 && y <= 0.6 && Math.abs(x - 0.655) < (y - 0.48) * 0.9) return "#22264a";
+          if (y > 0.3 && y < 0.74 && Math.abs(x - 0.22) < (y - 0.3) * 0.32)
+            return n > 0.6 ? "#3d7a55" : "#2f6447";
+          if (y > 0.6 + 0.05 * Math.sin(x * 7 + 1)) return n > 0.5 ? "#c9d3f4" : "#b5c2ef";
+          if (md < 3.3) return "#5d78e3";
+          if (y < 0.5 && n > 0.94) return "#f7efe2";
+          return mix("#22264a", "#3d5bd9", clamp(y / 0.62, 0, 1) * 0.85 + n * 0.08);
+        };
+        const pieceEl = $("#piece");
+        const tiles = [],
+          colour = [];
+        for (let r = 0; r < ROWS; r++)
+          for (let c = 0; c < COLS; c++) {
+            const t = document.createElement("i");
+            const col = scene(c, r);
+            t.style.setProperty("--c", col);
+            colour.push(col);
+            tiles.push(t);
+            pieceEl.appendChild(t);
           }
-        };
-        const setup = {};
+        // A fixed laying order, loosely from the ground up, so the scene emerges as the month goes.
+        const key = (i) => (ROWS - 1 - Math.floor(i / COLS)) * 0.45 + hash(i, 7) * 9;
+        const order = tiles.map((_, i) => i).sort((a, b) => key(a) - key(b));
+        const used = new Set();
+        const batches = new Map();
+        const card = (id) => document.getElementById("c-" + id);
 
-        /* 1 tap */
-        setup.tap = (box) => {
-          box.innerHTML =
-            '<button class="tapTile" type="button" aria-pressed="false">Read</button><div class="sub">Tap to keep</div>';
-          const b = $(".tapTile", box),
-            pc = piece(box),
-            sub = $(".sub", box);
+        const tally = () => {
+          let on = 0,
+            gap = 0,
+            mended = 0;
+          for (const b of batches.values()) {
+            if (b.state === "gap") gap++;
+            else on += b.slots.length;
+            if (b.state === "mend") mended++;
+          }
+          $("#n-on").textContent = on;
+          $("#n-gap").textContent = gap;
+          $("#n-mend").textContent = mended;
+          renderLedger();
+        };
+        const take = () => {
+          const out = [];
+          for (const i of order) {
+            if (out.length === PER) break;
+            if (!used.has(i)) out.push(i);
+          }
+          out.forEach((i) => used.add(i));
+          return out;
+        };
+        const fly = (from, slots, land) => {
+          const fr = from.getBoundingClientRect();
+          slots.forEach((s, k) => {
+            const t = tiles[s];
+            const tr = t.getBoundingClientRect();
+            const done = () => {
+              land(t);
+              t.classList.remove("pop");
+              void t.offsetWidth;
+              t.classList.add("pop");
+            };
+            if (REDUCE || !tr.width || !fr.width) return done();
+            const d = document.createElement("i");
+            d.className = "fly";
+            d.style.background = colour[s];
+            const sx = fr.left + fr.width / 2 + (Math.random() - 0.5) * fr.width * 0.5;
+            const sy = fr.top + fr.height / 2 + (Math.random() - 0.5) * fr.height * 0.4;
+            d.style.left = sx - 7 + "px";
+            d.style.top = sy - 7 + "px";
+            document.body.appendChild(d);
+            const ex = tr.left + tr.width / 2 - sx,
+              ey = tr.top + tr.height / 2 - sy;
+            const mx = ex * 0.35 + (Math.random() - 0.5) * 140,
+              my = Math.min(0, ey) * 0.5 - 60 - Math.random() * 90;
+            const sc = Math.max(0.25, tr.width / 14);
+            const rot = (Math.random() - 0.5) * 220;
+            d.animate(
+              [
+                { transform: "translate(0,0) scale(.4) rotate(0deg)", opacity: 0 },
+                { transform: "translate(0,0) scale(1.2) rotate(0deg)", opacity: 1, offset: 0.12 },
+                {
+                  transform: `translate(${mx}px,${my}px) scale(1.3) rotate(${rot}deg)`,
+                  offset: 0.5,
+                },
+                { transform: `translate(${ex}px,${ey}px) scale(${sc}) rotate(0deg)` },
+              ],
+              {
+                duration: 820,
+                delay: k * 38,
+                easing: "cubic-bezier(.4,.1,.25,1)",
+                fill: "forwards",
+              },
+            ).onfinish = () => {
+              d.remove();
+              done();
+            };
+          });
+        };
+        const keep = (id, from) => {
+          if (batches.has(id)) return;
+          const slots = take();
+          batches.set(id, { slots, state: "on" });
+          buzz(14);
+          fly(from, slots, (t) => used.has(tiles.indexOf(t)) && t.classList.add("on"));
+          card(id)?.classList.add("kept");
+          tally();
+        };
+        const unkeep = (id) => {
+          const b = batches.get(id);
+          if (!b) return;
+          b.slots.forEach((s) => {
+            tiles[s].classList.remove("on", "gap", "mend", "pop", "glint");
+            used.delete(s);
+          });
+          batches.delete(id);
+          card(id)?.classList.remove("kept");
+          tally();
+        };
+        const leaveGap = (id) => {
+          const slots = take();
+          batches.set(id, { slots, state: "gap" });
+          slots.forEach((s, k) =>
+            setTimeout(() => tiles[s].classList.add("gap"), REDUCE ? 0 : k * 25),
+          );
+          tally();
+        };
+        const mendGap = (id, from) => {
+          const b = batches.get(id);
+          if (!b) return;
+          b.state = "mend";
+          buzz([12, 40, 18]);
+          fly(from, b.slots, (t) => {
+            t.classList.remove("gap");
+            t.classList.add("mend", "glint");
+          });
+          tally();
+        };
+
+        /* ===== cards ===== */
+        const cardsEl = $("#cards");
+        const make = ({ id, name, rule, how, hue, wide, w1 }) => {
+          const el = document.createElement("article");
+          el.className = "card" + (wide ? " wide" : "");
+          el.id = "c-" + id;
+          if (hue) el.style.setProperty("--h", hue);
+          el.innerHTML = `<div class="top"><h3>${name}</h3><span class="rule">${CHECK}<span>${rule}</span></span></div><div class="stage"></div><div class="foot"><span>${how}</span>${w1 ? '<span class="w1">Week 1</span>' : ""}</div>`;
+          cardsEl.appendChild(el);
+          return el.querySelector(".stage");
+        };
+        const svg = (tag, attrs = {}, parent) => {
+          const e = document.createElementNS(NS, tag);
+          for (const k in attrs) e.setAttribute(k, attrs[k]);
+          parent?.appendChild(e);
+          return e;
+        };
+
+        /* 1. Flip: tap the tile over */
+        const flip = {};
+        {
+          const st = make({
+            id: "flip",
+            name: "Vitamins",
+            rule: "Once a day",
+            how: "Tap",
+            w1: true,
+          });
+          const b = document.createElement("button");
+          b.className = "flip";
+          b.setAttribute("aria-label", "Vitamins: tap to keep");
+          b.setAttribute("aria-pressed", "false");
+          b.innerHTML = `<span class="in"><span class="face front"><i></i></span><span class="face back"><svg width="44" height="44" viewBox="0 0 12 12"><path d="M2.2 6.4l2.4 2.4 5.2-5.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>`;
+          st.appendChild(b);
           b.onclick = () => {
-            const on = b.getAttribute("aria-pressed") !== "true";
+            const on = b.classList.toggle("on");
             b.setAttribute("aria-pressed", on);
-            b.classList.toggle("on", on);
-            sub.textContent = on ? "Kept · 12 tiles laid" : "Tap to keep";
-            if (on) {
-              burst(b, pc.el);
-              buzz();
-            }
-            pc.lay(on);
+            buzz(8);
+            on
+              ? setTimeout(() => b.classList.contains("on") && keep("flip", b), REDUCE ? 0 : 280)
+              : unkeep("flip");
           };
-        };
+          flip.reset = () => (b.classList.remove("on"), b.setAttribute("aria-pressed", "false"));
+        }
 
-        /* 2 hold */
-        setup.hold = (box) => {
-          box.innerHTML = `<button class="hold" type="button" aria-label="Press and hold to log a workout"><svg viewBox="0 0 150 150"><circle class="tr" cx="75" cy="75" r="70"/><circle class="fg" cx="75" cy="75" r="70"/></svg><span>Hold</span></button><div class="sub">Workout · press and hold</div>`;
-          const b = $(".hold", box),
-            fg = $(".fg", box),
-            sub = $(".sub", box),
-            pc = piece(box);
-          let t0 = 0,
+        /* 2. Halves: a square split on the diagonal; quarters for four-a-day */
+        const halves = { n: 2, on: [] };
+        {
+          const st = make({
+            id: "halves",
+            name: "Skincare",
+            rule: "Both halves",
+            how: "Tap each half",
+            hue: "var(--clay)",
+            w1: true,
+          });
+          const s = svg(
+            "svg",
+            {
+              class: "halves",
+              viewBox: "-6 -6 112 112",
+              role: "group",
+              "aria-label": "Each part of the routine",
+            },
+            st,
+          );
+          const seg = document.createElement("div");
+          seg.className = "seg";
+          seg.style.marginTop = "16px";
+          seg.innerHTML = `<button type="button" aria-pressed="true" data-n="2">Twice</button><button type="button" aria-pressed="false" data-n="4">Four times</button>`;
+          st.appendChild(seg);
+          const SUN =
+            "M0 -4.5a4.5 4.5 0 1 0 .01 0M0 -10.5v2.5M0 8v2.5M-10.5 0h2.5M8 0h2.5M-7.4 -7.4l1.8 1.8M5.6 5.6l1.8 1.8M-7.4 7.4l1.8-1.8M5.6 -5.6l1.8-1.8";
+          const MOON = "M2 -8.5a8.5 8.5 0 1 0 6.5 12a7 7 0 0 1 -6.5 -12z";
+          const shapes = {
+            2: [
+              { d: "M0 0H100L0 100z", n: [-1, -1], ic: SUN, at: [27, 27], label: "Morning" },
+              { d: "M100 0V100H0z", n: [1, 1], ic: MOON, at: [72, 72], label: "Night" },
+            ],
+            4: [
+              { d: "M0 0H100L50 50z", n: [0, -1], at: [50, 20], label: "Breakfast" },
+              { d: "M100 0V100L50 50z", n: [1, 0], at: [80, 50], label: "Lunch" },
+              { d: "M100 100H0L50 50z", n: [0, 1], at: [50, 80], label: "Dinner" },
+              { d: "M0 100V0L50 50z", n: [-1, 0], at: [20, 50], label: "Bedtime" },
+            ],
+          };
+          const defs = svg("defs", {}, s);
+          const clip = svg("clipPath", { id: "sq" }, defs);
+          svg("rect", { width: 100, height: 100, rx: 22 }, clip);
+          const place = () => {
+            const whole = halves.on.every(Boolean);
+            s.querySelectorAll("g.p").forEach((g) => {
+              const p = shapes[halves.n][g.dataset.i];
+              const gap = halves.n === 2 ? 3.4 : 3.8;
+              g.style.transform = whole
+                ? "translate(0px,0px)"
+                : `translate(${p.n[0] * gap}px,${p.n[1] * gap}px)`;
+            });
+          };
+          const draw = () => {
+            s.querySelectorAll("g.p").forEach((g) => g.remove());
+            halves.on = shapes[halves.n].map(() => false);
+            shapes[halves.n].forEach((p, i) => {
+              const g = svg(
+                "g",
+                {
+                  class: "p",
+                  tabindex: 0,
+                  role: "button",
+                  "aria-pressed": "false",
+                  "aria-label": p.label,
+                  "data-i": i,
+                },
+                s,
+              );
+              svg("path", { class: "f", d: p.d, "clip-path": "url(#sq)" }, g);
+              if (p.ic)
+                svg(
+                  "path",
+                  { class: "ic", d: p.ic, transform: `translate(${p.at[0]} ${p.at[1]})` },
+                  g,
+                );
+              else
+                for (let k = 0; k <= i; k++)
+                  svg(
+                    "circle",
+                    { class: "ic", r: 2.6, cx: p.at[0] + (k - i / 2) * 8, cy: p.at[1] },
+                    g,
+                  );
+              const tap = () => {
+                halves.on[i] = !halves.on[i];
+                g.classList.toggle("on", halves.on[i]);
+                g.setAttribute("aria-pressed", halves.on[i]);
+                buzz(8);
+                place();
+                if (halves.on.every(Boolean)) {
+                  s.classList.remove("whole");
+                  void s.getBoundingClientRect();
+                  s.classList.add("whole");
+                  setTimeout(() => halves.on.every(Boolean) && keep("halves", s), REDUCE ? 0 : 300);
+                } else unkeep("halves");
+              };
+              g.addEventListener("click", tap);
+              g.addEventListener(
+                "keydown",
+                (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), tap()),
+              );
+            });
+            place();
+          };
+          draw();
+          seg.onclick = (e) => {
+            const btn = e.target.closest("button");
+            if (!btn) return;
+            halves.n = +btn.dataset.n;
+            seg
+              .querySelectorAll("button")
+              .forEach((x) => x.setAttribute("aria-pressed", x === btn));
+            card("halves").querySelector("h3").textContent =
+              halves.n === 2 ? "Skincare" : "Tablets";
+            card("halves").querySelector(".rule span").textContent =
+              halves.n === 2 ? "Both halves" : "All four";
+            unkeep("halves");
+            draw();
+          };
+          halves.reset = () => draw();
+        }
+
+        /* 3. Hold: glaze rises in the bowl while you press */
+        const hold = { p: 0 };
+        {
+          const st = make({
+            id: "hold",
+            name: "Workout",
+            rule: "Hold to fill",
+            how: "Press and hold",
+            hue: "var(--night)",
+            w1: true,
+          });
+          const s = svg(
+            "svg",
+            {
+              class: "holdbowl",
+              viewBox: "12 40 96 52",
+              tabindex: 0,
+              role: "button",
+              "aria-label": "Workout: press and hold to keep",
+            },
+            st,
+          );
+          const clip = svg("clipPath", { id: "bowlc" }, svg("defs", {}, s));
+          svg("path", { d: BOWL }, clip);
+          svg("path", { class: "body", d: BOWL }, s);
+          const glaze = svg("path", { class: "glaze", "clip-path": "url(#bowlc)" }, s);
+          svg("path", { class: "rim", d: "M17 50h86" }, s);
+          let down = false,
+            last = 0,
+            phase = 0,
             raf = 0,
             done = false;
-          const MS = 700;
-          const step = (now) => {
-            const p = clamp((now - t0) / MS, 0, 1);
-            fg.style.strokeDashoffset = 440 * (1 - p);
-            if (p >= 1) {
+          const wave = () => {
+            const top = 90 - hold.p * 44;
+            const amp = 2.2 * (1 - hold.p * 0.6);
+            let d = `M10 ${top}`;
+            for (let x = 10; x <= 110; x += 5)
+              d += `L${x} ${(top + Math.sin(x / 9 + phase) * amp).toFixed(2)}`;
+            glaze.setAttribute("d", d + "L110 100L10 100z");
+          };
+          const tick = (t) => {
+            const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+            last = t;
+            phase += dt * 6;
+            if (down) hold.p = done ? Math.max(0, hold.p - dt / 1) : Math.min(1, hold.p + dt / 1.3);
+            else if (!done) hold.p = Math.max(0, hold.p - dt / 0.5);
+            else if (hold.p < 1) hold.p = Math.min(1, hold.p + dt / 0.4);
+            wave();
+            if (!done && hold.p >= 1) {
               done = true;
-              b.classList.add("done");
-              $("span", b).textContent = "Kept";
-              sub.textContent = "Workout kept · 12 tiles laid";
-              burst(b, pc.el);
-              pc.lay(true);
-              buzz(25);
-              return;
+              down = false;
+              keep("hold", s);
             }
-            raf = requestAnimationFrame(step);
+            if (done && hold.p <= 0) {
+              done = false;
+              down = false;
+              unkeep("hold");
+            }
+            if (!REDUCE || down || (hold.p > 0 && hold.p < 1)) raf = requestAnimationFrame(tick);
+            else ((raf = 0), (last = 0));
           };
-          const down = (e) => {
-            if (done) return;
-            e.preventDefault();
-            t0 = performance.now();
-            raf = requestAnimationFrame(step);
-            buzz(6);
+          const start = (e) => {
+            down = true;
+            e.pointerId != null && s.setPointerCapture(e.pointerId);
+            if (!raf) raf = requestAnimationFrame(tick);
           };
-          const up = () => {
-            if (done) return;
-            cancelAnimationFrame(raf);
-            fg.style.transition = "stroke-dashoffset .3s";
-            fg.style.strokeDashoffset = 440;
-            setTimeout(() => (fg.style.transition = ""), 300);
+          const stop = () => (down = false);
+          s.addEventListener("pointerdown", start);
+          s.addEventListener("pointerup", stop);
+          s.addEventListener("pointercancel", stop);
+          s.addEventListener("contextmenu", (e) => e.preventDefault());
+          s.addEventListener(
+            "keydown",
+            (e) =>
+              (e.key === " " || e.key === "Enter") && !e.repeat && (e.preventDefault(), start(e)),
+          );
+          s.addEventListener("keyup", stop);
+          wave();
+          raf = requestAnimationFrame(tick);
+          hold.reset = () => {
+            hold.p = 0;
+            done = false;
+            wave();
           };
-          b.addEventListener("pointerdown", down);
-          b.addEventListener("pointerup", up);
-          b.addEventListener("pointerleave", up);
-          b.addEventListener("pointercancel", up);
-          b.addEventListener("keydown", (e) => {
-            if ((e.key === " " || e.key === "Enter") && !e.repeat) down(e);
+        }
+
+        /* 4. Cairn: each set stacks a stone */
+        const cairn = { n: 0, goal: 5 };
+        {
+          const st = make({
+            id: "cairn",
+            name: "Press-ups",
+            rule: "5 sets",
+            how: "Tap to stack",
+            hue: "var(--leaf)",
+            w1: true,
           });
-          b.addEventListener("keyup", up);
-        };
-
-        /* 3 count */
-        setup.count = (box) => {
-          const T = 6,
-            N = 8;
-          box.innerHTML = `<div class="read">0 <span class="sub">of ${T} glasses</span></div><div class="glasses">${'<i class="glass"></i>'.repeat(N)}</div><div class="stepper"><button class="round ghost" type="button" aria-label="One fewer">−</button><button class="round" type="button" aria-label="One more glass">+</button></div>`;
-          const g = [...box.querySelectorAll(".glass")],
-            read = $(".read", box),
-            pc = piece(box);
-          g[T - 1].classList.add("target");
-          let n = 0;
-          const set = (v) => {
-            const was = n;
-            n = clamp(v, 0, N);
-            g.forEach((x, i) => x.classList.toggle("full", i < n));
-            read.innerHTML = `${n} <span class="sub">of ${T} glasses${n >= T ? " · kept" : ""}</span>`;
-            pc.preview(Math.min(1, n / T));
-            if (n >= T && was < T) {
-              burst(read, pc.el);
-              pc.lay(true);
-              buzz(20);
-            } else if (n < T && was >= T) pc.lay(false);
-            if (n > was) buzz(8);
+          const c = document.createElement("div");
+          c.className = "cairn";
+          c.innerHTML = `<div class="ground"></div><div class="goal" style="bottom:${5 * 19 + 2}px"><span>Goal</span></div><button class="add" type="button" aria-label="Add a set"></button><button class="minus" type="button" aria-label="Take a set off">−</button><div class="count num">0</div>`;
+          st.appendChild(c);
+          const addB = $(".add", c);
+          const stones = [];
+          const set = () => {
+            $(".count", c).textContent = cairn.n;
+            cairn.n >= cairn.goal ? keep("cairn", c) : unkeep("cairn");
+            renderLedger();
           };
-          const [minus, plus] = box.querySelectorAll(".round");
-          plus.onclick = () => set(n + 1);
-          minus.onclick = () => set(n - 1);
-        };
+          addB.onclick = () => {
+            if (cairn.n >= 7) return;
+            const i = cairn.n++;
+            const w = 92 - i * 9 + (hash(i, 3) - 0.5) * 14;
+            const s = document.createElement("i");
+            s.className = "stone";
+            s.style.width = w + "px";
+            s.style.bottom = 2 + i * 19 + "px";
+            s.style.marginLeft = -w / 2 + (hash(i, 9) - 0.5) * 10 + "px";
+            s.style.rotate = (hash(i, 5) - 0.5) * 6 + "deg";
+            c.insertBefore(s, addB);
+            stones.push(s);
+            if (!REDUCE)
+              s.animate(
+                [
+                  { translate: "0 -130px", scale: "1 1" },
+                  { translate: "0 0", scale: "1.07 .84", offset: 0.62 },
+                  { translate: "0 -5px", scale: ".98 1.04", offset: 0.8 },
+                  { translate: "0 0", scale: "1 1" },
+                ],
+                { duration: 540, easing: "cubic-bezier(.5,0,.6,1)" },
+              );
+            buzz(8);
+            set();
+          };
+          $(".minus", c).onclick = () => {
+            if (!cairn.n) return;
+            cairn.n--;
+            stones.pop().remove();
+            set();
+          };
+          cairn.reset = () => {
+            stones.splice(0).forEach((s) => s.remove());
+            cairn.n = 0;
+            $(".count", c).textContent = 0;
+          };
+        }
 
-        /* 4 + 5 tape dial */
-        function tape(box, o) {
-          const el = document.createElement("div");
-          el.className = "tape";
-          el.tabIndex = 0;
-          el.setAttribute("role", "slider");
-          el.setAttribute("aria-label", o.label);
-          el.setAttribute("aria-valuemin", o.min);
-          el.setAttribute("aria-valuemax", o.max);
-          const strip = document.createElement("div");
-          strip.className = "strip";
-          const n = (o.max - o.min) / o.step;
-          strip.style.width = n * o.px + "px";
-          let h = "";
-          if (o.band)
-            h += `<i class="bandz" style="left:${((o.band[0] - o.min) / o.step) * o.px}px;width:${((o.band[1] - o.band[0]) / o.step) * o.px}px"></i>`;
-          if (o.target != null)
-            h += `<i class="tgt" style="left:${((o.target - o.min) / o.step) * o.px}px"></i>`;
-          for (let i = 0; i <= n; i++) {
-            const v = o.min + i * o.step,
-              maj = i % o.major === 0;
-            h += `<i class="tick ${maj ? "maj" : "min"}" style="left:${i * o.px}px"></i>`;
-            if (maj) h += `<span class="tl" style="left:${i * o.px}px">${o.tl(v)}</span>`;
+        /* 5. Tape: flick the ruler, it coasts and settles */
+        const tape = { v: 6200 };
+        {
+          const st = make({
+            id: "tape",
+            name: "Steps",
+            rule: "8,000 or more",
+            how: "Drag or flick the ruler",
+            wide: true,
+            w1: true,
+          });
+          const w = document.createElement("div");
+          w.className = "tapewrap";
+          w.innerHTML = `<div class="tapeval"><span class="num">0</span><small>steps</small></div><div class="tape" tabindex="0" role="slider" aria-label="Steps" aria-valuemin="0" aria-valuemax="20000"><div class="strip"><div class="band"></div></div><div class="needle"></div></div>`;
+          st.appendChild(w);
+          const strip = $(".strip", w),
+            tp = $(".tape", w),
+            out = $(".num", w);
+          for (let k = 0; k <= 20; k++) {
+            const sp = document.createElement("span");
+            sp.style.left = k * 80 + "px";
+            sp.textContent = k ? k + "k" : "0";
+            strip.appendChild(sp);
           }
-          strip.innerHTML = h;
-          const needle = document.createElement("i");
-          needle.className = "needle";
-          el.append(strip, needle);
-          box.appendChild(el);
-          let value = o.value,
-            vel = 0,
-            d = null,
-            raf = 0;
-          const render = () => {
-            strip.style.transform = `translateX(${el.clientWidth / 2 - ((value - o.min) / o.step) * o.px}px)`;
-            el.setAttribute("aria-valuenow", Math.round(value));
+          const PX = 0.08; // px per step
+          const show = () => {
+            strip.style.transform = `translateX(${-tape.v * PX}px)`;
+            out.textContent = fmt(tape.v);
+            tp.setAttribute("aria-valuenow", Math.round(tape.v));
           };
-          const emit = (fin) => o.onChange(Math.round(value / o.round) * o.round, fin);
-          el.addEventListener("pointerdown", (e) => {
+          const settle = () => {
+            tape.v = Math.round(tape.v / 50) * 50;
+            show();
+            tape.v >= 8000 ? keep("tape", tp) : unkeep("tape");
+            renderLedger();
+          };
+          let x0 = 0,
+            v0 = 0,
+            vel = 0,
+            lt = 0,
+            lx = 0,
+            drag = false,
+            raf = 0,
+            lastK = Math.floor(tape.v / 1000);
+          const tickBuzz = () => {
+            const k = Math.floor(tape.v / 1000);
+            if (k !== lastK) buzz(4);
+            lastK = k;
+          };
+          tp.addEventListener("pointerdown", (e) => {
             cancelAnimationFrame(raf);
-            d = {
-              x: e.clientX,
-              y: e.clientY,
-              v: value,
-              lx: e.clientX,
-              lt: performance.now(),
-              on: false,
-              id: e.pointerId,
-            };
+            drag = true;
+            x0 = lx = e.clientX;
+            v0 = tape.v;
+            lt = performance.now();
             vel = 0;
+            tp.setPointerCapture(e.pointerId);
           });
-          el.addEventListener("pointermove", (e) => {
-            if (!d || d.id !== e.pointerId) return;
-            const dx = e.clientX - d.x;
-            if (!d.on && Math.abs(dx) > 4 && Math.abs(dx) > Math.abs(e.clientY - d.y)) {
-              d.on = true;
-              el.setPointerCapture(e.pointerId);
-            }
-            if (!d.on) return;
-            value = clamp(d.v - (dx / o.px) * o.step, o.min, o.max);
+          tp.addEventListener("pointermove", (e) => {
+            if (!drag) return;
             const now = performance.now();
-            vel =
-              vel * 0.5 +
-              (((-(e.clientX - d.lx) / o.px) * o.step) / (Math.max(8, now - d.lt) / 1000)) * 0.5;
-            d.lx = e.clientX;
-            d.lt = now;
-            render();
-            emit(false);
+            vel = vel * 0.4 + ((e.clientX - lx) / Math.max(1, now - lt)) * 0.6;
+            lx = e.clientX;
+            lt = now;
+            tape.v = clamp(v0 - (e.clientX - x0) / PX, 0, 20000);
+            tickBuzz();
+            show();
           });
-          const up = (e) => {
-            if (!d || d.id !== e.pointerId) return;
-            const was = d.on,
-              stale = performance.now() - d.lt > 90;
-            d = null;
-            if (!was) return;
-            if (stale || REDUCE) {
-              emit(true);
-              return;
-            }
-            let last = performance.now();
-            const coast = (now) => {
-              const dt = (now - last) / 1000;
-              last = now;
-              value = clamp(value + vel * dt, o.min, o.max);
-              vel *= Math.exp(-dt * 4.5);
-              render();
-              const stop = Math.abs(vel) < o.step * 2;
-              emit(stop);
-              if (!stop) raf = requestAnimationFrame(coast);
+          const up = () => {
+            if (!drag) return;
+            drag = false;
+            let v = -vel / PX;
+            if (REDUCE || performance.now() - lt > 80 || Math.abs(v) < 0.5) return settle();
+            let t0 = performance.now();
+            const coast = (t) => {
+              const dt = t - t0;
+              t0 = t;
+              tape.v = clamp(tape.v + v * dt, 0, 20000);
+              v *= Math.pow(0.995, dt);
+              tickBuzz();
+              show();
+              if (Math.abs(v) > 0.05 && tape.v > 0 && tape.v < 20000)
+                raf = requestAnimationFrame(coast);
+              else settle();
             };
             raf = requestAnimationFrame(coast);
           };
-          el.addEventListener("pointerup", up);
-          el.addEventListener("pointercancel", up);
-          el.addEventListener("keydown", (e) => {
-            const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-            if (!k) return;
+          tp.addEventListener("pointerup", up);
+          tp.addEventListener("pointercancel", up);
+          tp.addEventListener("keydown", (e) => {
+            const d = { ArrowRight: 500, ArrowLeft: -500, ArrowUp: 500, ArrowDown: -500 }[e.key];
+            if (!d) return;
             e.preventDefault();
-            value = clamp(value + k * o.step, o.min, o.max);
-            render();
-            emit(true);
+            tape.v = clamp(tape.v + d, 0, 20000);
+            settle();
           });
-          new ResizeObserver(render).observe(el);
-          render();
-          emit(true);
+          show();
+          tape.reset = () => ((tape.v = 6200), show());
         }
-        setup.dial = (box) => {
-          box.innerHTML = '<div class="read">0</div><div class="sub">steps · target 8,000</div>';
-          const read = $(".read", box),
-            sub = $(".sub", box),
-            host2 = document.createElement("div");
-          host2.style.width = "100%";
-          box.appendChild(host2);
-          const pc = piece(box);
-          let kept = false;
-          tape(host2, {
-            label: "Steps dial, drag or flick to set",
-            min: 0,
-            max: 20000,
-            step: 250,
-            px: 9,
-            major: 8,
-            value: 3250,
-            target: 8000,
-            round: 50,
-            tl: (v) => v / 1000 + "k",
-            onChange: (v, fin) => {
-              read.textContent = fmt(v);
-              sub.textContent =
-                v >= 8000
-                  ? `steps · kept, ${fmt(v - 8000)} over`
-                  : `steps · ${fmt(8000 - v)} to go`;
-              pc.preview(Math.min(1, v / 8000));
-              if (fin && v >= 8000 && !kept) {
-                kept = true;
-                burst(read, pc.el);
-                pc.lay(true);
-                buzz(20);
-              } else if (fin && v < 8000 && kept) {
-                kept = false;
-                pc.lay(false);
-              }
-            },
-          });
-        };
-        setup.range = (box) => {
-          box.innerHTML =
-            '<div class="read">0h</div><div class="sub">sleep · band 7 to 9 hours</div>';
-          const read = $(".read", box),
-            sub = $(".sub", box),
-            host2 = document.createElement("div");
-          host2.style.width = "100%";
-          box.appendChild(host2);
-          const pc = piece(box);
-          let kept = false;
-          tape(host2, {
-            label: "Sleep dial, drag or flick to set hours",
-            min: 3,
-            max: 12,
-            step: 0.25,
-            px: 13,
-            major: 4,
-            value: 5.5,
-            band: [7, 9],
-            round: 0.25,
-            tl: (v) => v + "h",
-            onChange: (v, fin) => {
-              const h = Math.floor(v),
-                m = Math.round((v - h) * 60);
-              read.textContent = `${h}h${m ? " " + m + "m" : ""}`;
-              const inside = v >= 7 && v <= 9;
-              sub.textContent = inside
-                ? "sleep · in the band, kept"
-                : v < 7
-                  ? `sleep · ${((7 - v) * 60) | 0} min short`
-                  : "sleep · over the band";
-              if (fin && inside && !kept) {
-                kept = true;
-                burst(read, pc.el);
-                pc.lay(true);
-                buzz(20);
-              } else if (fin && !inside && kept) {
-                kept = false;
-                pc.lay(false);
-              }
-            },
-          });
-        };
 
-        /* 6 timer */
-        setup.timer = (box) => {
-          box.innerHTML = `<div class="timer"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="66" stroke="#ffffff2b"/><circle class="fg" cx="75" cy="75" r="66" stroke="#f7efe2" stroke-dasharray="415" stroke-dashoffset="415"/></svg><div style="display:grid;justify-items:center"><div class="read">25:00</div><div class="sub">focus</div></div></div><button class="pill" type="button">Start session</button><div class="pips"><i></i><i></i></div>`;
-          const fg = $(".fg", box),
-            read = $(".read", box),
-            btn = $(".pill", box),
-            pips = [...box.querySelectorAll(".pips i")],
-            pc = piece(box);
-          let run = 0,
-            done = 0,
-            t0 = 0;
-          const LEN = 6000; // a 25-minute session, shown in 6 seconds
-          const tick = (now) => {
-            const p = clamp((now - t0) / LEN, 0, 1),
-              left = 25 * 60 * (1 - p);
-            read.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(Math.floor(left % 60)).padStart(2, "0")}`;
-            fg.style.strokeDashoffset = 415 * (1 - p);
-            if (p < 1) {
-              run = requestAnimationFrame(tick);
+        /* 6. Sleep ring: drag bedtime and wake-up round the clock */
+        const sleep = { bed: 23.75, wake: 6.25 };
+        const dur = () => (sleep.wake - sleep.bed + 24) % 24;
+        {
+          const st = make({
+            id: "sleep",
+            name: "Sleep",
+            rule: "7 to 9 hours",
+            how: "Drag the moon and sun",
+            hue: "var(--night)",
+          });
+          const s = svg("svg", { class: "ring", viewBox: "-100 -100 200 200" }, st);
+          svg("circle", { class: "track", r: 74 }, s);
+          for (let h = 0; h < 24; h++) {
+            const a = (h / 24) * Math.PI * 2,
+              r2 = h % 6 ? 59 : 53;
+            svg(
+              "line",
+              {
+                class: "tick",
+                x1: Math.sin(a) * 56,
+                y1: -Math.cos(a) * 56,
+                x2: Math.sin(a) * r2,
+                y2: -Math.cos(a) * r2,
+              },
+              s,
+            );
+          }
+          [
+            [0, "12am"],
+            [12, "12pm"],
+          ].forEach(([h, l]) => {
+            const a = (h / 24) * Math.PI * 2;
+            svg("text", { x: Math.sin(a) * 41, y: -Math.cos(a) * 41 }, s).textContent = l;
+          });
+          const arc = svg("path", { class: "arc" }, s);
+          const durT = svg("text", { class: "dur", y: -3 }, s);
+          const sub = svg("text", { y: 19 }, s);
+          const knob = (icon, label) => {
+            const g = svg(
+              "g",
+              { class: "knob", tabindex: 0, role: "slider", "aria-label": label },
+              s,
+            );
+            svg("circle", { r: 13 }, g);
+            svg("path", { d: icon }, g);
+            return g;
+          };
+          const bedK = knob("M1.5 -5.5a5.8 5.8 0 1 0 4.5 8.5a4.6 4.6 0 0 1 -4.5 -8.5z", "Bedtime");
+          const wakeK = knob(
+            "M0 -3a3 3 0 1 0 .01 0M0 -7.5v1.8M0 5.7v1.8M-7.5 0h1.8M5.7 0h1.8",
+            "Wake up",
+          );
+          const pt = (h, r = 74) => [
+            Math.sin((h / 24) * Math.PI * 2) * r,
+            -Math.cos((h / 24) * Math.PI * 2) * r,
+          ];
+          const fmtH = (h) => {
+            const hh = Math.floor(h),
+              mm = Math.round((h - hh) * 60);
+            return `${hh % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""}${hh < 12 ? "am" : "pm"}`;
+          };
+          const draw = () => {
+            const d = dur();
+            const [x1, y1] = pt(sleep.bed),
+              [x2, y2] = pt(sleep.wake);
+            arc.setAttribute("d", `M${x1} ${y1}A74 74 0 ${d > 12 ? 1 : 0} 1 ${x2} ${y2}`);
+            const ok = d >= 7 && d <= 9;
+            arc.style.stroke = ok ? "var(--h)" : "var(--gap)";
+            const hh = Math.floor(d),
+              mm = Math.round((d - hh) * 60);
+            durT.textContent = `${hh}h${mm ? " " + mm : ""}`;
+            sub.textContent = ok ? "In range" : d < 7 ? "Short night" : "Long night";
+            bedK.setAttribute("transform", `translate(${x1} ${y1})`);
+            wakeK.setAttribute("transform", `translate(${x2} ${y2})`);
+            bedK.setAttribute("aria-valuetext", fmtH(sleep.bed));
+            wakeK.setAttribute("aria-valuetext", fmtH(sleep.wake));
+          };
+          const commit = () => {
+            const d = dur();
+            d >= 7 && d <= 9 ? keep("sleep", s) : unkeep("sleep");
+            renderLedger();
+          };
+          [
+            [bedK, "bed"],
+            [wakeK, "wake"],
+          ].forEach(([k, which]) => {
+            let on = false;
+            k.addEventListener("pointerdown", (e) => {
+              on = true;
+              k.setPointerCapture(e.pointerId);
+            });
+            k.addEventListener("pointermove", (e) => {
+              if (!on) return;
+              const r = s.getBoundingClientRect();
+              const a = Math.atan2(
+                e.clientX - (r.left + r.width / 2),
+                -(e.clientY - (r.top + r.height / 2)),
+              );
+              const h = Math.round((((a / (Math.PI * 2)) * 24 + 24) % 24) * 4) / 4;
+              if (h !== sleep[which]) buzz(3);
+              sleep[which] = h;
+              draw();
+              renderLedger();
+            });
+            const up = () => on && ((on = false), commit());
+            k.addEventListener("pointerup", up);
+            k.addEventListener("pointercancel", up);
+            k.addEventListener("keydown", (e) => {
+              const d = { ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25 }[
+                e.key
+              ];
+              if (!d) return;
+              e.preventDefault();
+              sleep[which] = (sleep[which] + d + 24) % 24;
+              draw();
+              commit();
+            });
+          });
+          draw();
+          sleep.reset = () => ((sleep.bed = 23.75), (sleep.wake = 6.25), draw());
+        }
+
+        /* 7. Kiln: a focus session heats the tile; two sessions keep it */
+        const kiln = { done: 0, p: 0, run: false };
+        {
+          const st = make({
+            id: "kiln",
+            name: "Focus",
+            rule: "2 sessions",
+            how: "Tap to start (sped up)",
+            hue: "var(--clay)",
+          });
+          const k = document.createElement("button");
+          k.className = "kiln";
+          k.setAttribute("aria-label", "Focus: start or pause a 25 minute session");
+          k.innerHTML = `<div class="heat"></div><b>25:00</b>`;
+          const pips = document.createElement("div");
+          pips.className = "pips";
+          pips.innerHTML = "<i></i><i></i>";
+          const wrap = document.createElement("div");
+          wrap.append(k, pips);
+          st.append(wrap);
+          const LEN = 5000;
+          let t0 = 0,
+            raf = 0;
+          const show = () => {
+            k.style.setProperty("--p", kiln.p);
+            const left = Math.ceil(25 * 60 * (1 - kiln.p));
+            $("b", k).textContent =
+              kiln.done >= 2 && !kiln.p
+                ? "Done"
+                : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+            pips.querySelectorAll("i").forEach((p, i) => p.classList.toggle("on", i < kiln.done));
+          };
+          const step = (t) => {
+            kiln.p = clamp(kiln.p + (t - t0) / LEN, 0, 1);
+            t0 = t;
+            if (kiln.p >= 1) {
+              kiln.run = false;
+              k.classList.remove("firing");
+              kiln.done = Math.min(2, kiln.done + 1);
+              buzz([10, 50, 10]);
+              if (kiln.done >= 2) keep("kiln", k);
+              show();
+              setTimeout(() => ((kiln.p = 0), show()), 700);
               return;
             }
-            run = 0;
-            pips[done]?.classList.add("on");
-            done++;
-            buzz(20);
-            btn.textContent = done >= 2 ? "Kept for today" : "Start next session";
-            btn.disabled = done >= 2;
-            if (done >= 2) {
-              burst(btn, pc.el);
-              pc.lay(true);
+            show();
+            raf = requestAnimationFrame(step);
+          };
+          k.onclick = () => {
+            if (kiln.done >= 2 && !kiln.run) {
+              kiln.done = 0;
+              kiln.p = 0;
+              unkeep("kiln");
+              return show();
             }
-            setTimeout(() => {
-              fg.style.strokeDashoffset = 415;
-              read.textContent = "25:00";
-            }, 600);
+            kiln.run = !kiln.run;
+            k.classList.toggle("firing", kiln.run);
+            buzz(8);
+            if (kiln.run) {
+              t0 = performance.now();
+              raf = requestAnimationFrame(step);
+            } else cancelAnimationFrame(raf);
           };
-          btn.onclick = () => {
-            if (run || done >= 2) return;
-            t0 = performance.now();
-            btn.textContent = "Focusing";
-            run = requestAnimationFrame(tick);
+          show();
+          kiln.reset = () => {
+            cancelAnimationFrame(raf);
+            Object.assign(kiln, { done: 0, p: 0, run: false });
+            k.classList.remove("firing");
+            show();
           };
-        };
+        }
 
-        /* 7 parts */
-        setup.parts = (box) => {
-          const P = {
-            Morning: ["Cleanser", "Vitamin C", "Sunscreen"],
-            Night: ["Cleanser", "Retinol", "Moisturiser"],
+        /* 8. Week: paint across the days you went */
+        const week = { on: [] };
+        {
+          const st = make({
+            id: "week",
+            name: "Gym",
+            rule: "3 a week",
+            how: "Drag across the days you went",
+            hue: "var(--leaf)",
+            wide: true,
+          });
+          const g = document.createElement("div");
+          g.className = "week";
+          const TODAY = 4;
+          g.innerHTML = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            .map(
+              (d, i) =>
+                `<button type="button" aria-pressed="false" ${i > TODAY ? "disabled" : ""} class="${i === TODAY ? "today" : ""}">${d}</button>`,
+            )
+            .join("");
+          const bar = document.createElement("div");
+          bar.className = "weekbar";
+          bar.innerHTML = "<i></i><i></i><i></i>";
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "width:100%;max-width:460px";
+          wrap.append(g, bar);
+          st.append(wrap);
+          const btns = [...g.children];
+          const sync = () => {
+            btns.forEach((b, i) => {
+              b.classList.toggle("on", week.on[i]);
+              b.setAttribute("aria-pressed", week.on[i]);
+            });
+            const n = week.on.filter(Boolean).length;
+            bar.querySelectorAll("i").forEach((x, i) => x.classList.toggle("on", i < n));
+            n >= 3 ? keep("week", g) : unkeep("week");
+            renderLedger();
           };
-          const state = { Morning: new Set(), Night: new Set() };
-          box.innerHTML = `<div class="seg" role="group" aria-label="Part of day"><button type="button" aria-pressed="true">Morning</button><button type="button" aria-pressed="false">Night</button></div><div class="parts"></div><div class="sub"></div>`;
-          const list = $(".parts", box),
-            sub = $(".sub", box),
-            seg = [...box.querySelectorAll(".seg button")],
-            pc = piece(box);
-          let cur = "Morning",
-            kept = false;
+          let paint = null;
+          const at = (e) =>
+            btns.indexOf(
+              document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".week button"),
+            );
+          g.addEventListener("pointerdown", (e) => {
+            const i = at(e);
+            if (i < 0 || btns[i].disabled) return;
+            e.preventDefault();
+            paint = !week.on[i];
+            week.on[i] = paint;
+            buzz(6);
+            g.setPointerCapture(e.pointerId);
+            sync();
+          });
+          g.addEventListener("pointermove", (e) => {
+            if (paint === null) return;
+            const i = at(e);
+            if (i < 0 || btns[i].disabled || week.on[i] === paint) return;
+            week.on[i] = paint;
+            buzz(6);
+            sync();
+          });
+          const up = () => (paint = null);
+          g.addEventListener("pointerup", up);
+          g.addEventListener("pointercancel", up);
+          g.addEventListener("keydown", (e) => {
+            const i = btns.indexOf(e.target);
+            if (i >= 0 && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              week.on[i] = !week.on[i];
+              sync();
+            }
+          });
+          week.reset = () => {
+            week.on = [true, false, false, false, false, false, false];
+            sync();
+          };
+          week.reset();
+        }
+
+        /* 9. Crack: avoid habits are kept by default; a slip cracks the bowl, a comeback mends it */
+        const crack = { state: "kept" };
+        {
+          const st = make({
+            id: "crack",
+            name: "No phone in bed",
+            rule: "No slips",
+            how: "Only say when you slip",
+            wide: true,
+          });
+          const w = document.createElement("div");
+          w.className = "crackwrap";
+          w.innerHTML = `<svg class="crackbowl" viewBox="12 40 96 52" aria-hidden="true"><defs><clipPath id="cb"><path d="${BOWL}"/></clipPath></defs><path class="body" d="${BOWL}"/><path class="band" clip-path="url(#cb)" d="M10 64q25 6 50 0t50 0v7q-25 6 -50 0t-50 0z"/><path class="seam" clip-path="url(#cb)" d="M46 50l6 9-3 8 8 7-2 8 3 6M52 59l8-2M57 74l7 2"/><path d="M17 50h86" stroke="var(--oat-shade)" stroke-width="3" stroke-linecap="round"/></svg>
+            <div><div class="crackstate" aria-live="polite"></div><div class="crackbtns"></div></div>`;
+          st.appendChild(w);
+          const bowl = $(".crackbowl", w),
+            txt = $(".crackstate", w),
+            btns = $(".crackbtns", w);
+          const S = {
+            kept: ["Kept so far today", "Nothing to log unless you slip.", [["I slipped", "slip"]]],
+            gap: [
+              "A gap in the piece",
+              "Keep it tomorrow to mend it.",
+              [["Kept it the next day", "mend", 1]],
+            ],
+            mend: [
+              "Mended in gold",
+              "The gap stays visible, sealed with a seam.",
+              [["Start over", "reset"]],
+            ],
+          };
           const draw = () => {
-            list.innerHTML = P[cur]
+            const [h, sm, bs] = S[crack.state];
+            txt.innerHTML = `${h}<small>${sm}</small>`;
+            btns.innerHTML = bs
               .map(
-                (p) =>
-                  `<button class="part${state[cur].has(p) ? " on" : ""}" type="button" aria-pressed="${state[cur].has(p)}"><span class="bx"></span>${p}</button>`,
+                ([l, a, solid]) =>
+                  `<button type="button" class="pill${solid ? " solid" : ""}" data-a="${a}">${l}</button>`,
               )
               .join("");
-            const total = 6,
-              n = state.Morning.size + state.Night.size;
-            sub.textContent =
-              n === total ? "Routine kept · morning and night" : `${n} of ${total} done today`;
-            pc.preview(n / total);
-            if (n === total && !kept) {
-              kept = true;
-              burst(list, pc.el);
-              pc.lay(true);
-              buzz(20);
-            } else if (n < total && kept) {
-              kept = false;
-              pc.lay(false);
-            }
+            bowl.classList.toggle("slipped", crack.state !== "kept");
+            bowl.classList.toggle("mended", crack.state === "mend");
+            card("crack").classList.toggle("kept", crack.state !== "gap");
+            renderLedger();
           };
-          list.onclick = (e) => {
-            const b = e.target.closest(".part");
-            if (!b) return;
-            const p = b.textContent;
-            state[cur].has(p) ? state[cur].delete(p) : state[cur].add(p);
-            buzz(8);
-            draw();
-          };
-          seg.forEach(
-            (s) =>
-              (s.onclick = () => {
-                cur = s.textContent;
-                seg.forEach((x) => x.setAttribute("aria-pressed", x === s));
-                draw();
-              }),
-          );
-          draw();
-        };
-
-        /* 8 week grid */
-        setup.week = (box) => {
-          const days = ["M", "T", "W", "T", "F", "S", "S"],
-            GOAL = 3,
-            TODAY = 4;
-          box.innerHTML = `<div class="read">Gym</div><div class="week">${days.map((d, i) => `<button class="day${i === TODAY ? " today" : ""}${i > TODAY ? " rest" : ""}" type="button" aria-pressed="false" ${i > TODAY ? "disabled" : ""}>${d}</button>`).join("")}</div><div class="goal">${"<i></i>".repeat(GOAL)}</div><div class="sub">0 of 3 this week</div>`;
-          const ds = [...box.querySelectorAll(".day")],
-            gs = [...box.querySelectorAll(".goal i")],
-            sub = $(".sub", box),
-            pc = piece(box);
-          let kept = false;
-          const on = new Set([0, 2]);
-          const draw = () => {
-            ds.forEach((d, i) => {
-              d.classList.toggle("on", on.has(i));
-              d.setAttribute("aria-pressed", on.has(i));
-            });
-            gs.forEach((g, i) => g.classList.toggle("on", i < on.size));
-            sub.textContent =
-              on.size >= GOAL
-                ? "Week kept · 3 of 3"
-                : `${on.size} of ${GOAL} this week · Friday today`;
-            pc.preview(Math.min(1, on.size / GOAL));
-            if (on.size >= GOAL && !kept) {
-              kept = true;
-              burst($(".week", box), pc.el);
-              pc.lay(true);
-              buzz(20);
-            } else if (on.size < GOAL && kept) {
-              kept = false;
-              pc.lay(false);
-            }
-          };
-          ds.forEach(
-            (d, i) =>
-              (d.onclick = () => {
-                on.has(i) ? on.delete(i) : on.add(i);
-                buzz(8);
-                draw();
-              }),
-          );
-          draw();
-        };
-
-        /* 9 avoid */
-        setup.avoid = (box) => {
-          box.innerHTML = `<div class="avoid"><div class="shield">No takeaways</div><div class="sub">Kept so far today</div><button class="pill ghost" type="button">I slipped</button></div>`;
-          const sh = $(".shield", box),
-            sub = $(".sub", box),
-            btn = $(".pill", box),
-            pc = piece(box);
-          let slipped = false,
-            mended = false;
-          pc.preview(1);
-          btn.onclick = () => {
-            if (!slipped) {
-              slipped = true;
-              sh.classList.add("slip");
-              sub.textContent = "Slipped today. The gap stays open.";
-              btn.textContent = "Kept it the next day";
-              pc.lay(false);
-              pc.preview(0);
-              buzz(10);
-              return;
-            }
-            if (!mended) {
-              mended = true;
-              sh.classList.remove("slip");
-              sub.textContent = "Back on it: the gap is mended in gold";
-              btn.textContent = "Mended";
-              btn.disabled = true;
-              burst(sh, pc.el);
-              pc.lay(true, true);
+          btns.onclick = (e) => {
+            const a = e.target.closest("button")?.dataset.a;
+            if (a === "slip") {
+              crack.state = "gap";
               buzz(30);
-            }
-          };
-        };
-
-        /* 10 scale */
-        setup.scale = (box) => {
-          const L = ["Drained", "Low", "Okay", "Good", "Bright"];
-          box.innerHTML = `<div class="read">Energy</div><div class="scale" role="slider" tabindex="0" aria-label="Energy, 1 to 5" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3">${"<i></i>".repeat(5)}</div><div class="sub">Okay</div>`;
-          const sc = $(".scale", box),
-            bars = [...sc.children],
-            sub = $(".sub", box);
-          let v = 3;
-          const set = (n) => {
-            if (n === v) return;
-            v = n;
+              leaveGap("crack");
+            } else if (a === "mend") {
+              crack.state = "mend";
+              mendGap("crack", bowl);
+            } else if (a === "reset") {
+              crack.state = "kept";
+              unkeep("crack");
+            } else return;
             draw();
-            buzz(6);
           };
-          const draw = () => {
-            bars.forEach((b, i) => {
-              b.style.height = (30 + i * 18) * (i < v ? 1.15 : 0.8) + "px";
-              b.classList.toggle("on", i < v);
-            });
-            sub.textContent = L[v - 1];
-            sc.setAttribute("aria-valuenow", v);
-          };
-          const pick = (e) => {
-            const r = sc.getBoundingClientRect();
-            set(clamp(Math.ceil(((e.clientX - r.left) / r.width) * 5), 1, 5));
-          };
-          let dn = false;
-          sc.addEventListener("pointerdown", (e) => {
-            dn = true;
-            sc.setPointerCapture(e.pointerId);
-            pick(e);
-          });
-          sc.addEventListener("pointermove", (e) => dn && pick(e));
-          sc.addEventListener("pointerup", () => (dn = false));
-          sc.addEventListener("keydown", (e) => {
-            const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-            if (k) {
-              e.preventDefault();
-              set(clamp(v + k, 1, 5));
-            }
-          });
-          draw();
-        };
+          crack.draw = draw;
+          crack.reset = () => ((crack.state = "kept"), draw());
+        }
 
-        /* 11 swipe */
-        setup.swipe = (box) => {
-          const H = [
-            ["Stretch", "62 tiles waiting"],
-            ["Journal", "62 tiles waiting"],
-            ["Walk", "mends Thursday's gap"],
-          ];
-          box.innerHTML = `<div class="rowwrap">${H.map(([n, s]) => `<div class="row"><div class="under"><span class="l">Kept</span><span>Not today</span></div><div class="face" tabindex="0" role="button" aria-label="${n}: swipe right to keep, left for not today">${n}<em>${s}</em></div></div>`).join("")}</div><div class="sub">Swipe right to keep</div>`;
-          const pc = piece(box);
-          let keptN = 0;
-          box.querySelectorAll(".row").forEach((row) => {
-            const face = $(".face", row),
-              under = $(".under", row);
-            let d = null;
-            const settle = (x) => {
-              face.style.transition = "transform .45s cubic-bezier(.2,.9,.3,1.2)";
-              face.style.transform = `translateX(${x}px)`;
+        /* 10. Mood: drag the shape up or down; a note on the day, no tiles */
+        const MOODS = ["Heavy", "Low", "Okay", "Good", "Bright"];
+        const mood = { v: 0.5 };
+        {
+          const st = make({ id: "mood", name: "Mood", rule: "A note", how: "Drag up or down" });
+          const m = document.createElement("div");
+          m.className = "mood";
+          m.tabIndex = 0;
+          m.setAttribute("role", "slider");
+          m.setAttribute("aria-label", "Mood");
+          m.innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true"><path/></svg><div class="word"></div><div class="rail"><i></i></div>`;
+          st.appendChild(m);
+          const path = $("path", m),
+            word = $(".word", m),
+            knob = $(".rail i", m);
+          let ph = 0,
+            shown = mood.v;
+          const frame = () => {
+            shown += (mood.v - shown) * 0.16;
+            if (!REDUCE) ph += 0.025;
+            const v = shown,
+              N = 72,
+              lobes = 5 + Math.round((1 - v) * 2);
+            let d = "";
+            for (let i = 0; i <= N; i++) {
+              const a = (i / N) * Math.PI * 2;
+              const r =
+                40 + (1 - v) * 6 * Math.sin(lobes * a + ph) + 3 * Math.sin(2 * a - ph * 1.4);
+              const x = Math.sin(a) * r * (1 + (1 - v) * 0.14);
+              const y =
+                -Math.cos(a) * r * (0.8 + v * 0.2) +
+                (1 - v) * 9 +
+                (1 - v) * 8 * Math.max(0, -Math.cos(a));
+              d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+            }
+            path.setAttribute("d", d + "z");
+            path.style.fill = mix("#9a9db3", "#3d5bd9", v);
+            requestAnimationFrame(frame);
+          };
+          const set = (v) => {
+            const before = Math.round(mood.v * 4);
+            mood.v = clamp(v, 0, 1);
+            const k = Math.round(mood.v * 4);
+            if (k !== before) buzz(5);
+            word.textContent = MOODS[k];
+            knob.style.top = (1 - mood.v) * 100 + "%";
+            m.setAttribute("aria-valuetext", MOODS[k]);
+            renderLedger();
+          };
+          let y0 = 0,
+            v0 = 0,
+            on = false;
+          m.addEventListener("pointerdown", (e) => {
+            on = true;
+            y0 = e.clientY;
+            v0 = mood.v;
+            m.setPointerCapture(e.pointerId);
+          });
+          m.addEventListener("pointermove", (e) => on && set(v0 - (e.clientY - y0) / 150));
+          m.addEventListener("pointerup", () => (on = false));
+          m.addEventListener("pointercancel", () => (on = false));
+          m.addEventListener("keydown", (e) => {
+            const d = { ArrowUp: 0.25, ArrowDown: -0.25 }[e.key];
+            if (d) (e.preventDefault(), set(Math.round((mood.v + d) * 4) / 4));
+          });
+          set(mood.v);
+          requestAnimationFrame(frame);
+          mood.reset = () => set(0.5);
+        }
+
+        /* 11. Swipe: the Today list */
+        const rows = [
+          { id: "read", name: "Read", hint: "10 pages", c: "#3d5bd9" },
+          { id: "floss", name: "Floss", hint: "Before bed", c: "#e07a5f" },
+          { id: "call", name: "Call home", hint: "Sundays", c: "#4f9468" },
+        ];
+        {
+          const st = make({
+            id: "swipe",
+            name: "Today",
+            rule: "Right to keep",
+            how: "Swipe right to keep, left for not today",
+            wide: true,
+            w1: true,
+          });
+          const list = document.createElement("div");
+          list.className = "rows";
+          st.appendChild(list);
+          rows.forEach((r) => {
+            const el = document.createElement("div");
+            el.className = "row";
+            el.style.setProperty("--rc", r.c);
+            el.innerHTML = `<div class="under"><span class="keep-l">Kept</span><span class="skip-l">Not today</span></div><div class="face" tabindex="0" role="button" aria-label="${r.name}: swipe right to keep, left for not today"><i></i><b>${r.name}</b><em>${r.hint}</em></div>`;
+            list.appendChild(el);
+            const face = $(".face", el),
+              under = $(".under", el);
+            let x0 = 0,
+              dx = 0,
+              on = false;
+            const id = "row-" + r.id;
+            const paint = () => {
+              under.style.background = dx > 0 ? r.c : "var(--gap)";
+              $(".keep-l", el).style.visibility = dx > 0 ? "visible" : "hidden";
+              $(".skip-l", el).style.visibility = dx > 0 ? "hidden" : "visible";
             };
-            const keep = () => {
-              row.classList.add("kept");
-              $("em", face).textContent = "Kept · 12 tiles";
-              keptN++;
-              burst(face, pc.el);
-              buzz(20);
-              pc.preview(keptN / 3);
-              if (keptN === 3) pc.lay(true);
+            const decide = (dir) => {
+              const wasKept = el.classList.contains("kept"),
+                wasSkip = el.classList.contains("skip");
+              el.classList.remove("kept", "skip");
+              unkeep(id);
+              if (dir > 0 && !wasKept) {
+                el.classList.add("kept");
+                keep(id, face);
+              }
+              if (dir < 0 && !wasSkip) el.classList.add("skip");
+              buzz(12);
             };
             face.addEventListener("pointerdown", (e) => {
-              d = { x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
-              face.style.transition = "none";
+              on = true;
+              x0 = e.clientX;
+              dx = 0;
+              face.style.transition = "background .3s";
+              face.setPointerCapture(e.pointerId);
             });
             face.addEventListener("pointermove", (e) => {
-              if (!d || d.id !== e.pointerId) return;
-              const dx = e.clientX - d.x;
-              if (!d.on && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - d.y)) {
-                d.on = true;
-                face.setPointerCapture(e.pointerId);
-              }
-              if (!d.on) return;
-              under.style.background = dx > 0 ? "var(--oat)" : "#ffffff22";
-              face.style.transform = `translateX(${dx * (Math.abs(dx) > 120 ? 0.6 : 1)}px)`;
+              if (!on) return;
+              dx = e.clientX - x0;
+              const lim = el.offsetWidth * 0.3;
+              const eased =
+                Math.sign(dx) *
+                (Math.abs(dx) < lim ? Math.abs(dx) : lim + (Math.abs(dx) - lim) * 0.3);
+              face.style.transform = `translateX(${eased}px)`;
+              paint();
             });
-            const up = (e) => {
-              if (!d || d.id !== e.pointerId) return;
-              const dx = e.clientX - d.x,
-                was = d.on;
-              d = null;
-              if (!was) return;
-              if (dx > 90 && !row.classList.contains("kept")) keep();
-              else if (dx < -90) $("em", face).textContent = "Not today";
-              settle(0);
+            const up = () => {
+              if (!on) return;
+              on = false;
+              if (Math.abs(dx) > el.offsetWidth * 0.22) decide(Math.sign(dx));
+              face.style.transition = "transform .5s cubic-bezier(.34,1.56,.64,1), background .3s";
+              face.style.transform = "translateX(0)";
             };
             face.addEventListener("pointerup", up);
             face.addEventListener("pointercancel", up);
             face.addEventListener("keydown", (e) => {
-              if ((e.key === "Enter" || e.key === " ") && !row.classList.contains("kept")) {
-                e.preventDefault();
-                keep();
-              }
+              if (e.key === "Enter" || e.key === "ArrowRight") (e.preventDefault(), decide(1));
+              if (e.key === "ArrowLeft") (e.preventDefault(), decide(-1));
             });
+            r.reset = () => el.classList.remove("kept", "skip");
           });
+        }
+
+        /* 12. Breathe: hold through three breaths */
+        const breathe = {};
+        {
+          const st = make({
+            id: "breathe",
+            name: "Meditate",
+            rule: "3 breaths",
+            how: "Hold and breathe (sped up)",
+            hue: "var(--leaf)",
+          });
+          const b = document.createElement("div");
+          b.className = "breathe";
+          b.tabIndex = 0;
+          b.setAttribute("role", "button");
+          b.setAttribute("aria-label", "Meditate: press and hold for three breaths");
+          b.innerHTML = `<div class="lung"></div><span>Hold</span><div class="dots"><i></i><i></i><i></i></div>`;
+          st.appendChild(b);
+          const lung = $(".lung", b),
+            lab = $("span", b),
+            dots = [...b.querySelectorAll(".dots i")];
+          const BR = 3200;
+          let down = false,
+            t0 = 0,
+            raf = 0,
+            done = false;
+          const rest = () => {
+            lab.textContent = "Hold";
+            lung.style.scale = 0.42;
+            dots.forEach((d) => d.classList.remove("on"));
+          };
+          const frame = (t) => {
+            const e = t - t0;
+            const n = Math.floor(e / BR);
+            const ph = (e % BR) / BR;
+            const s = ph < 0.5 ? ph * 2 : 2 - ph * 2;
+            lung.style.scale = 0.42 + (0.5 - Math.cos(s * Math.PI) / 2) * 0.58;
+            lab.textContent = ph < 0.5 ? "In" : "Out";
+            dots.forEach((d, i) => d.classList.toggle("on", i < n));
+            if (n >= 3) {
+              done = true;
+              down = false;
+              lab.textContent = "Done";
+              lung.style.scale = 1;
+              keep("breathe", b);
+              return;
+            }
+            if (down) raf = requestAnimationFrame(frame);
+          };
+          const start = (e) => {
+            if (done) {
+              done = false;
+              unkeep("breathe");
+              return rest();
+            }
+            down = true;
+            e.pointerId != null && b.setPointerCapture(e.pointerId);
+            t0 = performance.now();
+            raf = requestAnimationFrame(frame);
+          };
+          const stop = () => {
+            if (!down) return;
+            down = false;
+            cancelAnimationFrame(raf);
+            if (done) return;
+            lung.animate([{ scale: lung.style.scale }, { scale: 0.42 }], {
+              duration: 500,
+              easing: "ease-out",
+            });
+            rest();
+          };
+          b.addEventListener("pointerdown", start);
+          b.addEventListener("pointerup", stop);
+          b.addEventListener("pointercancel", stop);
+          b.addEventListener("contextmenu", (e) => e.preventDefault());
+          b.addEventListener(
+            "keydown",
+            (e) =>
+              (e.key === " " || e.key === "Enter") && !e.repeat && (e.preventDefault(), start(e)),
+          );
+          b.addEventListener("keyup", stop);
+          breathe.reset = () => ((done = false), rest());
+        }
+
+        // Square cards in pairs, wide ones between them.
+        [
+          "flip",
+          "halves",
+          "hold",
+          "cairn",
+          "tape",
+          "sleep",
+          "kiln",
+          "week",
+          "mood",
+          "breathe",
+          "crack",
+          "swipe",
+        ].forEach((id) => cardsEl.appendChild(card(id)));
+
+        /* ===== ledger: the same habits, read back as one tile each ===== */
+        const ledger = $("#ledger");
+        const L = [
+          {
+            name: "Steps",
+            val: () => fmt(tape.v),
+            when: "8,000 or more",
+            id: "tape",
+            c: "#3d5bd9",
+          },
+          {
+            name: "Sleep",
+            val: () => `${Math.floor(dur())}h ${Math.round((dur() % 1) * 60)}m`,
+            when: "7 to 9 hours",
+            id: "sleep",
+            c: "#22264a",
+          },
+          {
+            name: "Press-ups",
+            val: () => `${cairn.n} sets`,
+            when: "5 sets",
+            id: "cairn",
+            c: "#4f9468",
+          },
+          {
+            name: "Gym",
+            val: () => `${week.on.filter(Boolean).length} this week`,
+            when: "3 a week",
+            id: "week",
+            c: "#4f9468",
+          },
+          {
+            name: "No phone in bed",
+            val: () =>
+              ({ kept: "No slip", gap: "Slipped", mend: "Kept the next day" })[crack.state],
+            when: "No slips",
+            id: "crack",
+            c: "#3d5bd9",
+          },
+          {
+            name: "Mood",
+            val: () => MOODS[Math.round(mood.v * 4)],
+            when: "A note, no tile",
+            id: null,
+          },
+        ];
+        function renderLedger() {
+          if (!ready) return;
+          if (!ledger.children.length)
+            ledger.innerHTML =
+              `<div class="lr head"><span>Habit</span><span>You logged</span><span class="when">Kept when</span><span></span></div>` +
+              L.map(
+                (r, i) =>
+                  `<div class="lr" style="--lc:${r.c || "transparent"}"><b>${r.name}</b><span class="val" data-v="${i}"></span><span class="when">${r.when}</span><span class="tile" data-t="${i}" ${r.id ? "" : 'style="visibility:hidden"'}></span></div>`,
+              ).join("");
+          L.forEach((r, i) => {
+            $(`[data-v="${i}"]`, ledger).textContent = r.val();
+            const b = r.id && batches.get(r.id);
+            $(`[data-t="${i}"]`, ledger).className = "tile" + (b ? " " + b.state : "");
+          });
+        }
+
+        /* ===== templates: a habit picks its control ===== */
+        const T = [
+          ["Take vitamins", "flip", "#3d5bd9"],
+          ["Skincare, morning and night", "halves", "#e07a5f"],
+          ["Work out", "hold", "#22264a"],
+          ["Press-ups", "cairn", "#4f9468"],
+          ["Walk 8,000 steps", "tape", "#3d5bd9"],
+          ["Sleep 7 to 9 hours", "sleep", "#22264a"],
+          ["Two focus sessions", "kiln", "#e07a5f"],
+          ["Gym 3 times a week", "week", "#4f9468"],
+          ["No phone in bed", "crack", "#3d5bd9"],
+          ["Meditate", "breathe", "#4f9468"],
+        ];
+        const tEl = $("#templates");
+        tEl.innerHTML =
+          T.map(
+            ([n, id, c]) =>
+              `<button type="button" data-go="${id}" style="--tc:${c}"><i></i>${n}</button>`,
+          ).join("") +
+          `<span class="own">Something else? Describe it and Mend suggests a control</span>`;
+        tEl.onclick = (e) => {
+          const c = card(e.target.closest("button")?.dataset.go);
+          if (!c) return;
+          c.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
+          c.classList.remove("nudge");
+          setTimeout(() => c.classList.add("nudge"), REDUCE ? 0 : 450);
         };
 
-        /* 12 jar */
-        setup.jar = (box) => {
-          const T = 10;
-          box.innerHTML = `<div class="read">£0 <span class="sub">of £${T} today</span></div><div class="jar"><div class="fill" style="height:0"></div></div><div class="stepper"><button class="pill" type="button">Add £2</button></div>`;
-          const jar = $(".jar", box),
-            fill = $(".fill", box),
-            read = $(".read", box),
-            btn = $(".pill", box),
-            pc = piece(box);
-          let n = 0;
-          btn.onclick = () => {
-            if (n >= T) return;
-            const c = document.createElement("i");
-            c.className = "coin";
-            jar.appendChild(c);
-            setTimeout(() => c.remove(), 650);
-            n += 2;
-            buzz(10);
-            setTimeout(
-              () => {
-                fill.style.height = (n / T) * 85 + "%";
-                read.innerHTML = `£${n} <span class="sub">of £${T} today${n >= T ? " · kept" : ""}</span>`;
-                pc.preview(n / T);
-                if (n >= T) {
-                  burst(jar, pc.el);
-                  pc.lay(true);
-                  btn.disabled = true;
-                  btn.textContent = "Saved for today";
-                }
-              },
-              REDUCE ? 0 : 450,
-            );
-          };
+        /* the little surfaces respond too */
+        document
+          .querySelectorAll(".note .acts button")
+          .forEach((b) => (b.onclick = () => (b.classList.toggle("done"), buzz(10))));
+        document.querySelectorAll(".sheet .sr").forEach((r) =>
+          r.querySelectorAll("button").forEach(
+            (b) =>
+              (b.onclick = () => {
+                r.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+                buzz(8);
+              }),
+          ),
+        );
+
+        /* start again */
+        $("#clear").onclick = () => {
+          [...batches.keys()].filter((k) => !k.startsWith("past-")).forEach(unkeep);
+          [flip, halves, hold, cairn, tape, sleep, kiln, crack, breathe, mood, ...rows].forEach(
+            (x) => x.reset?.(),
+          );
+          week.on = [true, false, false, false, false, false, false];
+          week.reset();
+          tally();
         };
 
-        /* mount and reset */
-        D.forEach((d) => {
-          const art = $("#d-" + d.id),
-            box = $(".box", art);
-          const mount = () => {
-            box.innerHTML = "";
-            setup[d.id](box);
-          };
-          $(".reset", art).onclick = mount;
-          mount();
-        });
+        // Earlier in the month: some days already laid, so the piece starts part-built.
+        for (let d = 0; d < 9; d++) {
+          const slots = take();
+          batches.set("past-" + d, { slots, state: "on" });
+          slots.forEach((i) => tiles[i].classList.add("on"));
+        }
+
+        ready = true;
+        crack.draw();
+        tally();
       }
     </script>
   </body>

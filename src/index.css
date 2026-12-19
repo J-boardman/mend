@@ -117,9 +117,23 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* App feel when installed: no rubber-band scroll, no tap flash */
+    /* Feels native: no rubber-band scroll, tap flash, text selection or long-press callout. */
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    cursor: default;
+  }
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  img,
+  svg {
+    -webkit-user-drag: none;
   }
   button {
     touch-action: manipulation;
