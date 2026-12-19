@@ -7,6 +7,7 @@ import { ConvexProvider } from "convex/react";
 import { ConvexProviderWithAuthKit } from "@convex-dev/workos";
 import "./index.css";
 import { convex, createAppRouter, queryClient } from "./router";
+import { reportReactError, startSentry } from "./lib/sentry";
 
 // Installable app and offline start. Production only: in dev it would fight live reload.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
@@ -15,6 +16,7 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 
 const workosClientId = import.meta.env.VITE_WORKOS_CLIENT_ID;
 const router = createAppRouter(Boolean(workosClientId));
+startSentry(router);
 
 const app = (
   <QueryClientProvider client={queryClient}>
@@ -22,7 +24,11 @@ const app = (
   </QueryClientProvider>
 );
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!, {
+  onUncaughtError: reportReactError,
+  onCaughtError: reportReactError,
+  onRecoverableError: reportReactError,
+}).render(
   <StrictMode>
     {workosClientId ? (
       <AuthKitProvider

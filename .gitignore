@@ -28,3 +28,6 @@ docs/internal/
 
 # Local Convex backend state
 .convex/
+
+# Sentry upload token for source maps. Secret: never commit.
+.env.sentry-build-plugin

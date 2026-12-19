@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Today } from "@/components/today/Today";
 import { habitsQuery, monthQuery } from "@/lib/queries";
 import { toDate } from "@/lib/dates";
+import { setSentryUser } from "@/lib/sentry";
 
 const currentUser = convexQuery(api.users.current, {});
 
@@ -31,6 +32,7 @@ function Home() {
   if (!authConfigured) return <Landing note="Sign-in isn't connected yet." />;
   return (
     <>
+      <SentryUser />
       <AuthLoading>
         <Landing note="Checking your session" />
       </AuthLoading>
@@ -69,6 +71,14 @@ function SignIn() {
       Sign in
     </Button>
   );
+}
+
+// Errors carry the WorkOS user id, so one person's trouble can be followed. Nothing else.
+function SentryUser() {
+  const { user } = useAuth();
+  const id = user?.id ?? null;
+  useEffect(() => setSentryUser(id), [id]);
+  return null;
 }
 
 // Creates the user record on first sign-in. Optimistic, so the name is there at once.
