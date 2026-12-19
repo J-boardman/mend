@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
 import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@workos-inc/authkit-react";
 import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
@@ -8,21 +7,47 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { BowlMark } from "@/BowlMark";
 import { Button } from "@/components/ui/button";
+import { Today } from "@/components/today/Today";
+import { habitsQuery, monthQuery } from "@/lib/queries";
+import { toDate } from "@/lib/dates";
 
 const currentUser = convexQuery(api.users.current, {});
 
 export const Route = createFileRoute("/")({
-  // Starts the subscription when a link here is hovered or touched, without
+  // Starts the subscriptions when a link here is hovered or touched, without
   // blocking the page: auth-dependent queries wait on sign-in, so awaiting one
-  // here could hold the whole page. Convex keeps it live after.
+  // here could hold the whole page. Convex keeps them live after.
   loader: ({ context }) => {
-    if (context.authConfigured) void context.queryClient.prefetchQuery(currentUser);
+    if (!context.authConfigured) return;
+    void context.queryClient.prefetchQuery(currentUser);
+    void context.queryClient.prefetchQuery(habitsQuery);
+    void context.queryClient.prefetchQuery(monthQuery(toDate(new Date()).slice(0, 7)));
   },
-  component: Landing,
+  component: Home,
 });
 
-function Landing() {
+function Home() {
   const { authConfigured } = Route.useRouteContext();
+  if (!authConfigured) return <Landing note="Sign-in isn't connected yet." />;
+  return (
+    <>
+      <AuthLoading>
+        <Landing note="Checking your session" />
+      </AuthLoading>
+      <Unauthenticated>
+        <Landing>
+          <SignIn />
+        </Landing>
+      </Unauthenticated>
+      <Authenticated>
+        <EnsureUser />
+        <Today />
+      </Authenticated>
+    </>
+  );
+}
+
+function Landing({ note, children }: { note?: string; children?: React.ReactNode }) {
   return (
     <main className="safe-area grid h-full grid-rows-[1fr_auto_1fr] place-items-center gap-6 bg-cornflower text-white">
       <BowlMark
@@ -30,21 +55,8 @@ function Landing() {
         className="row-start-2 drop-shadow-[0_18px_30px_rgb(34_38_74/0.25)]"
       />
       <div className="row-start-3 grid justify-items-center gap-3 self-start">
-        {authConfigured ? (
-          <>
-            <AuthLoading>
-              <p className="text-[15px] opacity-80">Checking your session</p>
-            </AuthLoading>
-            <Unauthenticated>
-              <SignIn />
-            </Unauthenticated>
-            <Authenticated>
-              <SignedIn />
-            </Authenticated>
-          </>
-        ) : (
-          <p className="text-[15px] opacity-80">Sign-in isn't connected yet.</p>
-        )}
+        {note && <p className="text-[15px] opacity-80">{note}</p>}
+        {children}
       </div>
     </main>
   );
@@ -59,14 +71,12 @@ function SignIn() {
   );
 }
 
-function SignedIn() {
-  const { signOut, user: authUser } = useAuth();
-  const { data: user } = useQuery(currentUser);
-
-  // Optimistic: greet by name at once, before the user record is written.
-  // Memoised: withOptimisticUpdate returns a new function every render.
+// Creates the user record on first sign-in. Optimistic, so the name is there at once.
+function EnsureUser() {
+  const { user: authUser } = useAuth();
   const ensureMutation = useConvexMutation(api.users.ensure);
   const firstName = authUser?.firstName;
+  // Memoised: withOptimisticUpdate returns a new function every render.
   const ensure = useMemo(
     () =>
       ensureMutation.withOptimisticUpdate((localStore) => {
@@ -79,24 +89,8 @@ function SignedIn() {
       }),
     [ensureMutation, firstName],
   );
-
   useEffect(() => {
     void ensure();
   }, [ensure]);
-
-  return (
-    <>
-      <p className="m-0 font-heading text-[28px] leading-tight">
-        {user?.name ? `Hello, ${user.name}` : "Hello"}
-      </p>
-      <Button
-        size="touch"
-        variant="outline"
-        className="border-white/60 bg-transparent text-white hover:bg-white/10 hover:text-white"
-        onClick={() => signOut()}
-      >
-        Sign out
-      </Button>
-    </>
-  );
+  return null;
 }

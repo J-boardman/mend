@@ -8,7 +8,10 @@
  * @module
  */
 
+import type * as checkIns from "../checkIns.js";
+import type * as habits from "../habits.js";
 import type * as lib_auth from "../lib/auth.js";
+import type * as lib_rules from "../lib/rules.js";
 import type * as users from "../users.js";
 
 import type {
@@ -18,7 +21,10 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  checkIns: typeof checkIns;
+  habits: typeof habits;
   "lib/auth": typeof lib_auth;
+  "lib/rules": typeof lib_rules;
   users: typeof users;
 }>;
 
